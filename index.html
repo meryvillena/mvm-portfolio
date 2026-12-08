@@ -701,6 +701,8 @@
 <h3>Shiatsu</h3><p>Identidad, web y experiencia de reserva para un servicio de shiatsu y facial japonés.</p><a class="btn" aria-label="Abrir proyecto Shiatsu" href="shiatsu/">Abrir proyecto →</a></div>
 <div class="m-card"><div class="tags-row"><span class="type-tag">Concepto</span><span class="type-tag estado-tag">Prototipo navegable</span></div>
 <h3>Puti Di Madre</h3><p>Experiencia de pedido directo para una pizzería de barrio: más control sobre el margen y la relación con sus clientes.</p><a class="btn" aria-label="Abrir proyecto Puti Di Madre" href="putidimadre/">Abrir proyecto →</a></div>
+<div class="m-card"><div class="tags-row"><span class="type-tag">Concepto</span><span class="type-tag estado-tag">Prototipo navegable</span></div>
+<h3>Great Nails Club</h3><p>Web de negocio local para descubrir servicios, elegir un tratamiento y reservar. Marca y demo ficticias.</p></div>
 </section>
 <section><h2>Herramientas y operaciones</h2><p class="intro">Herramientas internas, flujos y automatizaciones para hacer más claro el trabajo diario de un equipo.</p><div class="m-card"><div class="tags-row"><span class="type-tag">Proyecto real</span><span class="type-tag estado-tag">En uso</span></div>
 <h3>Presupuestar sin echar la tarde</h3><p>Herramienta no-code que convierte los PDF de proveedores en presupuestos para clientes y reduce el tiempo de preparación de cerca de una hora a unos diez minutos.</p><a class="btn" aria-label="Abrir proyecto Presupuestar sin echar la tarde" href="generador-de-presupuestos/">Abrir proyecto →</a></div>
@@ -881,6 +883,7 @@ const DESKTOP = [
     cards: [
       { kind: "project", title: "Shiatsu", tipo: "concepto", estado: tl("Prototipo navegable"), desc: tl("Identidad, web y experiencia de reserva para un servicio de shiatsu y facial japonés."), href: "shiatsu/index.html", thumb: '<img src="shiatsu/case/miniatura.jpg" width="640" height="400" alt="' + tl("Web de Eme Pérez, shiatsu") + '" loading="lazy" decoding="async">' },
       { kind: "project", title: "Puti Di Madre", tipo: "concepto", estado: tl("Prototipo navegable"), desc: tl("Experiencia de pedido directo para una pizzería de barrio: más control sobre el margen y la relación con sus clientes."), caseStudy: "case-puti", thumb: '<img src="putidimadre/case/miniatura.jpg" width="480" height="300" alt="' + tl("Portada de la web de Puti Di Madre") + '" loading="lazy" decoding="async">' },
+      { kind: "project", title: "Great Nails Club", tipo: "concepto", estado: tl("Prototipo navegable"), desc: tl("Web de negocio local para descubrir servicios, elegir un tratamiento y reservar. Marca y demo ficticias."), caseStudy: "case-gnc", thumb: '<img src="great-nails-club/case/miniatura.jpg" width="640" height="400" alt="' + tl("Portada de Great Nails Club") + '" loading="lazy" decoding="async">' },
     ],
   },
   {
@@ -949,7 +952,7 @@ function isEmptyFolder(ref) {
 }
 
 // Tamaño real de las imágenes: el navegador reserva el hueco y la página no «salta» al cargar
-const IMGDIM = {"depredador/case/miniatura.jpg":[640,400],"este-escritorio/miniatura.jpg":[640,400],"este-escritorio/portada.jpg":[1400,946],"generador-de-presupuestos/img/02-antes-original-korvel.jpg":[1600,1000],"generador-de-presupuestos/img/03-despues-luz-norte.jpg":[1600,1000],"generador-de-presupuestos/img/08-pdf-generado.jpg":[1600,1000],"generador-de-presupuestos/img/09-copia-excel.jpg":[1600,1000],"generador-de-presupuestos/img/12-recorrido-margen.jpg":[1600,1000],"generador-de-presupuestos/img/miniatura.jpg":[640,400],"mesa-de-lectura/case/miniatura.jpg":[640,400],"respira/case/01-portada.jpg":[1600,1000],"respira/case/02-test-ficha-sesion.jpg":[1600,1124],"respira/case/03-pausa-lunas-final.jpg":[1600,1124],"respira/case/04-avanzadas.jpg":[1600,1124],"respira/case/05-tu-cielo.jpg":[1600,1124],"respira/case/miniatura.jpg":[600,200],"spotify/capturas/00-portada.jpg":[1600,1000],"spotify/capturas/01-inicio.jpg":[600,1298],"spotify/capturas/04-unirse-jam.jpg":[600,1298],"spotify/capturas/06-panel-local.jpg":[1300,1460],"spotify/capturas/miniatura.jpg":[390,500],"shiatsu/case/miniatura.jpg":[640,400],"putidimadre/case/miniatura.jpg":[480,300],"putidimadre/case/01-web.jpg":[1400,996],"putidimadre/case/02-panel.jpg":[1400,1000],"putidimadre/case/03-franjas-punta.jpg":[860,1560],"putidimadre/case/04-franjas-valle.jpg":[860,1559],"putidimadre/case/05-confirmacion.jpg":[860,1560],"putidimadre/case/06-seguimiento.jpg":[860,1560]};
+const IMGDIM = {"great-nails-club/case/miniatura.jpg":[640,400],"great-nails-club/case/01-portada.jpg":[1300,900],"great-nails-club/case/02-unas.jpg":[1300,900],"great-nails-club/case/03-movil-inicio.jpg":[780,1688],"great-nails-club/case/04-movil-unas.jpg":[780,1688],"depredador/case/miniatura.jpg":[640,400],"este-escritorio/miniatura.jpg":[640,400],"este-escritorio/portada.jpg":[1400,946],"generador-de-presupuestos/img/02-antes-original-korvel.jpg":[1600,1000],"generador-de-presupuestos/img/03-despues-luz-norte.jpg":[1600,1000],"generador-de-presupuestos/img/08-pdf-generado.jpg":[1600,1000],"generador-de-presupuestos/img/09-copia-excel.jpg":[1600,1000],"generador-de-presupuestos/img/12-recorrido-margen.jpg":[1600,1000],"generador-de-presupuestos/img/miniatura.jpg":[640,400],"mesa-de-lectura/case/miniatura.jpg":[640,400],"respira/case/01-portada.jpg":[1600,1000],"respira/case/02-test-ficha-sesion.jpg":[1600,1124],"respira/case/03-pausa-lunas-final.jpg":[1600,1124],"respira/case/04-avanzadas.jpg":[1600,1124],"respira/case/05-tu-cielo.jpg":[1600,1124],"respira/case/miniatura.jpg":[600,200],"spotify/capturas/00-portada.jpg":[1600,1000],"spotify/capturas/01-inicio.jpg":[600,1298],"spotify/capturas/04-unirse-jam.jpg":[600,1298],"spotify/capturas/06-panel-local.jpg":[1300,1460],"spotify/capturas/miniatura.jpg":[390,500],"shiatsu/case/miniatura.jpg":[640,400],"putidimadre/case/miniatura.jpg":[480,300],"putidimadre/case/01-web.jpg":[1400,996],"putidimadre/case/02-panel.jpg":[1400,1000],"putidimadre/case/03-franjas-punta.jpg":[860,1560],"putidimadre/case/04-franjas-valle.jpg":[860,1559],"putidimadre/case/05-confirmacion.jpg":[860,1560],"putidimadre/case/06-seguimiento.jpg":[860,1560]};
 function imgDim(src) { const d = IMGDIM[src]; return d ? ' width="' + d[0] + '" height="' + d[1] + '"' : ""; }
 
 // Nombre accesible propio para cada «Abrir proyecto →» (si no, un lector oye 10 botones iguales)
@@ -1744,6 +1747,66 @@ function caseRespiraHtml() {
     </div>`;
 }
 (function(){ var w = makeWindow("case-respira", "Respira.doc", ICONS.doc, caseRespiraHtml(), 170, 75, 680); if (w) w.classList.add("docwin"); })();
+
+// ===== CASE STUDY: Great Nails Club =====
+function caseGncHtml() {
+  return `<div class="cs-toolbar">
+      <div class="cs-tfont">Chicago&nbsp;▾</div>
+      <div class="cs-sep"></div>
+      <img class="cs-tibtn" src="${CS_ICONS.bold}" alt="${tl("Negrita")}">
+      <img class="cs-tibtn" src="${CS_ICONS.italic}" alt="${tl("Cursiva")}">
+      <img class="cs-tibtn" src="${CS_ICONS.underline}" alt="${tl("Subrayado")}">
+      <div class="cs-sep"></div>
+      <img class="cs-tibtn" src="${CS_ICONS.alignL}" alt="${tl("Alinear izquierda")}">
+      <img class="cs-tibtn" src="${CS_ICONS.alignC}" alt="${tl("Centrar")}">
+      <img class="cs-tibtn" src="${CS_ICONS.alignR}" alt="${tl("Alinear derecha")}">
+    </div>
+    <div class="cs-ruler"><span class="cs-mk l"></span><span class="cs-mk r"></span></div>
+    <div class="cs-paper">
+      <div class="cs-cta-row"><a class="btn" href="great-nails-club/">${tl(`Ver la demo →`)}</a> <a class="btn" href="${LANG === "en" ? "en/work-with-me/" : "trabajemos-juntos/"}" style="margin-left:10px">${tl(`Hablamos →`)}</a></div>
+      <h2 class="cs-title">Great Nails Club</h2>
+      <p class="cs-sub">${tl(`Una web para saber qué ofrece un salón de uñas, elegir un tratamiento y reservar desde el móvil.`)}</p>
+      <div class="cs-meta">${tl(`Web de negocio local · Madrid · Diseño y desarrollo en WordPress · Demo con datos ficticios`)}</div>
+
+      <figure class="cs-fig"><img src="great-nails-club/case/01-portada.jpg"${imgDim("great-nails-club/case/01-portada.jpg")} alt="${tl(`Portada de Great Nails Club: titular en rosa, foto en arco y acceso al test`)}" loading="lazy" decoding="async"><figcaption>${tl(`La portada de la demo.`)}</figcaption></figure>
+
+      <h3>${tl(`Sobre este proyecto`)}</h3>
+      <p>${tl(`Este proyecto parte del análisis de la web de un salón real. A partir de ese trabajo, creé Great Nails Club: una marca ficticia para desarrollar mi propuesta de identidad, contenido y diseño web en WordPress.`)}</p>
+      <p>${tl(`La demo permite recorrer los servicios y probar el test para elegir tratamiento, pero no admite reservas reales.`)}</p>
+
+      <h3>${tl(`El reto`)}</h3>
+      <p>${tl(`Manicura, pedicura, tratamientos faciales, depilación, láser… Un salón puede ofrecer muchos servicios, pero una lista de nombres y precios no siempre ayuda a elegir.`)}</p>
+      <p>${tl(`Quería responder a las preguntas que surgen antes de reservar: qué tratamiento elegir, en qué consiste, cuánto cuesta y cuánto dura. La información tenía que ser fácil de encontrar y consultar desde el móvil.`)}</p>
+
+      <h3>${tl(`Una marca con personalidad`)}</h3>
+      <p>${tl(`Creé el nombre Great Nails Club y una identidad visual con el rosa como color principal, titulares con palabras en cursiva y fotografías grandes con encuadres en arco.`)}</p>
+      <p>${tl(`El claim, «Make your nails great again», aporta el tono más desenfadado. Para explicar los tratamientos, utilicé un lenguaje cercano y concreto que ayudara a entender las diferencias entre servicios.`)}</p>
+
+      <h3>${tl(`Ordenar para ayudar a elegir`)}</h3>
+      <p>${tl(`Organicé la oferta en cinco categorías: uñas, rostro y mirada, cuerpo y bienestar, depilación y láser.`)}</p>
+      <p>${tl(`Las 28 fichas de servicio siguen una estructura común: en qué consiste el tratamiento, para quién está pensado, precio y duración. Así se pueden comparar opciones sin tener que buscar cada dato en un sitio distinto.`)}</p>
+      <figure class="cs-fig"><img src="great-nails-club/case/02-unas.jpg"${imgDim("great-nails-club/case/02-unas.jpg")} alt="${tl(`Página de Uñas con las fichas de servicio, su precio y su duración`)}" loading="lazy" decoding="async"><figcaption>${tl(`Las fichas de uñas, con precio y duración a la vista.`)}</figcaption></figure>
+      <p>${tl(`También incorporé «Te ayudamos a elegir», un test breve que recomienda un servicio a partir de las respuestas y muestra su precio. Una forma de orientar a quien llega sin saber qué tratamiento pedir.`)}</p>
+
+      <h3>${tl(`La reserva, siempre a mano`)}</h3>
+      <p>${tl(`Mantuve visibles los accesos a reservar y al test durante la navegación, tanto en móvil como en ordenador.`)}</p>
+      <p>${tl(`Diseñé primero para móvil y después adapté la composición a pantallas grandes, cuidando la lectura de las fichas, el tamaño de los botones y el espacio entre elementos.`)}</p>
+      <figure class="cs-fig" style="text-align:center"><img src="great-nails-club/case/03-movil-inicio.jpg"${imgDim("great-nails-club/case/03-movil-inicio.jpg")} alt="${tl(`Great Nails Club en el móvil: portada y página de Uñas`)}" loading="lazy" decoding="async" style="width:46%;height:auto"> <img src="great-nails-club/case/04-movil-unas.jpg"${imgDim("great-nails-club/case/04-movil-unas.jpg")} alt="${tl(`Great Nails Club en el móvil: portada y página de Uñas`)}" loading="lazy" decoding="async" style="width:46%;height:auto"><figcaption>${tl(`La misma web en el móvil.`)}</figcaption></figure>
+
+      <h3>${tl(`Cómo la construí`)}</h3>
+      <p>${tl(`Diseñé y desarrollé la web en <strong>WordPress, con un tema propio creado a medida</strong> para Great Nails Club.`)}</p>
+      <p>${tl(`Para el portfolio publiqué una copia estática que permite recorrer las páginas y probar el test. Los accesos a reservas y WhatsApp son de demostración; en un negocio real se conectarían con su agenda y su teléfono.`)}</p>
+
+      <h3>${tl(`El resultado`)}</h3>
+      <p>${tl(`Una web que reúne la información necesaria para elegir tratamiento: qué incluye cada servicio, para quién está pensado, cuánto cuesta y cuánto dura.`)}</p>
+      <p>${tl(`Las categorías y las fichas permiten comparar opciones; el test orienta a quien no sabe qué pedir, y los accesos a reservar se mantienen visibles durante la navegación.`)}</p>
+      <p>${tl(`Todo ello con una identidad propia y un diseño pensado para consultar desde el móvil.`)}</p>
+
+      <div class="cs-cta-row bottom"><a class="btn" href="great-nails-club/">${tl(`Ver la demo →`)}</a> <a class="btn" href="${LANG === "en" ? "en/work-with-me/" : "trabajemos-juntos/"}" style="margin-left:10px">${tl(`Hablamos →`)}</a></div>
+      <p class="small"><em>${tl(`Proyecto de demostración. El nombre, los datos de contacto, los precios, las reseñas y el equipo son ficticios. Fotografías de Pinterest, salvo dos imágenes creadas con IA a partir de referencias.`)}</em></p>
+    </div>`;
+}
+(function(){ var w = makeWindow("case-gnc", "Great Nails Club.doc", ICONS.doc, caseGncHtml(), 190, 95, 680); if (w) w.classList.add("docwin"); })();
 
 // ===== CASE STUDY: Evolución del depredador (plantilla, en construcción) =====
 function caseDepredadorHtml() {
