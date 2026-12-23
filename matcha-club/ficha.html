@@ -11,7 +11,7 @@ button{-webkit-tap-highlight-color:transparent}.es:focus-visible{outline:3px sol
 .ap{padding:12px 12px 8px}.ac{display:flex;align-items:center;gap:12px;padding:0 12px 14px}.pr{font-size:30px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;padding:0 4px 0 8px;font-variant-numeric:tabular-nums}.ac .bt{flex:1;width:auto}/* hoja de opciones: cristal transparente, flotando sobre el verde, que se alarga hasta abajo al abrirse */
 .ho{position:absolute;left:18px;right:18px;bottom:18px;padding-top:0;transform:translateY(115%);visibility:hidden;transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility .38s}.ab .ho{transform:none;visibility:visible}
 .ti{display:block;width:100%;height:34px;touch-action:none}.ti::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:#0A4924;margin:auto}
-fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0 0 6px}.hn{font-size:24px;font-weight:700;letter-spacing:-.03em;line-height:1;margin:0 0 12px}.av{position:absolute;left:12px;right:12px;bottom:186px;display:flex;justify-content:space-between;align-items:center;background:#0A4924;color:#F2F3EE;border:1px solid #8DC28A;border-radius:99px;padding:4px 8px 4px 20px;opacity:0;visibility:hidden;transform:translateY(12px);transition:.25s}.av.on{opacity:1;visibility:visible;transform:none}.av button{min-height:44px;padding:0 14px;font-weight:700;text-decoration:underline}
+fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0 0 6px}.hn{font-size:24px;font-weight:700;letter-spacing:-.03em;line-height:1;margin:0 0 12px}/* «Añadido · Deshacer»: la píldora de cristal .des, aquí más arriba y con entrada */.av{bottom:192px;width:calc(100% - 44px);opacity:0;visibility:hidden;transform:translateY(12px);transition:.25s}.av.on{opacity:1;visibility:visible;transform:none}.av:not(.on):after{animation:none}
 .fl{position:absolute;z-index:21;top:50%;width:44px;height:44px;margin-top:-22px;transition:opacity .25s}#an{left:8px}#si{right:8px}.fl:disabled,.ab .fl{opacity:0;pointer-events:none}.ab .pi,.ab .de{visibility:hidden}.ab .es{box-shadow:0 260px 0 #0A4924}.ap,.mo>.ac,.ve{transition:opacity .25s,visibility .25s}.ab .ap,.ab>.ac,.ab .ve{opacity:0;visibility:hidden}.ve{display:grid;place-items:center;min-height:44px;margin:-8px 12px 4px;text-decoration:underline;color:inherit;border-radius:99px}.ve:focus-visible{outline:3px solid #F590BE;outline-offset:-3px}
 #cesta{color:inherit;text-decoration:none;margin:-9px 0;min-height:44px;display:flex;align-items:center}#cesta:focus-visible{outline:3px solid #F590BE;outline-offset:2px;border-radius:99px}.hn{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.hn a{font-size:16px;font-weight:400;letter-spacing:0;color:inherit;padding:10px 4px;margin:-10px 0}
 .so{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -28,12 +28,12 @@ fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0 0 6
 .es{--pan:0px;margin:0 16px 16px}.ab .es{--pan:400px;box-shadow:0 10px 24px rgba(10,73,36,.3)}.ab .ap,.ab .ve{opacity:1;visibility:visible}
 .nom{left:0;right:var(--pan);text-align:center;white-space:nowrap;letter-spacing:-.045em;transition:opacity .3s,right .38s cubic-bezier(.2,.8,.2,1)}.nom span{display:inline}
 #las{position:absolute;inset:0 var(--pan) 0 0;transition:right .38s cubic-bezier(.2,.8,.2,1)}.la{top:auto;bottom:26px}
-.fl{width:56px;height:56px;margin-top:-28px;transition:right .38s cubic-bezier(.2,.8,.2,1),opacity .25s}#an{left:20px}#si{right:calc(var(--pan) + 20px)}.ab .fl:not(:disabled){opacity:1;pointer-events:auto}.pi,.de{display:none}
+.fl{width:56px;height:56px;margin-top:-28px;transition:right .38s cubic-bezier(.2,.8,.2,1),opacity .25s}#an{left:20px}#si{right:calc(var(--pan) + 20px)}.ab .fl:not(:disabled){opacity:1;pointer-events:auto}.pi{bottom:124px;right:var(--pan)}.de{bottom:176px}
 .mo>.ac,.ab>.ac{position:absolute;z-index:4;left:44px;right:36px;bottom:36px;padding:0;justify-content:space-between;align-items:end;pointer-events:none;opacity:1;visibility:visible}.mo>.ac .pr{padding:0;color:#F2F3EE;font-size:64px;letter-spacing:-.045em;line-height:1}
 .mo>.ac .bo{flex:none;gap:8px;padding:8px;border-radius:99px;pointer-events:auto;background:var(--cristal);-webkit-backdrop-filter:var(--desenfoque);backdrop-filter:var(--desenfoque);border:1px solid var(--cristal-borde);box-shadow:var(--sombra-flota);transition:opacity .25s,visibility .25s}.ab>.ac .bo{opacity:0;visibility:hidden}.bo .bt,#per{flex:none;width:auto;padding:0 26px}#per{display:grid}
 .ho{z-index:5;left:auto;right:36px;top:92px;bottom:36px;width:380px;padding:22px 20px 18px;display:flex;flex-direction:column;transform:translateX(115%)}.ho.corto{top:auto}#ops{flex:1;min-height:0;overflow-y:auto;margin:0 -6px;padding:0 6px}.ho .hn{font-size:28px;line-height:1.05;margin-bottom:16px;padding-right:64px}.ho fieldset{margin-bottom:14px}.edi .ho .hn{padding-right:0}
 .ti{position:absolute;z-index:1;right:14px;top:14px;width:auto;height:44px;padding:0 6px}.ti:before{content:"Cerrar";width:auto;height:auto;background:none;text-decoration:underline;text-underline-offset:3px}.edi .ti{display:none}
-.av{left:50%;right:auto;translate:-50%;bottom:44px;width:320px;z-index:6}}
+.av{bottom:44px;width:320px;z-index:6}}
 @media(min-width:1000px) and (max-width:1199px){.mo>.ap{left:45%}.mo>.ve{right:184px}.ab>.ac .pr{font-size:44px}}
 @media(min-width:1000px) and (prefers-reduced-transparency:reduce){.mo>.ac .bo{background:var(--crema)}}
 </style></head><body class="an">
@@ -41,7 +41,7 @@ fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0 0 6
 <div class="es" id="es" tabindex="0" role="group" aria-label="Carta. Flechas a los lados para cambiar de bebida, flecha arriba para añadir, Intro para elegir opciones."><div class="nom" id="nom"></div><div id="las"></div><div class="de" id="de"></div><div class="pi" id="pi"><b>Desliza hacia arriba para añadir al carrito</b></div><button class="fl flecha" id="an" aria-label="Anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="fl flecha" id="si" aria-label="Siguiente"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
 <div class="ap" id="ap"></div><div class="ac"><div class="pr" id="pr"></div><div class="bo"><button class="b2" id="per">Personalizar</button><button class="bt" id="bt">Añadir</button></div></div><a class="ve" href="lista.html">Ver toda la carta</a>
 <div class="ho hoja" id="ho" role="dialog" aria-label="Personalizar"><button class="ti" id="ti" aria-label="Cerrar opciones"></button><div id="ops"></div><div class="ac" style="padding:10px 0 0"><div class="cont"><button id="me" aria-label="Quitar una">−</button><span id="ct">1</span><button id="ma" aria-label="Poner una más">+</button></div><button class="bt" id="bt2"></button></div></div>
-<div class="av" id="av"><span>Añadido</span><button id="des">Deshacer</button></div><div class="so" aria-live="polite" id="voz"></div></div>
+<div class="av des" id="av" style="--r:0s"><span>Añadido</span><button class="bt pq" id="des">Deshacer</button></div><div class="so" aria-live="polite" id="voz"></div></div>
 
 <script src="lata3d.js"></script><script src="config.js"></script><script src="carta.js"></script><script src="datos.js"></script><script src="comun.js"></script><script>
 const $=i=>document.getElementById(i),ORD=matchMedia('(min-width:1000px)'),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -71,8 +71,8 @@ let vel=0,antes=0,resto=0,paso=158,tR=0;
 if(edita)$('mo').classList.add('edi');
 // al pararse en un producto se abren sus opciones, una vez, también en el primero. Mientras sale la pista, el primero da más tiempo, para que se lea
 const PAUSA=1500,PISTA=3500;let visto=1,esp=0,pausa=PAUSA;
-// la pista de deslizar hacia arriba sale las tres primeras veces que se entra; al añadir algo, se quita hasta la siguiente
-let pista=!edita&&!ORD.matches&&(+almacen.pistas||0)<3;if(pista)almacen.pistas=(+almacen.pistas||0)+1;
+// la pista de deslizar hacia arriba sale en las tres primeras visitas; recargar o volver del carrito no cuenta como otra: hace falta media hora sin entrar
+let pista=false;if(!edita){let n=+almacen.visitas||0;if(Date.now()-(+almacen.visita||0)>18e5)almacen.visitas=++n;almacen.visita=Date.now();pista=n<4}
 function pon(i){visto=0;pausa=act<0&&INI<0&&pista?PISTA:PAUSA;act=i;const p=P[i];$('nom').innerHTML=p[0].map(x=>`<span>${x}</span>`).join(' ');aj();sel={t:p[6]?'Fría':'',l:p[5]?'Entera':'',e:[],c:1};ops();
 $('ap').innerHTML=A.map((a,k)=>`<button data-k="${k}" aria-pressed="${k===p[2]}">${a}</button>`).join('');$('voz').textContent=p[0].join(' ')+', '+eu(p[1])}
 // en pantallas bajas la lata se encoge para dejar sitio a la pista
@@ -91,7 +91,7 @@ $('me').onclick=()=>{sel.c--;ops()};$('ma').onclick=()=>{sel.c=Math.min(9,sel.c+
 // cuánto sube y encoge la lata al abrir (0 a 1): lo justo para que asome 50 px detrás del cristal, sea larga o corta la hoja; la comida no sube
 let no=1;function sube(){if(ORD.matches||!P[act][6])return 0;const h=L[act].offsetHeight,t=$('ho').offsetTop-$('es').offsetTop;return Math.max(0,Math.min(1,(84+h-t)/(134+.15*h)))}
 function abre(sola){if(vuela)return;visto=1;abM=1;$('mo').classList.add('ab');if(ORD.matches)aj();$('av').classList.remove('on');if(sola!==true&&!edita)$('ti').focus({preventScroll:true})}
-function cierra(){if(!abM)return;if(edita){location.href='carrito.html';return}abM=0;$('mo').classList.remove('ab');if(ORD.matches)aj();if($('ho').contains(document.activeElement))$('es').focus({preventScroll:true})}
+function cierra(){if(!abM)return;if(edita){location.href='carrito.html';return}abM=0;visto=1;$('mo').classList.remove('ab');if(ORD.matches)aj();if($('ho').contains(document.activeElement))$('es').focus({preventScroll:true})}
 function sinPista(){pista=false;$('de').style.display='none';$('pi').style.opacity=0}
 // si ya hay uno igual, suma unidades; si no, crea una línea
 function mete(){const p=P[act],x={f:p[3],n:p[0].join(' '),t:sel.t,l:sel.l,e:sel.e,c:sel.c,u:total()/sel.c,k:p[6]?0:1};previo=carro=leer();carro=[...carro];let donde=carro.length;if(edita){donde=+EDI;carro.splice(donde,1)}
@@ -102,7 +102,7 @@ let tAv;async function anade(){if(vuela)return;if(edita){mete();location.href='c
 $('es').style.overflow='visible';$('es').style.zIndex=3;
 if(!quieto)await d.animate([{transform:'none'},{transform:`translate(${x*.35}px,${y*.75}px) scale(.55) rotate(8deg)`,offset:.6},{transform:`translate(${x}px,${y}px) scale(.06) rotate(20deg)`}],{duration:560,easing:'cubic-bezier(.4,0,.3,1)'}).finished;
 $('es').style.overflow='';$('es').style.zIndex='';dy=dyM=0;mete();if(!quieto){$('n').animate([{transform:'scale(1)'},{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:320});d.animate([{transform:'translateY(420px)'},{transform:'none'}],{duration:480,easing:'cubic-bezier(.2,.9,.3,1)'})}
-pon(act);visto=1;$('voz').textContent='Añadido. Carrito: '+cesta;$('av').classList.add('on');clearTimeout(tAv);tAv=setTimeout(()=>$('av').classList.remove('on'),3500);vuela=false}
+pon(act);visto=1;$('voz').textContent='Añadido. Carrito: '+cesta;$('av').classList.remove('on');$('av').offsetWidth;$('av').classList.add('on');clearTimeout(tAv);tAv=setTimeout(()=>$('av').classList.remove('on'),MC.DESHACER);vuela=false}
 [['an',-1],['si',1]].forEach(([b,d])=>{$(b).onclick=()=>{meta=lim(Math.round(meta)+d)};['onpointerdown','onpointerup'].forEach(k=>$(b)[k]=e=>e.stopPropagation());$(b).onkeydown=e=>{if(e.key==='Enter')e.stopPropagation()}});
 $('bt').onclick=$('bt2').onclick=anade;$('per').onclick=abre;$('des').onclick=()=>{carro=previo;guarda();$('av').classList.remove('on')};
 $('ap').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){const m=Math.round(meta);meta=lim(m+vuelta(P.findIndex(p=>p[2]===+b.dataset.k)-m+N/2)-N/2)}};
@@ -126,7 +126,7 @@ $('mo').addEventListener('keydown',e=>{if(e.key==='Escape')cierra()});
 let ty=0;$('ti').onpointerdown=e=>{ty=e.clientY;$('ti').setPointerCapture(e.pointerId)};$('ti').onclick=cierra;$('ti').onpointerup=e=>{if(e.clientY-ty>30)cierra()};
 function cuadro(t){const a=pos;resto=Math.min(resto+t-(antes||t),80);antes=t;for(;resto>=16.6;resto-=16.6)if(quieto){if(!g)pos=meta}else if(!g||g.eje!=='x'){vel=(vel+(meta-pos)*.035)*.76;pos+=vel}
 if(!g)dy+=(dyM-dy)*.2;const q=abM?sube():0;ab+=(q-ab)*(quieto?1:.16);no+=((q>.5?0:1)-no)*(quieto?1:.2);
-if(!esp||g||vuela||Math.abs(meta-pos)>.02)esp=t;else if(!ORD.matches&&!visto&&!abM&&t-esp>pausa)abre(true);giro=quieto?0:giro+((pos-a)*260-giro)*.15;
+if(!esp||g||vuela||Math.abs(meta-pos)>.02)esp=t;else if(!edita&&!visto&&!abM&&t-esp>pausa)abre(true);giro=quieto?0:giro+((pos-a)*260-giro)*.15;
 const i=vuelta(Math.round(pos));if(i!==act){if(abM&&!ORD.matches)cierra();pon(i)}$('nom').style.opacity=Math.max(0,1-Math.abs(pos-Math.round(pos))*2.2)*no;
 const ord=ORD.matches,vaiven=quieto?0:Math.sin(t/1400)*12,tira=Math.max(-9,Math.min(9,giro*.35));
 L.forEach((l,k)=>{const d=vuelta(k-pos+N/2)-N/2,m=Math.abs(d),q=Math.max(-1.5,Math.min(1.5,d));if(m>2.6){l.style.visibility='hidden';return}l.style.visibility='';
