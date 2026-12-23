@@ -21,7 +21,7 @@ const ORD=matchMedia('(min-width:1000px)');
 const D={nombre:'',...guardado('datos',{})},$=s=>document.querySelector(s),R=$('#r');
 const ya=location.hash==='#entrar';let gi,fr; // ya: entra en la cuenta de ejemplo; si no, se pide sin registro y solo falta el nombre
 // con la cuenta abierta no hay nada que pedir; sin nada en el carrito no hay pedido que poner a tu nombre
-if(MC.conPerfil())location.replace(ya?'perfil.html':'carrito.html');else if(!Q.length&&!ya)location.replace('carrito.html');
+if(MC.conPerfil())location.replace(ya?'ficha.html':'carrito.html');else if(!Q.length&&!ya)location.replace('carrito.html');
 const campo=()=>`<div class="ca"><label for="nombre">Nombre${ya?'':' <span>(para llamarte en la barra)</span>'}</label><input class="campo" id="nombre" name="nombre" value="${esc(D.nombre)}" type="text" autocomplete="given-name" autocapitalize="words" maxlength="20" spellcheck="false" enterkeyhint="${ya?'go':'next'}" required aria-describedby="nombree"><p class="er" id="nombree" hidden></p></div>`;
 const clave='<div class="ca"><label for="clave">Contraseña <span>(ya está puesta)</span></label><input class="campo" id="clave" type="text" value="••••••••••" autocomplete="off" readonly></div>';
 const privado='<button type="button" data-a="pv">Privacidad</button>';
@@ -47,7 +47,7 @@ for(const x of ['pointerup','pointercancel'])R.addEventListener(x,()=>{g=null;ve
 function marca(i){const mal=!i.value.trim(),e=$('#nombree');i.setAttribute('aria-invalid',mal);e.textContent=mal?ya?'Escribe tu nombre para entrar.':'Escribe tu nombre para llamarte en la barra.':'';e.hidden=!mal;return !mal}
 R.addEventListener('submit',e=>{e.preventDefault();const i=$('#nombre');if(!marca(i)){i.focus();return}guarda();
 if(!ya){location.href='pago.html';return}const b=$('#en');$('#fa').hidden=true;b.disabled=true;b.textContent='Entrando…';
-DB.ejemplo().then(()=>location.href='perfil.html',()=>{if(!b.isConnected)return;b.disabled=false;b.textContent='Probar otra vez';$('#fa').textContent='No hemos podido entrar. Prueba otra vez.';$('#fa').hidden=false})});
+DB.ejemplo().then(()=>location.replace('ficha.html'),()=>{if(!b.isConnected)return;b.disabled=false;b.textContent='Probar otra vez';$('#fa').textContent='No hemos podido entrar. Prueba otra vez.';$('#fa').hidden=false})});
 const guarda=()=>almacen.datos=JSON.stringify(D);
 R.addEventListener('input',e=>{const i=e.target;D[i.name]=i.value;guarda();if(i.getAttribute('aria-invalid')==='true')marca(i);nombre()});
 R.addEventListener('click',e=>{if(e.target.closest('[data-a=pv]'))$('#pv').showModal()});

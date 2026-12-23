@@ -5,7 +5,7 @@ button{-webkit-tap-highlight-color:transparent}.es:focus-visible{outline:3px sol
 .mo{position:relative;width:380px;height:760px;background:#F2F3EE;border:1px solid #0A4924;border-radius:40px;overflow:hidden;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
 .es{position:relative;flex:1;margin:0 10px;border-radius:30px;background:#0A4924;color:#F2F3EE;overflow:hidden;touch-action:none;cursor:grab;perspective:900px}.es:active{cursor:grabbing}
 .nom{position:absolute;left:16px;right:16px;top:16px;color:#8DC28A;font-weight:700;letter-spacing:-.04em;line-height:.9;transition:opacity .3s}.nom span{display:block;width:max-content;white-space:nowrap}
-.la{position:absolute;left:50%;top:134px;width:158px;margin-left:-79px;will-change:transform}.la>div{will-change:transform}.la svg,.la canvas{display:block;width:100%;height:auto}.la canvas{aspect-ratio:342.4/762.3}
+.la{position:absolute;left:50%;top:134px;width:158px;margin-left:-79px;will-change:transform}.la>div{will-change:transform}.la svg,.la canvas{display:block;width:100%;height:auto}/* que el iPhone no coja la foto como imagen: cortaba el gesto en los desayunos */.la img{pointer-events:none;-webkit-user-drag:none}.mo{-webkit-touch-callout:none}.ho,.ho *{touch-action:none}.la canvas{aspect-ratio:342.4/762.3}
 .pi{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:15px;pointer-events:none;transition:opacity .3s}.pi b{display:inline-block;background:#F590BE;color:#0A4924;border-radius:99px;padding:6px 14px}
 .de{position:absolute;left:50%;bottom:64px;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#F590BE;border:3px solid #F2F3EE;pointer-events:none;animation:sube 2.2s infinite cubic-bezier(.4,0,.2,1)}@keyframes sube{0%{transform:none;opacity:0}15%{opacity:.95}70%{transform:translateY(-190px);opacity:.95}85%,100%{transform:translateY(-210px);opacity:0}}
 .ap{padding:12px 12px 8px}.ac{display:flex;align-items:center;gap:12px;padding:0 12px 14px}.pr{font-size:30px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;padding:0 4px 0 8px;font-variant-numeric:tabular-nums}.ac .bt{flex:1;width:auto}/* hoja de opciones: cristal transparente, flotando sobre el verde, que se alarga hasta abajo al abrirse */
@@ -69,9 +69,11 @@ let pos=ini,meta=ini,v=0,dy=0,dyM=0,giro=0,ab=0,abM=0,act=-1,cesta=0,vuela=false
 const N=P.length,vuelta=x=>((x%N)+N)%N,lim=x=>edita?ini:x,INC=[-5.6,4,7.2];
 let vel=0,antes=0,resto=0,paso=158,tR=0;
 if(edita)$('mo').classList.add('edi');
-// al pararse en un producto se abren sus opciones, una vez; en la primera ficha no, para que se vea la pista
-const PAUSA=2000;let visto=1,esp=0;
-function pon(i){visto=act<0&&INI<0;act=i;const p=P[i];$('nom').innerHTML=p[0].map(x=>`<span>${x}</span>`).join(' ');aj();sel={t:p[6]?'Fría':'',l:p[5]?'Entera':'',e:[],c:1};ops();
+// al pararse en un producto se abren sus opciones, una vez, también en el primero. Mientras sale la pista, el primero da más tiempo, para que se lea
+const PAUSA=1500,PISTA=3500;let visto=1,esp=0,pausa=PAUSA;
+// la pista de deslizar hacia arriba sale las tres primeras veces que se entra; al añadir algo, se quita hasta la siguiente
+let pista=!edita&&!ORD.matches&&(+almacen.pistas||0)<3;if(pista)almacen.pistas=(+almacen.pistas||0)+1;
+function pon(i){visto=0;pausa=act<0&&INI<0&&pista?PISTA:PAUSA;act=i;const p=P[i];$('nom').innerHTML=p[0].map(x=>`<span>${x}</span>`).join(' ');aj();sel={t:p[6]?'Fría':'',l:p[5]?'Entera':'',e:[],c:1};ops();
 $('ap').innerHTML=A.map((a,k)=>`<button data-k="${k}" aria-pressed="${k===p[2]}">${a}</button>`).join('');$('voz').textContent=p[0].join(' ')+', '+eu(p[1])}
 // en pantallas bajas la lata se encoge para dejar sitio a la pista
 // en el ordenador, el nombre va en una línea y la lata llena el alto: tapa solo el pie del nombre
@@ -90,7 +92,7 @@ $('me').onclick=()=>{sel.c--;ops()};$('ma').onclick=()=>{sel.c=Math.min(9,sel.c+
 let no=1;function sube(){if(ORD.matches||!P[act][6])return 0;const h=L[act].offsetHeight,t=$('ho').offsetTop-$('es').offsetTop;return Math.max(0,Math.min(1,(84+h-t)/(134+.15*h)))}
 function abre(sola){if(vuela)return;visto=1;abM=1;$('mo').classList.add('ab');if(ORD.matches)aj();$('av').classList.remove('on');if(sola!==true&&!edita)$('ti').focus({preventScroll:true})}
 function cierra(){if(!abM)return;if(edita){location.href='carrito.html';return}abM=0;$('mo').classList.remove('ab');if(ORD.matches)aj();if($('ho').contains(document.activeElement))$('es').focus({preventScroll:true})}
-function sinPista(){almacen.pista='1';$('de').style.display='none';$('pi').style.opacity=0}
+function sinPista(){pista=false;$('de').style.display='none';$('pi').style.opacity=0}
 // si ya hay uno igual, suma unidades; si no, crea una línea
 function mete(){const p=P[act],x={f:p[3],n:p[0].join(' '),t:sel.t,l:sel.l,e:sel.e,c:sel.c,u:total()/sel.c,k:p[6]?0:1};previo=carro=leer();carro=[...carro];let donde=carro.length;if(edita){donde=+EDI;carro.splice(donde,1)}
 const j=carro.findIndex(y=>clave(y)===clave(x));if(j<0)carro.splice(donde,0,x);else carro[j]={...carro[j],c:Math.min(9,carro[j].c+x.c)};guarda()}
@@ -105,15 +107,17 @@ pon(act);visto=1;$('voz').textContent='Añadido. Carrito: '+cesta;$('av').classL
 $('bt').onclick=$('bt2').onclick=anade;$('per').onclick=abre;$('des').onclick=()=>{carro=previo;guarda();$('av').classList.remove('on')};
 $('ap').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){const m=Math.round(meta);meta=lim(m+vuelta(P.findIndex(p=>p[2]===+b.dataset.k)-m+N/2)-N/2)}};
 // gestos: el primer movimiento decide si se va a los lados o hacia arriba
-let g=null;const es=$('es');
+let g=null;const es=$('es'),coge=(e,x,y)=>{vel=0;g={x,y,p:pos,eje:'',t:e.timeStamp,lx:e.clientX,v:0,ly:e.clientY,vy:0};es.setPointerCapture(e.pointerId)};
 // sin esto, el navegador arrastra la foto de los desayunos y corta el gesto
 es.ondragstart=e=>e.preventDefault();
-es.onpointerdown=e=>{if(vuela)return;vel=0;g={x:e.clientX,y:e.clientY,p:pos,eje:'',t:e.timeStamp,lx:e.clientX,v:0};es.setPointerCapture(e.pointerId)};
+es.onpointerdown=e=>{if(!vuela)coge(e,e.clientX,e.clientY)};
+// con las opciones abiertas tapan casi toda la lata: deslizar hacia arriba sobre ellas también la lanza
+let hx=0,hy=0,ha=0;$('ho').addEventListener('pointerdown',e=>{hx=e.clientX;hy=e.clientY;ha=1});$('ho').addEventListener('pointermove',e=>{const y=e.clientY-hy;if(ha&&!g&&!vuela&&!edita&&!ORD.matches&&y<-12&&-y>Math.abs(e.clientX-hx)){ha=0;coge(e,hx,hy);g.eje='y'}});['pointerup','pointercancel'].forEach(k=>$('ho').addEventListener(k,()=>{ha=0}));
 es.onpointermove=e=>{if(!g)return;const x=e.clientX-g.x,y=e.clientY-g.y;if(!g.eje&&Math.hypot(x,y)>8)g.eje=Math.abs(x)>Math.abs(y)?'x':'y';
-if(g.eje==='x'&&edita)return;if(g.eje==='x'){pos=meta=g.p-x/paso;g.v=g.v*.6+(e.clientX-g.lx)/Math.max(1,e.timeStamp-g.t)*16.7*.4;g.lx=e.clientX;g.t=e.timeStamp}else if(g.eje==='y')dy=dyM=y<0?y:y*.2};
+if(g.eje==='x'&&edita)return;if(g.eje==='x'){pos=meta=g.p-x/paso;g.v=g.v*.6+(e.clientX-g.lx)/Math.max(1,e.timeStamp-g.t)*16.7*.4;g.lx=e.clientX;g.t=e.timeStamp}else if(g.eje==='y'){dy=dyM=y<0?y:y*.2;g.vy=(e.clientY-g.ly)/Math.max(1,e.timeStamp-g.t);g.ly=e.clientY;g.t=e.timeStamp}};
 es.onpointerup=e=>{if(!g)return;const h=g,x=e.clientX-h.x,y=e.clientY-h.y;g=null;if(abM&&!ORD.matches&&(!h.eje||(h.eje==='y'&&y>50))){dyM=0;cierra();return}
 if(!h.eje){const r=(ORD.matches?$('las'):es).getBoundingClientRect(),k=e.clientX-r.x-r.width/2,lado=ORD.matches?paso/2:95;const n=Math.round(h.p);if(k<-lado)meta=lim(n-1);else if(k>lado)meta=lim(n+1);else{meta=lim(n);if(!abM)abre();else if(!edita)cierra()}return}
-if(h.eje==='x'){if(edita)return;vel=e.timeStamp-h.t>90?0:-h.v/paso;meta=Math.round(pos+Math.max(-2,Math.min(2,vel*14)))}else if(y<-80)anade();else dyM=0};
+if(h.eje==='x'){if(edita)return;vel=e.timeStamp-h.t>90?0:-h.v/paso;meta=Math.round(pos+Math.max(-2,Math.min(2,vel*14)))}/* arrastrada lejos o lanzada: corta y rápida */else if(y<-80||y<-30&&h.vy<-.35&&e.timeStamp-h.t<90)anade();else dyM=0};
 // la rueda o dos dedos en el trackpad empujan; al parar, se queda en el producto más cercano
 es.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();if(abM&&!ORD.matches||edita||vuela||g)return;meta+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode?16:1)/260;clearTimeout(tR);tR=setTimeout(()=>{if(!g)meta=Math.round(meta)},130)},{passive:false});
 es.onpointercancel=()=>{g=null;dyM=0;meta=lim(Math.round(pos))};
@@ -122,7 +126,7 @@ $('mo').addEventListener('keydown',e=>{if(e.key==='Escape')cierra()});
 let ty=0;$('ti').onpointerdown=e=>{ty=e.clientY;$('ti').setPointerCapture(e.pointerId)};$('ti').onclick=cierra;$('ti').onpointerup=e=>{if(e.clientY-ty>30)cierra()};
 function cuadro(t){const a=pos;resto=Math.min(resto+t-(antes||t),80);antes=t;for(;resto>=16.6;resto-=16.6)if(quieto){if(!g)pos=meta}else if(!g||g.eje!=='x'){vel=(vel+(meta-pos)*.035)*.76;pos+=vel}
 if(!g)dy+=(dyM-dy)*.2;const q=abM?sube():0;ab+=(q-ab)*(quieto?1:.16);no+=((q>.5?0:1)-no)*(quieto?1:.2);
-if(g||vuela||Math.abs(meta-pos)>.02)esp=t;else if(!ORD.matches&&!visto&&!abM&&t-esp>PAUSA)abre(true);giro=quieto?0:giro+((pos-a)*260-giro)*.15;
+if(!esp||g||vuela||Math.abs(meta-pos)>.02)esp=t;else if(!ORD.matches&&!visto&&!abM&&t-esp>pausa)abre(true);giro=quieto?0:giro+((pos-a)*260-giro)*.15;
 const i=vuelta(Math.round(pos));if(i!==act){if(abM&&!ORD.matches)cierra();pon(i)}$('nom').style.opacity=Math.max(0,1-Math.abs(pos-Math.round(pos))*2.2)*no;
 const ord=ORD.matches,vaiven=quieto?0:Math.sin(t/1400)*12,tira=Math.max(-9,Math.min(9,giro*.35));
 L.forEach((l,k)=>{const d=vuelta(k-pos+N/2)-N/2,m=Math.abs(d),q=Math.max(-1.5,Math.min(1.5,d));if(m>2.6){l.style.visibility='hidden';return}l.style.visibility='';
@@ -135,5 +139,5 @@ l.style.transform=`translate3d(${x}px,${y}px,0) rotateY(${quieto||vol?0:-d*24+(P
 if(FR[k]&&!vol){const th=(d*58+(k===act?vaiven:0)-giro)*Math.PI/180,co=Math.cos(th);FR[k].setAttribute('transform',`translate(${756+150*Math.sin(th)} 0) scale(${Math.max(.02,co)} 1)`);FR[k].style.opacity=co>.08?1:0}});
 requestAnimationFrame(cuadro)}
 $('n').textContent=cesta=cuenta(carro);addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-if(almacen.pista)sinPista();pon(ini);if(edita){const x=carro[EDI];sel={t:x.t,l:x.l,e:[...x.e],c:x.c};ops();abre(true)}document.fonts.ready.then(()=>{aj();franjas()});addEventListener('resize',aj);requestAnimationFrame(cuadro);
+if(!pista)sinPista();pon(ini);if(edita){const x=carro[EDI];sel={t:x.t,l:x.l,e:[...x.e],c:x.c};ops();abre(true)}document.fonts.ready.then(()=>{aj();franjas()});addEventListener('resize',aj);requestAnimationFrame(cuadro);
 </script></body></html>
