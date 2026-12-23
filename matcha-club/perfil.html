@@ -30,6 +30,8 @@ const ORD=matchMedia('(min-width:1000px)');let PA=170;
 const $=s=>document.querySelector(s),R=$('#r'),G=guardado,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // solo se ve dentro de la cuenta: si no, se va a entrar
 if(!MC.conPerfil())location.replace('registro.html#entrar');
+// mientras se sale no se vigila la cuenta: si no, se recargaría antes de llegar al inicio
+let saliendo=false;
 let todos=false,red=false,sel=0,id=0,E={};
 // lo que hay guardado: el pedido actual y los anteriores
 function lee(){const p=G('pedido');E={p,nom:MC.nombre()||'Tu cuenta',h:[...(p?[p]:[]),...G('historial',[])]};
@@ -74,12 +76,12 @@ R.addEventListener('keydown',e=>{if(e.target.classList.contains('es')&&/Arrow(Le
 R.addEventListener('click',e=>{const g=e.target.closest('[data-g]'),me=e.target.closest('[data-me]'),x=e.target.closest('[data-a]');if(g){ve(+g.dataset.g);return}
 if(me){const l=R.querySelector('.to'),s=l.querySelector(`[data-k="${me.dataset.me}"]`);l.scrollTop+=s.getBoundingClientRect().top-l.getBoundingClientRect().top;return}
 if(!x)return;const a=x.dataset.a;
-if(a==='salir'){x.disabled=true;x.textContent='Saliendo…';DB.sal().then(()=>location.href='index.html')}
+if(a==='salir'){x.disabled=true;x.textContent='Saliendo…';saliendo=true;DB.sal().then(()=>location.href='index.html')}
 else if(a==='todos'||a==='vuelve'){todos=a==='todos';pinta();foco(todos?'.no':'[data-a=todos]')}
 else if(a==='otra'){x.disabled=true;x.textContent='Cargando…';DB.sinc().then(v=>{red=!v;pinta();foco('.no')})}else if(a==='rep')MC.repite(E.h[x.dataset.i].C)});
 // al abrir se enseña lo último guardado y se trae lo nuevo, por si se ha pedido desde otro aparato
 const marcaDe=()=>almacen.version+(almacen.cuenta||'');let visto=marcaDe();
-setInterval(()=>{const v=marcaDe();if(v!==visto){visto=v;if(!MC.conPerfil())location.reload();else pinta()}},700);
+setInterval(()=>{if(saliendo)return;const v=marcaDe();if(v!==visto){visto=v;if(!MC.conPerfil())location.reload();else pinta()}},700);
 addEventListener('resize',cabe);ORD.addEventListener('change',()=>pinta());addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 pinta();paso=capsula();requestAnimationFrame(cuadro);document.fonts.load('700 79px "Familjen Grotesk"').then(()=>{latas();cabe()});
 </script></body></html>
