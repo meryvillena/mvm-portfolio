@@ -10,6 +10,8 @@ const PASOS=['recibido','preparando','listo','entregado'],DESHACER=5000,DENTRO=s
 const reloj=t=>new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:ZONA}),dia=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:ZONA});
 // cada paso tiene la hora en que empieza; los que faltan, la prevista
 const pasoDe=p=>!p?'':p.cancelado?'cancelado':PASOS.filter(x=>p.pasos[x]<=Date.now()).pop()||'recibido';
+// vuelta al portfolio, a la versión en inglés si se llegó desde ella; «#volver» recupera las ventanas que había abiertas
+const PORTFOLIO=(()=>{let en='';try{if(/^https:\/\/(www\.)?meryvillena\.com\/en\//.test(document.referrer))sessionStorage.setItem('matcha.en','1');en=sessionStorage.getItem('matcha.en')?'en/':''}catch{}return 'https://meryvillena.com/'+en+'#volver'})();
 // en el café, «listo» sale al pulsarlo; al cliente le llega cuando pasan los segundos de «Deshacer»
 const pasoCafe=p=>pasoDe(p)==='preparando'&&p.marcado?'listo':pasoDe(p);
 const avance=(p,a,b)=>Math.max(0,Math.min(1,(Date.now()-p.pasos[a])/(p.pasos[b]-p.pasos[a])));
@@ -58,7 +60,7 @@ document.body.insertAdjacentHTML('beforeend','<nav class="menu hoja" id="menu" p
 const b=top.querySelector('.rayas'),n=document.getElementById('menu');
 const sitio=()=>{const r=b.getBoundingClientRect();n.style.top=r.bottom+6+'px';n.style.right=Math.max(10,document.documentElement.clientWidth-r.right)+'px'};
 n.addEventListener('beforetoggle',e=>{if(e.newState!=='open')return;const si=conPerfil();
-n.innerHTML=[['index.html','Inicio'],[carta,'Carta'],['club.html','Quiénes somos'],si?['perfil.html',esc(nombre()||'Tu perfil')]:['registro.html#entrar','Entrar']].map(([h,t])=>`<a href="${h}"${h===pag?' aria-current="page"':''}>${t}</a>`).join('');sitio()});
+n.innerHTML=[['index.html','Inicio'],[carta,'Carta'],['club.html','Quiénes somos'],si?['perfil.html',esc(nombre()||'Tu perfil')]:['registro.html#entrar','Entrar'],[PORTFOLIO,'← Volver al portfolio']].map(([h,t])=>`<a href="${h}"${h===pag?' aria-current="page"':''}>${t}</a>`).join('');sitio()});
 n.onclick=e=>{if(e.target.closest('a'))n.hidePopover()};
 addEventListener('resize',()=>n.matches(':popover-open')&&sitio())})}
 // estilos: componentes.css

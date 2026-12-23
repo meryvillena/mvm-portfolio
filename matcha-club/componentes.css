@@ -64,6 +64,7 @@ main{max-width:1240px;margin:0 auto;padding:20px}
 .menu a,.menu button{min-height:52px;width:100%;display:block;text-align:left;padding:5px 16px;border-radius:99px;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .menu a:hover,.menu button:hover{background:rgba(10,73,36,.09)}.menu [aria-current]{background:var(--rosa)!important}
 .menu a:focus-visible,.menu button:focus-visible{outline-color:var(--verde);outline-offset:-3px}
+.menu a[href$="#volver"]{font-size:17px;letter-spacing:-.01em}
 @media(max-width:400px){.cap~a .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.cap~a:has(.tx):before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--bo) center/contain no-repeat;mask:var(--bo) center/contain no-repeat;--bo:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272.2%27 stroke-linejoin=%27round%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M5 8h14l1 13H4zM8.500 11V7a3.500 3.500 0 0 1 7 0v4%27/%3E%3C/svg%3E")}}
 
 /* ---------- Barra de la demo: a propósito, con letra del sistema, esquinas rectas y cacao, para que no parezca parte del café ---------- */

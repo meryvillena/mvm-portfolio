@@ -703,6 +703,8 @@
 <h3>Puti Di Madre</h3><p>Experiencia de pedido directo para una pizzería de barrio: más control sobre el margen y la relación con sus clientes.</p><a class="btn" aria-label="Abrir proyecto Puti Di Madre" href="putidimadre/">Abrir proyecto →</a></div>
 <div class="m-card"><div class="tags-row"><span class="type-tag">Concepto</span><span class="type-tag estado-tag">Prototipo navegable</span></div>
 <h3>Great Nails Club</h3><p>Web de negocio local para descubrir servicios, elegir un tratamiento y reservar. Marca y demo ficticias.</p></div>
+<div class="m-card"><div class="tags-row"><span class="type-tag">Concepto</span><span class="type-tag estado-tag">Demo funcional</span></div>
+<h3>The Matcha Club</h3><p>Una app para pedir matcha desde el móvil, conectada con el panel donde el café recibe y gestiona los pedidos.</p><a class="btn" aria-label="Abrir proyecto The Matcha Club" href="matcha-club/">Abrir proyecto →</a></div>
 </section>
 <section><h2>Herramientas y operaciones</h2><p class="intro">Herramientas internas, flujos y automatizaciones para hacer más claro el trabajo diario de un equipo.</p><div class="m-card"><div class="tags-row"><span class="type-tag">Proyecto real</span><span class="type-tag estado-tag">En uso</span></div>
 <h3>Presupuestar sin echar la tarde</h3><p>Herramienta no-code que convierte los PDF de proveedores en presupuestos para clientes y reduce el tiempo de preparación de cerca de una hora a unos diez minutos.</p><a class="btn" aria-label="Abrir proyecto Presupuestar sin echar la tarde" href="generador-de-presupuestos/">Abrir proyecto →</a></div>
@@ -884,6 +886,7 @@ const DESKTOP = [
       { kind: "project", title: "Shiatsu", tipo: "concepto", estado: tl("Prototipo navegable"), desc: tl("Identidad, web y experiencia de reserva para un servicio de shiatsu y facial japonés."), href: "shiatsu/index.html", thumb: '<img src="shiatsu/case/miniatura.jpg" width="640" height="400" alt="' + tl("Web de Eme Pérez, shiatsu") + '" loading="lazy" decoding="async">' },
       { kind: "project", title: "Puti Di Madre", tipo: "concepto", estado: tl("Prototipo navegable"), desc: tl("Experiencia de pedido directo para una pizzería de barrio: más control sobre el margen y la relación con sus clientes."), caseStudy: "case-puti", thumb: '<img src="putidimadre/case/miniatura.jpg" width="480" height="300" alt="' + tl("Portada de la web de Puti Di Madre") + '" loading="lazy" decoding="async">' },
       { kind: "project", title: "Great Nails Club", tipo: "concepto", estado: tl("Prototipo navegable"), desc: tl("Web de negocio local para descubrir servicios, elegir un tratamiento y reservar. Marca y demo ficticias."), caseStudy: "case-gnc", thumb: '<img src="great-nails-club/case/miniatura.jpg" width="640" height="400" alt="' + tl("Portada de Great Nails Club") + '" loading="lazy" decoding="async">' },
+      { kind: "project", title: "The Matcha Club", tipo: "concepto", estado: tl("Demo funcional"), desc: tl("Una app para pedir matcha desde el móvil, conectada con el panel donde el café recibe y gestiona los pedidos."), caseStudy: "case-matcha", thumb: '<img src="matcha-club/case/miniatura.jpg" width="640" height="400" alt="' + tl("Carta de The Matcha Club con una lata de Matcha latte") + '" loading="lazy" decoding="async">' },
     ],
   },
   {
@@ -952,7 +955,7 @@ function isEmptyFolder(ref) {
 }
 
 // Tamaño real de las imágenes: el navegador reserva el hueco y la página no «salta» al cargar
-const IMGDIM = {"great-nails-club/case/miniatura.jpg":[640,400],"great-nails-club/case/01-portada.jpg":[1300,900],"great-nails-club/case/02-unas.jpg":[1300,900],"great-nails-club/case/03-movil-inicio.jpg":[780,1688],"great-nails-club/case/04-movil-unas.jpg":[780,1688],"depredador/case/miniatura.jpg":[640,400],"este-escritorio/miniatura.jpg":[640,400],"este-escritorio/portada.jpg":[1400,946],"generador-de-presupuestos/img/02-antes-original-korvel.jpg":[1600,1000],"generador-de-presupuestos/img/03-despues-luz-norte.jpg":[1600,1000],"generador-de-presupuestos/img/08-pdf-generado.jpg":[1600,1000],"generador-de-presupuestos/img/09-copia-excel.jpg":[1600,1000],"generador-de-presupuestos/img/12-recorrido-margen.jpg":[1600,1000],"generador-de-presupuestos/img/miniatura.jpg":[640,400],"mesa-de-lectura/case/miniatura.jpg":[640,400],"respira/case/01-portada.jpg":[1600,1000],"respira/case/02-test-ficha-sesion.jpg":[1600,1124],"respira/case/03-pausa-lunas-final.jpg":[1600,1124],"respira/case/04-avanzadas.jpg":[1600,1124],"respira/case/05-tu-cielo.jpg":[1600,1124],"respira/case/miniatura.jpg":[600,200],"spotify/capturas/00-portada.jpg":[1600,1000],"spotify/capturas/01-inicio.jpg":[600,1298],"spotify/capturas/04-unirse-jam.jpg":[600,1298],"spotify/capturas/06-panel-local.jpg":[1300,1460],"spotify/capturas/miniatura.jpg":[390,500],"shiatsu/case/miniatura.jpg":[640,400],"putidimadre/case/miniatura.jpg":[480,300],"putidimadre/case/01-web.jpg":[1400,996],"putidimadre/case/02-panel.jpg":[1400,1000],"putidimadre/case/03-franjas-punta.jpg":[860,1560],"putidimadre/case/04-franjas-valle.jpg":[860,1559],"putidimadre/case/05-confirmacion.jpg":[860,1560],"putidimadre/case/06-seguimiento.jpg":[860,1560]};
+const IMGDIM = {"matcha-club/case/miniatura.jpg":[640,400],"matcha-club/case/01-ficha.jpg":[780,1688],"matcha-club/case/02-opciones.jpg":[780,1688],"matcha-club/case/03-panel.jpg":[1300,900],"matcha-club/case/04-por-dentro.jpg":[1300,800],"great-nails-club/case/miniatura.jpg":[640,400],"great-nails-club/case/01-portada.jpg":[1300,900],"great-nails-club/case/02-unas.jpg":[1300,900],"great-nails-club/case/03-movil-inicio.jpg":[780,1688],"great-nails-club/case/04-movil-unas.jpg":[780,1688],"depredador/case/miniatura.jpg":[640,400],"este-escritorio/miniatura.jpg":[640,400],"este-escritorio/portada.jpg":[1400,946],"generador-de-presupuestos/img/02-antes-original-korvel.jpg":[1600,1000],"generador-de-presupuestos/img/03-despues-luz-norte.jpg":[1600,1000],"generador-de-presupuestos/img/08-pdf-generado.jpg":[1600,1000],"generador-de-presupuestos/img/09-copia-excel.jpg":[1600,1000],"generador-de-presupuestos/img/12-recorrido-margen.jpg":[1600,1000],"generador-de-presupuestos/img/miniatura.jpg":[640,400],"mesa-de-lectura/case/miniatura.jpg":[640,400],"respira/case/01-portada.jpg":[1600,1000],"respira/case/02-test-ficha-sesion.jpg":[1600,1124],"respira/case/03-pausa-lunas-final.jpg":[1600,1124],"respira/case/04-avanzadas.jpg":[1600,1124],"respira/case/05-tu-cielo.jpg":[1600,1124],"respira/case/miniatura.jpg":[600,200],"spotify/capturas/00-portada.jpg":[1600,1000],"spotify/capturas/01-inicio.jpg":[600,1298],"spotify/capturas/04-unirse-jam.jpg":[600,1298],"spotify/capturas/06-panel-local.jpg":[1300,1460],"spotify/capturas/miniatura.jpg":[390,500],"shiatsu/case/miniatura.jpg":[640,400],"putidimadre/case/miniatura.jpg":[480,300],"putidimadre/case/01-web.jpg":[1400,996],"putidimadre/case/02-panel.jpg":[1400,1000],"putidimadre/case/03-franjas-punta.jpg":[860,1560],"putidimadre/case/04-franjas-valle.jpg":[860,1559],"putidimadre/case/05-confirmacion.jpg":[860,1560],"putidimadre/case/06-seguimiento.jpg":[860,1560]};
 function imgDim(src) { const d = IMGDIM[src]; return d ? ' width="' + d[0] + '" height="' + d[1] + '"' : ""; }
 
 // Nombre accesible propio para cada «Abrir proyecto →» (si no, un lector oye 10 botones iguales)
@@ -1747,6 +1750,71 @@ function caseRespiraHtml() {
     </div>`;
 }
 (function(){ var w = makeWindow("case-respira", "Respira.doc", ICONS.doc, caseRespiraHtml(), 170, 75, 680); if (w) w.classList.add("docwin"); })();
+
+// ===== CASE STUDY: The Matcha Club ===== (2026-12-23)
+function caseMatchaHtml() {
+  return `<div class="cs-toolbar">
+      <div class="cs-tfont">Chicago&nbsp;▾</div>
+      <div class="cs-sep"></div>
+      <img class="cs-tibtn" src="${CS_ICONS.bold}" alt="${tl("Negrita")}">
+      <img class="cs-tibtn" src="${CS_ICONS.italic}" alt="${tl("Cursiva")}">
+      <img class="cs-tibtn" src="${CS_ICONS.underline}" alt="${tl("Subrayado")}">
+      <div class="cs-sep"></div>
+      <img class="cs-tibtn" src="${CS_ICONS.alignL}" alt="${tl("Alinear izquierda")}">
+      <img class="cs-tibtn" src="${CS_ICONS.alignC}" alt="${tl("Centrar")}">
+      <img class="cs-tibtn" src="${CS_ICONS.alignR}" alt="${tl("Alinear derecha")}">
+    </div>
+    <div class="cs-ruler"><span class="cs-mk l"></span><span class="cs-mk r"></span></div>
+    <div class="cs-paper">
+      <div class="cs-cta-row"><a class="btn" href="matcha-club/">${tl(`Abrir la demo →`)}</a> <a class="btn btn-cta" href="${LANG === "en" ? "en/work-with-me/" : "trabajemos-juntos/"}" style="margin-left:10px">${tl(`Hablamos →`)}</a></div>
+      <h2 class="cs-title">${tl(`Pedir un matcha sin hacer cola`)}</h2>
+      <p class="cs-sub">${tl(`Elegir una bebida, cambiar la leche, añadir un extra y dejar el pedido pagado antes de llegar al café. The Matcha Club lleva ese proceso al móvil y lo conecta con el trabajo de la barra: cada pedido aparece en un panel desde el que se organiza su preparación y se avisa al cliente cuando está listo.`)}</p>
+      <div class="cs-meta">${tl(`Soluciones de negocio · concepto&nbsp;&nbsp;·&nbsp;&nbsp;Diciembre 2026&nbsp;&nbsp;·&nbsp;&nbsp;UX, UI, arquitectura de la información, identidad y desarrollo · HTML, JavaScript y Supabase`)}</div>
+      <p>${tl(`Diseñé y desarrollé las dos partes de la experiencia, desde la identidad visual y la carta interactiva hasta el seguimiento del pedido y su gestión en el café.`)}</p>
+      <p>${tl(`El café es ficticio. La app y la base de datos funcionan de verdad.`)}</p>
+
+      <h3>${tl(`Un café pequeño, con mucho que atender`)}</h3>
+      <p>${tl(`El proyecto parte de un café pequeño, orientado sobre todo a los pedidos para llevar. En la barra, cobrar, preparar bebidas y atender a los clientes son tareas que se interrumpen unas a otras.`)}</p>
+      <p>${tl(`La propuesta permite adelantar la elección y el pago al móvil. El café recibe el pedido con los productos, las opciones y el nombre de recogida, y puede seguir su preparación desde un único panel.`)}</p>
+      <p>${tl(`El diseño debía facilitar ambas tareas: elegir una bebida y gestionar varios pedidos sin perder información por el camino.`)}</p>
+
+      <h3>${tl(`Una carta con personalidad`)}</h3>
+      <div class="cs-pair">
+        <figure class="cs-fig"><img src="matcha-club/case/01-ficha.jpg"${imgDim("matcha-club/case/01-ficha.jpg")} alt="${tl(`Ficha del Matcha latte en el móvil, con la lata en el centro y el botón Añadir`)}" loading="lazy" decoding="async"><figcaption>${tl(`La ficha de una bebida.`)}</figcaption></figure>
+        <figure class="cs-fig"><img src="matcha-club/case/02-opciones.jpg"${imgDim("matcha-club/case/02-opciones.jpg")} alt="${tl(`La misma ficha con las opciones abiertas: temperatura, leche y extras`)}" loading="lazy" decoding="async"><figcaption>${tl(`Al parar, se abren sus opciones.`)}</figcaption></figure>
+      </div>
+      <p>${tl(`La bebida ocupa el centro de la pantalla. Las fichas se desplazan hacia los lados para recorrer la carta y hacia arriba para añadir un producto al carrito.`)}</p>
+      <p>${tl(`Al detenerse en una bebida aparecen las opciones de temperatura, leche y extras, con una selección inicial que permite pedir sin ajustar cada detalle.`)}</p>
+      <p>${tl(`El movimiento da carácter a la carta, pero la navegación también cuenta con flechas, un botón «Añadir» y una vista en lista. La pista inicial explica el gesto sin obligar a descubrirlo por ensayo y error.`)}</p>
+
+      <h3>${tl(`El registro puede esperar`)}</h3>
+      <p>${tl(`La carta está abierta desde el primer momento y se puede hacer un pedido como invitado. Crear una cuenta no es un requisito para comprar.`)}</p>
+      <p>${tl(`El perfil tiene una función concreta: consultar el historial y repetir pedidos anteriores. En la demo, el acceso permite probar esa experiencia con un nombre ficticio, sin pedir un email.`)}</p>
+
+      <h3>${tl(`En la barra, el siguiente paso está a la vista`)}</h3>
+      <figure class="cs-fig"><img src="matcha-club/case/03-panel.jpg"${imgDim("matcha-club/case/03-panel.jpg")} alt="${tl(`Panel del café en ordenador, con el pedido del cliente a la izquierda y los pedidos por estado a la derecha`)}" loading="lazy" decoding="async"><figcaption>${tl(`El panel del café, junto a lo que ve el cliente.`)}</figcaption></figure>
+      <p>${tl(`Los pedidos se distribuyen en cuatro estados: nuevos, preparando, listos y entregados. Cada tarjeta reúne los productos, sus opciones, el nombre del cliente y la información de cobro.`)}</p>
+      <p>${tl(`Un único botón permite avanzar al siguiente estado. Así, la acción principal se reconoce sin abrir menús ni entrar en el detalle de cada pedido.`)}</p>
+      <p>${tl(`Cada cambio puede deshacerse durante cinco segundos. El aviso al cliente espera ese mismo margen antes de anunciar que el pedido está listo: una pulsación accidental todavía se puede corregir antes de llamar a alguien a la barra.`)}</p>
+
+      <h3>${tl(`La conexión también forma parte del caso`)}</h3>
+      <figure class="cs-fig"><img src="matcha-club/case/04-por-dentro.jpg"${imgDim("matcha-club/case/04-por-dentro.jpg")} alt="${tl(`Presentación «Cómo funciona por dentro», en el paso en que la base de datos guarda el pedido`)}" loading="lazy" decoding="async"><figcaption>${tl(`Uno de los seis pasos de la presentación: qué se guarda de cada pedido.`)}</figcaption></figure>
+      <p>${tl(`La app y el panel comparten una base de datos en Supabase. Los productos, el pago y los cambios de estado quedan asociados al mismo pedido, que puede consultarse desde ambos lados del servicio.`)}</p>
+      <p>${tl(`La demo incluye una presentación visual de seis pasos que explica esa conexión siguiendo el pedido del visitante. Permite entender qué se guarda, cómo llega la información al café y cómo vuelve al cliente cuando avanza la preparación.`)}</p>
+
+      <h3>${tl(`Una primera versión que permite probar el servicio completo`)}</h3>
+      <p>${tl(`El recorrido desarrollado incluye la carta, la personalización, el carrito, el pago simulado, el seguimiento, el historial y la gestión desde la barra.`)}</p>
+      <p>${tl(`Los pagos son ficticios. Su integración con un proveedor de cobros, la conexión con la caja del café, los accesos del personal y los correos a clientes quedarían para una implantación real.`)}</p>
+      <p>${tl(`Esta versión permite recorrer y evaluar la experiencia antes de incorporar esas conexiones.`)}</p>
+
+      <h3>${tl(`Del móvil al panel del café`)}</h3>
+      <p>${tl(`La demo permite hacer un pedido y pasar a «Ver el negocio por dentro» desde la barra superior. Allí aparece ese mismo pedido y se puede avanzar su preparación hasta la entrega.`)}</p>
+
+      <div class="cs-cta-row bottom"><a class="btn" href="matcha-club/">${tl(`Abrir la demo →`)}</a> <a class="btn btn-cta" href="${LANG === "en" ? "en/work-with-me/" : "trabajemos-juntos/"}" style="margin-left:10px">${tl(`Hablamos →`)}</a></div>
+      <p class="small"><em>${tl(`The Matcha Club es un café ficticio. No está vinculado a Apple ni a PayPal. Todas las formas de pago son simuladas.`)}</em></p>
+    </div>`;
+}
+(function(){ var w = makeWindow("case-matcha", "The Matcha Club.doc", ICONS.doc, caseMatchaHtml(), 200, 105, 680); if (w) w.classList.add("docwin"); })();
 
 // ===== CASE STUDY: Great Nails Club ===== (publicado 2026-12-08)
 function caseGncHtml() {
@@ -3316,7 +3384,7 @@ desktop.addEventListener("mousedown", (e) => {
 (function buildMobile() {
   const m = document.getElementById("mobile-view");
   /* Casos del escritorio que tienen página propia (solo las que existen; el resto, sin enlace) */
-  const CASO_URL = { "case-spotify": "spotify/", "case-depredador": "depredador/", "case-puti": "putidimadre/", "case-presupuestos": "generador-de-presupuestos/" };
+  const CASO_URL = { "case-matcha": "matcha-club/", "case-spotify": "spotify/", "case-depredador": "depredador/", "case-puti": "putidimadre/", "case-presupuestos": "generador-de-presupuestos/" };
   let h = '<div class="m-head"><button type="button" class="m-lang" aria-label="ES / EN – Idioma / Language" onclick="__setLang(__LANG===\'en\'?\'es\':\'en\')">' + langSwitchHtml() + '</button><h1>Mery Villena</h1><p>' + (window.__LANG === "en" ? tl("Producto digital · sistemas · operaciones") : "Mery Villena es diseñadora UX/UI en Madrid: diseña y desarrolla webs y herramientas a medida, y crea automatizaciones con IA para agencias y fundadores.") + '</p></div>';
 
   const mCard = (card) => {
