@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F2F3EE"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><link rel="manifest" href="app.webmanifest"><title>La carta · The Matcha Club</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=block"><link rel="stylesheet" href="componentes.css"><style>
+body{display:flex;flex-wrap:wrap;gap:20px 44px;justify-content:center;align-items:center;min-height:calc(100*var(--v));padding:16px}
+button{-webkit-tap-highlight-color:transparent}.es:focus-visible{outline:3px solid #F590BE;outline-offset:2px}
+.mo{position:relative;width:380px;height:760px;background:#F2F3EE;border:1px solid #0A4924;border-radius:40px;overflow:hidden;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+.es{position:relative;flex:1;margin:0 10px;border-radius:30px;background:#0A4924;color:#F2F3EE;overflow:hidden;touch-action:none;cursor:grab;perspective:900px}.es:active{cursor:grabbing}
+.nom{position:absolute;left:16px;right:16px;top:16px;color:#8DC28A;font-weight:700;letter-spacing:-.04em;line-height:.9;transition:opacity .3s}.nom span{display:block;width:max-content;white-space:nowrap}
+.la{position:absolute;left:50%;top:134px;width:158px;margin-left:-79px;will-change:transform}.la>div{will-change:transform}.la svg,.la canvas{display:block;width:100%;height:auto}.la canvas{aspect-ratio:342.4/762.3}
+.pi{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:15px;pointer-events:none;transition:opacity .3s}.pi b{display:inline-block;background:#F590BE;color:#0A4924;border-radius:99px;padding:6px 14px}
+.de{position:absolute;left:50%;bottom:64px;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#F590BE;border:3px solid #F2F3EE;pointer-events:none;animation:sube 2.2s infinite cubic-bezier(.4,0,.2,1)}@keyframes sube{0%{transform:none;opacity:0}15%{opacity:.95}70%{transform:translateY(-190px);opacity:.95}85%,100%{transform:translateY(-210px);opacity:0}}
+.ap{padding:12px 12px 8px}.ac{display:flex;align-items:center;gap:12px;padding:0 12px 14px}.pr{font-size:30px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;padding:0 4px 0 8px;font-variant-numeric:tabular-nums}.ac .bt{flex:1;width:auto}/* hoja de opciones: cristal transparente, flotando sobre el verde, que se alarga hasta abajo al abrirse */
+.ho{position:absolute;left:18px;right:18px;bottom:18px;padding-top:0;transform:translateY(115%);visibility:hidden;transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility .38s}.ab .ho{transform:none;visibility:visible}
+.ti{display:block;width:100%;height:34px;touch-action:none}.ti::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:#0A4924;margin:auto}
+fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0 0 6px}.hn{font-size:24px;font-weight:700;letter-spacing:-.03em;line-height:1;margin:0 0 12px}.av{position:absolute;left:12px;right:12px;bottom:186px;display:flex;justify-content:space-between;align-items:center;background:#0A4924;color:#F2F3EE;border:1px solid #8DC28A;border-radius:99px;padding:4px 8px 4px 20px;opacity:0;visibility:hidden;transform:translateY(12px);transition:.25s}.av.on{opacity:1;visibility:visible;transform:none}.av button{min-height:44px;padding:0 14px;font-weight:700;text-decoration:underline}
+.fl{position:absolute;z-index:21;top:50%;width:44px;height:44px;margin-top:-22px;transition:opacity .25s}#an{left:8px}#si{right:8px}.fl:disabled,.ab .fl{opacity:0;pointer-events:none}.ab .pi,.ab .de{visibility:hidden}.ab .es{box-shadow:0 260px 0 #0A4924}.ap,.mo>.ac,.ve{transition:opacity .25s,visibility .25s}.ab .ap,.ab>.ac,.ab .ve{opacity:0;visibility:hidden}.ve{display:grid;place-items:center;min-height:44px;margin:-8px 12px 4px;text-decoration:underline;color:inherit;border-radius:99px}.ve:focus-visible{outline:3px solid #F590BE;outline-offset:-3px}
+#cesta{color:inherit;text-decoration:none;margin:-9px 0;min-height:44px;display:flex;align-items:center}#cesta:focus-visible{outline:3px solid #F590BE;outline-offset:2px;border-radius:99px}.hn{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.hn a{font-size:16px;font-weight:400;letter-spacing:0;color:inherit;padding:10px 4px;margin:-10px 0}
+.so{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:700px){body{padding:0;gap:0}.mo{width:100%;height:calc(100*var(--dv));min-height:440px;border:0;border-radius:0}}@media(max-width:440px){body{min-height:0;display:block}.ho{max-height:calc(100% - 70px);display:flex;flex-direction:column}.ho>*{flex:none}#ops{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none}}
+@media(max-width:374px){.pi{font-size:14px;bottom:10px}.pi b{padding:6px 10px;white-space:nowrap}.ap{padding:12px 8px 8px}.ho{left:14px;right:14px;bottom:14px;padding-top:0}.lg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:440px) and (max-height:668px){.ti{height:26px}.hn{font-size:20px;margin-bottom:8px}fieldset{margin-bottom:6px}legend{padding-bottom:3px}}
+@media(prefers-reduced-motion:reduce){.de{display:none}*{transition-duration:.01s!important}}
+.co{aspect-ratio:342.4/762.3;display:grid;place-items:center}.co img{display:block;grid-area:1/1}.fria,.cali{transition:opacity .45s}.cali,.hot .fria{opacity:0}.hot .cali{opacity:1}.pi,.de{z-index:20}.la{width:var(--a,158px);margin-left:calc(var(--a,158px)/-2)}
+.mo>.es{box-shadow:0 10px 24px rgba(10,73,36,.3)}
+/* ordenador: el escenario a todo lo ancho, el nombre en una línea detrás de la lata y las opciones en un panel a la derecha */
+.mo>.ac .bo{flex:1;display:flex}#per{display:none}
+@media(min-width:1000px){body{display:block;padding:0}.mo{width:100%;height:calc(100*var(--v));min-height:620px;border:0;border-radius:0}.mo>.top{gap:8px}
+.mo>.ap{position:absolute;z-index:4;left:50%;top:14px;translate:-50%;padding:0;gap:4px;font-size:16px}.mo>.ve{position:absolute;z-index:4;right:212px;top:14px;margin:0}
+.es{--pan:0px;margin:0 16px 16px}.ab .es{--pan:400px;box-shadow:0 10px 24px rgba(10,73,36,.3)}.ab .ap,.ab .ve{opacity:1;visibility:visible}
+.nom{left:0;right:var(--pan);text-align:center;white-space:nowrap;letter-spacing:-.045em;transition:opacity .3s,right .38s cubic-bezier(.2,.8,.2,1)}.nom span{display:inline}
+#las{position:absolute;inset:0 var(--pan) 0 0;transition:right .38s cubic-bezier(.2,.8,.2,1)}.la{top:auto;bottom:26px}
+.fl{width:56px;height:56px;margin-top:-28px;transition:right .38s cubic-bezier(.2,.8,.2,1),opacity .25s}#an{left:20px}#si{right:calc(var(--pan) + 20px)}.ab .fl:not(:disabled){opacity:1;pointer-events:auto}.pi,.de{display:none}
+.mo>.ac,.ab>.ac{position:absolute;z-index:4;left:44px;right:36px;bottom:36px;padding:0;justify-content:space-between;align-items:end;pointer-events:none;opacity:1;visibility:visible}.mo>.ac .pr{padding:0;color:#F2F3EE;font-size:64px;letter-spacing:-.045em;line-height:1}
+.mo>.ac .bo{flex:none;gap:8px;padding:8px;border-radius:99px;pointer-events:auto;background:var(--cristal);-webkit-backdrop-filter:var(--desenfoque);backdrop-filter:var(--desenfoque);border:1px solid var(--cristal-borde);box-shadow:var(--sombra-flota);transition:opacity .25s,visibility .25s}.ab>.ac .bo{opacity:0;visibility:hidden}.bo .bt,#per{flex:none;width:auto;padding:0 26px}#per{display:grid}
+.ho{z-index:5;left:auto;right:36px;top:92px;bottom:36px;width:380px;padding:22px 20px 18px;display:flex;flex-direction:column;transform:translateX(115%)}.ho.corto{top:auto}#ops{flex:1;min-height:0;overflow-y:auto;margin:0 -6px;padding:0 6px}.ho .hn{font-size:28px;line-height:1.05;margin-bottom:16px;padding-right:64px}.ho fieldset{margin-bottom:14px}.edi .ho .hn{padding-right:0}
+.ti{position:absolute;z-index:1;right:14px;top:14px;width:auto;height:44px;padding:0 6px}.ti:before{content:"Cerrar";width:auto;height:auto;background:none;text-decoration:underline;text-underline-offset:3px}.edi .ti{display:none}
+.av{left:50%;right:auto;translate:-50%;bottom:44px;width:320px;z-index:6}}
+@media(min-width:1000px) and (max-width:1199px){.mo>.ap{left:45%}.mo>.ve{right:184px}.ab>.ac .pr{font-size:44px}}
+@media(min-width:1000px) and (prefers-reduced-transparency:reduce){.mo>.ac .bo{background:var(--crema)}}
+</style></head><body class="an">
+<div class="mo" id="mo"><div class="top mc"><b><a href="index.html" style="color:inherit;text-decoration:none">The Matcha Club</a></b><a id="cesta" href="carrito.html"><span class="tx">Carrito</span> <i id="n">0</i></a></div>
+<div class="es" id="es" tabindex="0" role="group" aria-label="Carta. Flechas a los lados para cambiar de bebida, flecha arriba para añadir, Intro para elegir opciones."><div class="nom" id="nom"></div><div id="las"></div><div class="de" id="de"></div><div class="pi" id="pi"><b>Desliza hacia arriba para añadir al carrito</b></div><button class="fl flecha" id="an" aria-label="Anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="fl flecha" id="si" aria-label="Siguiente"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div class="ap" id="ap"></div><div class="ac"><div class="pr" id="pr"></div><div class="bo"><button class="b2" id="per">Personalizar</button><button class="bt" id="bt">Añadir</button></div></div><a class="ve" href="lista.html">Ver toda la carta</a>
+<div class="ho hoja" id="ho" role="dialog" aria-label="Personalizar"><button class="ti" id="ti" aria-label="Cerrar opciones"></button><div id="ops"></div><div class="ac" style="padding:10px 0 0"><div class="cont"><button id="me" aria-label="Quitar una">−</button><span id="ct">1</span><button id="ma" aria-label="Poner una más">+</button></div><button class="bt" id="bt2"></button></div></div>
+<div class="av" id="av"><span>Añadido</span><button id="des">Deshacer</button></div><div class="so" aria-live="polite" id="voz"></div></div>
+
+<script src="lata3d.js"></script><script src="config.js"></script><script src="carta.js"></script><script src="datos.js"></script><script src="comun.js"></script><script>
+const $=i=>document.getElementById(i),ORD=matchMedia('(min-width:1000px)'),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// la carta viene de carta.js: nombre en dos líneas como máximo, precio, apartado, foto, es matcha, lleva leche, opacidad de la franja (0 = comida, sin franja)
+const P=CARTA.map(p=>[p.n,p.p,p.g,p.f,p.m,p.l,p.o]),A=GRUPOS;
+const lataDos=(f,n,o=.5)=>`<svg viewBox="584 351.600 342.400 762.300" aria-hidden="true"><defs><clipPath id="c${n}"><path d="M617 402C617 374 682 358 755 358C828 358 893 374 893 402C893 412 892 420 889 429C897 452 917 464 917.500 502L914 1030C913 1060 886 1074 868 1090C845 1104 800 1109 755 1109C710 1109 665 1104 642 1090C625 1074 598 1060 597 1030L592.500 502C593 464 613 452 621 429C618 420 617 412 617 402Z"/></clipPath><linearGradient id="g${n}"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".2" stop-color="#fff" stop-opacity=".12"/><stop offset=".36" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs><image href="imagenes/${f}.webp" x="584" y="351.600" width="342.400" height="762.300" preserveAspectRatio="none" class="fria"/><image href="imagenes/${f}-caliente.webp" x="584" y="351.600" width="342.400" height="762.300" preserveAspectRatio="none" class="cali"/><g clip-path="url(#c${n})"><g class="fr" transform="translate(756 0)"><path d="M-68 447Q0 453 68 447V1120H-68Z" fill="#F590BE" fill-opacity="${o}"/><text transform="translate(28 1020) rotate(-90)" font-family="Familjen Grotesk" font-weight="700" letter-spacing="-.04em" font-size="79" fill="#0A4924">The Matcha Club</text></g><rect x="585" y="452" width="340" height="600" fill="url(#g${n})" opacity=".5"/></g></svg>`;
+$('las').innerHTML=P.map((p,i)=>`<div class="la"><div>${p[6]?lataDos(p[3],i,p[6]):`<div class="co"><img src="imagenes/${p[3]}.webp" alt="" style="width:${p[3][0]==='t'?138:172}%"></div>`}</div></div>`).join('');
+const L=[...$('las').children],FR=L.map(l=>l.querySelector('.fr'));
+// lata con volumen (lata3d.js): cada bebida tiene su lienzo, que sustituye a la lata plana cuando carga la foto; sin WebGL queda la plana
+const V3=lata3d(()=>L.forEach((l,k)=>{if(VO[k]&&VO[k].on){VO[k].z.canvas.remove();l.querySelector('svg').style.display='';VO[k].on=0}})),FJ={};
+const VO=V3?P.map(p=>{if(!p[6])return null;const c=document.createElement('canvas');c.width=V3.ancho;c.height=V3.alto;return{z:c.getContext('2d'),a:V3.foto(p[3]),b:null,m:0,on:0,u:''}}):[];
+function franjas(){if(V3)for(const o of [.5,.8])FJ[o]=V3.franja('The Matcha Club',79,o,FJ[o]);VO.forEach(v=>{if(v)v.u=''})}franjas();
+// gira la lata k (en radianes); solo redibuja si algo ha cambiado. Devuelve si la lata con volumen está a la vista
+function rueda(l,k,th){const v=VO[k];if(!v||!V3.viva||!v.a.t)return false;const hot=l.classList.contains('hot');if(k===act&&!v.b)v.b=V3.foto(P[k][3]+'-caliente');if(v.b&&v.b.t)v.m+=((hot?1:0)-v.m)*(quieto?1:.12);if(Math.abs((hot?1:0)-v.m)<.004)v.m=hot?1:0;
+if(!v.on){v.on=1;const s=l.querySelector('svg');s.style.display='none';s.after(v.z.canvas)}const u=th.toFixed(3)+'|'+v.m.toFixed(3);if(u!==v.u){v.u=u;V3.dibuja(v.z,v.a,v.b,v.m,FJ[P[k][6]],th)}return true}
+// desde la lista se llega con el producto en la dirección: ficha.html#latte
+// el carrito vive en el navegador y lo comparten ficha, lista y carrito
+const leer=()=>guardado('carro',[]),clave=x=>[x.f,x.t,x.l,...[...x.e].sort()].join('|'),cuenta=c=>c.reduce((a,x)=>a+x.c,0);
+let carro=leer(),previo=carro;
+// «Editar» en el carrito llega como ficha.html?editar=0#matcha-latte: cambia ese producto, no añade otro
+const EDI=new URLSearchParams(location.search).get('editar'),edita=EDI!==null&&!!carro[EDI];
+const INI=P.findIndex(p=>p[3]===location.hash.slice(1)),ini=INI<0?1:INI;
+let pos=ini,meta=ini,v=0,dy=0,dyM=0,giro=0,ab=0,abM=0,act=-1,cesta=0,vuela=false,sel={};
+// la carta da la vuelta sin fin: pos y meta no tienen tope y vuelta() dice qué producto toca; al editar no se cambia de producto
+const N=P.length,vuelta=x=>((x%N)+N)%N,lim=x=>edita?ini:x,INC=[-5.6,4,7.2];
+let vel=0,antes=0,resto=0,paso=158,tR=0;
+if(edita)$('mo').classList.add('edi');
+// al pararse en un producto se abren sus opciones, una vez; en la primera ficha no, para que se vea la pista
+const PAUSA=2000;let visto=1,esp=0;
+function pon(i){visto=act<0&&INI<0;act=i;const p=P[i];$('nom').innerHTML=p[0].map(x=>`<span>${x}</span>`).join(' ');aj();sel={t:p[6]?'Fría':'',l:p[5]?'Entera':'',e:[],c:1};ops();
+$('ap').innerHTML=A.map((a,k)=>`<button data-k="${k}" aria-pressed="${k===p[2]}">${a}</button>`).join('');$('voz').textContent=p[0].join(' ')+', '+eu(p[1])}
+// en pantallas bajas la lata se encoge para dejar sitio a la pista
+// en el ordenador, el nombre va en una línea y la lata llena el alto: tapa solo el pie del nombre
+function ajOrd(){const W=es.clientWidth-(abM?400:0),H=es.clientHeight,n=$('nom');n.style.fontSize='100px';const r=document.createRange();r.selectNodeContents(n);const f=Math.min(100*(W-72)/r.getBoundingClientRect().width,H*.31,210);n.style.fontSize=f+'px';n.style.top=22+(H*.31-f)*.3+'px';es.style.setProperty('--a',Math.min(270,(H*.8-26)*342.4/762.3/1.08)+'px');paso=Math.max(230,W*.27)}
+function aj(){if(ORD.matches){ajOrd();return}$('nom').style.top='';paso=Math.max(158,$('es').clientWidth*.26);$('es').style.setProperty('--a',Math.max(110,Math.min(158,($('es').clientHeight-196)*340/762))+'px');const n=$('nom');n.style.fontSize='60px';const w=Math.max(...[...n.children].map(s=>s.offsetWidth));n.style.fontSize=Math.min(60*n.clientWidth/w,72)+'px'}
+// extras: ninguno, uno o varios a la vez
+const ex=p=>EXTRAS.filter(e=>p[4]||!e[2]);
+// la foto cambia con la temperatura
+const temp=()=>L.forEach((l,k)=>l.classList.toggle('hot',k===act&&sel.t==='Caliente'));
+const total=()=>(P[act][1]+ex(P[act]).filter(e=>sel.e.includes(e[0])).reduce((a,e)=>a+e[1],0))*sel.c;
+function ops(){const p=P[act],g=(t,k,o)=>`<fieldset><legend>${t}</legend><div class="op ju">${o.map(([x,m])=>`<button data-g="${k}" data-v="${x}" aria-pressed="${k==='e'?sel.e.includes(x):sel[k]===x}">${x.replace('Semi','Semi<span class="lg">')+(x[0]==='S'?'</span>':'')}${m?' +'+eu(m).replace(',00',''):''}</button>`).join('')}</div></fieldset>`;
+$('ops').innerHTML=`<div class="hn">${p[6]?(edita?'Editar ':'')+p[0].join(' '):'¿Cuántas unidades?'}${edita?'<a href="carrito.html">Cancelar</a>':''}</div>`+(p[6]?g('Temperatura','t',[['Fría'],['Caliente']])+(p[5]?g('Leche','l',LECHES.map(x=>[x])):'')+g('Extras, los que quieras','e',ex(p)):'');temp();$('ct').textContent=sel.c;$('ho').classList.toggle('corto',!p[6]);$('per').textContent=p[6]?'Personalizar':'Elegir cantidad';$('me').disabled=sel.c<2;$('pr').textContent=eu(total());$('bt2').textContent=(edita?'Guardar · ':'Añadir · ')+eu(total())}
+$('ops').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{g,v}=b.dataset;if(g==='e')sel.e=sel.e.includes(v)?sel.e.filter(x=>x!==v):[...sel.e,v];else sel[g]=v;ops();$('ops').querySelector(`[data-g="${g}"][data-v="${v}"]`).focus()};
+$('me').onclick=()=>{sel.c--;ops()};$('ma').onclick=()=>{sel.c=Math.min(9,sel.c+1);ops()};
+// cuánto sube y encoge la lata al abrir (0 a 1): lo justo para que asome 50 px detrás del cristal, sea larga o corta la hoja; la comida no sube
+let no=1;function sube(){if(ORD.matches||!P[act][6])return 0;const h=L[act].offsetHeight,t=$('ho').offsetTop-$('es').offsetTop;return Math.max(0,Math.min(1,(84+h-t)/(134+.15*h)))}
+function abre(sola){if(vuela)return;visto=1;abM=1;$('mo').classList.add('ab');if(ORD.matches)aj();$('av').classList.remove('on');if(sola!==true&&!edita)$('ti').focus({preventScroll:true})}
+function cierra(){if(!abM)return;if(edita){location.href='carrito.html';return}abM=0;$('mo').classList.remove('ab');if(ORD.matches)aj();if($('ho').contains(document.activeElement))$('es').focus({preventScroll:true})}
+function sinPista(){almacen.pista='1';$('de').style.display='none';$('pi').style.opacity=0}
+// si ya hay uno igual, suma unidades; si no, crea una línea
+function mete(){const p=P[act],x={f:p[3],n:p[0].join(' '),t:sel.t,l:sel.l,e:sel.e,c:sel.c,u:total()/sel.c,k:p[6]?0:1};previo=carro=leer();carro=[...carro];let donde=carro.length;if(edita){donde=+EDI;carro.splice(donde,1)}
+const j=carro.findIndex(y=>clave(y)===clave(x));if(j<0)carro.splice(donde,0,x);else carro[j]={...carro[j],c:Math.min(9,carro[j].c+x.c)};guarda()}
+function guarda(){almacen.carro=JSON.stringify(carro);cesta=cuenta(carro);$('n').textContent=cesta}
+let tAv;async function anade(){if(vuela)return;if(edita){mete();location.href='carrito.html';return}vuela=true;cierra();sinPista();const d=L[act].firstChild,r=d.getBoundingClientRect(),q=$('cesta').lastElementChild.getBoundingClientRect(),x=q.x+q.width/2-r.x-r.width/2,y=q.y+q.height/2-r.y-r.height/2;
+// la escena recorta: durante el vuelo se deja salir la lata
+$('es').style.overflow='visible';$('es').style.zIndex=3;
+if(!quieto)await d.animate([{transform:'none'},{transform:`translate(${x*.35}px,${y*.75}px) scale(.55) rotate(8deg)`,offset:.6},{transform:`translate(${x}px,${y}px) scale(.06) rotate(20deg)`}],{duration:560,easing:'cubic-bezier(.4,0,.3,1)'}).finished;
+$('es').style.overflow='';$('es').style.zIndex='';dy=dyM=0;mete();if(!quieto){$('n').animate([{transform:'scale(1)'},{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:320});d.animate([{transform:'translateY(420px)'},{transform:'none'}],{duration:480,easing:'cubic-bezier(.2,.9,.3,1)'})}
+pon(act);visto=1;$('voz').textContent='Añadido. Carrito: '+cesta;$('av').classList.add('on');clearTimeout(tAv);tAv=setTimeout(()=>$('av').classList.remove('on'),3500);vuela=false}
+[['an',-1],['si',1]].forEach(([b,d])=>{$(b).onclick=()=>{meta=lim(Math.round(meta)+d)};['onpointerdown','onpointerup'].forEach(k=>$(b)[k]=e=>e.stopPropagation());$(b).onkeydown=e=>{if(e.key==='Enter')e.stopPropagation()}});
+$('bt').onclick=$('bt2').onclick=anade;$('per').onclick=abre;$('des').onclick=()=>{carro=previo;guarda();$('av').classList.remove('on')};
+$('ap').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){const m=Math.round(meta);meta=lim(m+vuelta(P.findIndex(p=>p[2]===+b.dataset.k)-m+N/2)-N/2)}};
+// gestos: el primer movimiento decide si se va a los lados o hacia arriba
+let g=null;const es=$('es');
+// sin esto, el navegador arrastra la foto de los desayunos y corta el gesto
+es.ondragstart=e=>e.preventDefault();
+es.onpointerdown=e=>{if(vuela)return;vel=0;g={x:e.clientX,y:e.clientY,p:pos,eje:'',t:e.timeStamp,lx:e.clientX,v:0};es.setPointerCapture(e.pointerId)};
+es.onpointermove=e=>{if(!g)return;const x=e.clientX-g.x,y=e.clientY-g.y;if(!g.eje&&Math.hypot(x,y)>8)g.eje=Math.abs(x)>Math.abs(y)?'x':'y';
+if(g.eje==='x'&&edita)return;if(g.eje==='x'){pos=meta=g.p-x/paso;g.v=g.v*.6+(e.clientX-g.lx)/Math.max(1,e.timeStamp-g.t)*16.7*.4;g.lx=e.clientX;g.t=e.timeStamp}else if(g.eje==='y')dy=dyM=y<0?y:y*.2};
+es.onpointerup=e=>{if(!g)return;const h=g,x=e.clientX-h.x,y=e.clientY-h.y;g=null;if(abM&&!ORD.matches&&(!h.eje||(h.eje==='y'&&y>50))){dyM=0;cierra();return}
+if(!h.eje){const r=(ORD.matches?$('las'):es).getBoundingClientRect(),k=e.clientX-r.x-r.width/2,lado=ORD.matches?paso/2:95;const n=Math.round(h.p);if(k<-lado)meta=lim(n-1);else if(k>lado)meta=lim(n+1);else{meta=lim(n);if(!abM)abre();else if(!edita)cierra()}return}
+if(h.eje==='x'){if(edita)return;vel=e.timeStamp-h.t>90?0:-h.v/paso;meta=Math.round(pos+Math.max(-2,Math.min(2,vel*14)))}else if(y<-80)anade();else dyM=0};
+// la rueda o dos dedos en el trackpad empujan; al parar, se queda en el producto más cercano
+es.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();if(abM&&!ORD.matches||edita||vuela||g)return;meta+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode?16:1)/260;clearTimeout(tR);tR=setTimeout(()=>{if(!g)meta=Math.round(meta)},130)},{passive:false});
+es.onpointercancel=()=>{g=null;dyM=0;meta=lim(Math.round(pos))};
+es.onkeydown=e=>{const k=e.key;if(k==='ArrowLeft')meta=lim(Math.round(meta)-1);else if(k==='ArrowRight')meta=lim(Math.round(meta)+1);else if(k==='ArrowUp')anade();else if(k==='Enter')abre();else return;e.preventDefault()};
+$('mo').addEventListener('keydown',e=>{if(e.key==='Escape')cierra()});
+let ty=0;$('ti').onpointerdown=e=>{ty=e.clientY;$('ti').setPointerCapture(e.pointerId)};$('ti').onclick=cierra;$('ti').onpointerup=e=>{if(e.clientY-ty>30)cierra()};
+function cuadro(t){const a=pos;resto=Math.min(resto+t-(antes||t),80);antes=t;for(;resto>=16.6;resto-=16.6)if(quieto){if(!g)pos=meta}else if(!g||g.eje!=='x'){vel=(vel+(meta-pos)*.035)*.76;pos+=vel}
+if(!g)dy+=(dyM-dy)*.2;const q=abM?sube():0;ab+=(q-ab)*(quieto?1:.16);no+=((q>.5?0:1)-no)*(quieto?1:.2);
+if(g||vuela||Math.abs(meta-pos)>.02)esp=t;else if(!ORD.matches&&!visto&&!abM&&t-esp>PAUSA)abre(true);giro=quieto?0:giro+((pos-a)*260-giro)*.15;
+const i=vuelta(Math.round(pos));if(i!==act){if(abM&&!ORD.matches)cierra();pon(i)}$('nom').style.opacity=Math.max(0,1-Math.abs(pos-Math.round(pos))*2.2)*no;
+const ord=ORD.matches,vaiven=quieto?0:Math.sin(t/1400)*12,tira=Math.max(-9,Math.min(9,giro*.35));
+L.forEach((l,k)=>{const d=vuelta(k-pos+N/2)-N/2,m=Math.abs(d),q=Math.max(-1.5,Math.min(1.5,d));if(m>2.6){l.style.visibility='hidden';return}l.style.visibility='';
+// entran por la derecha, abajo y pequeñas, crecen en el centro y salen por la izquierda, hacia arriba; con las opciones abiertas (ab), la del centro vuelve a su tamaño
+const s=(1.08-.08*ab-(d>0?.4:.26)*Math.min(m,1.5))*(1-.3*ab),x=d*paso,y=(60*d+18*q*q)*(ord?1.25:1)+(ord?0:12*(1-ab))+(k===act?dy:0)-ab*134,r=INC[k%3]*(1-ab)+(k===act?4*ab:0)+11*q*q-5*q-tira;
+// al pasar de una bebida a otra la lata rueda y el nombre queda de frente al parar; con más giro se vería el reflejo de la parte de atrás
+const vol=rueda(l,k,(d*75+(k===act?vaiven:0)-giro)*Math.PI/180);
+l.style.transform=`translate3d(${x}px,${y}px,0) rotateY(${quieto||vol?0:-d*24+(P[k][6]?0:vaiven*1.4-giro*.5)}deg) rotateZ(${r}deg) scale(${s*(k===act&&dy<0?1+dy/2600:1)})`;l.style.filter=m>.05?`blur(${Math.min(m,1.4)*2.9}px) brightness(${1-.32*Math.min(m,1)})`:'none';l.style.zIndex=10-Math.round(m*4);
+// lata plana: la franja se desplaza y se estrecha como en un cilindro
+if(FR[k]&&!vol){const th=(d*58+(k===act?vaiven:0)-giro)*Math.PI/180,co=Math.cos(th);FR[k].setAttribute('transform',`translate(${756+150*Math.sin(th)} 0) scale(${Math.max(.02,co)} 1)`);FR[k].style.opacity=co>.08?1:0}});
+requestAnimationFrame(cuadro)}
+$('n').textContent=cesta=cuenta(carro);addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+if(almacen.pista)sinPista();pon(ini);if(edita){const x=carro[EDI];sel={t:x.t,l:x.l,e:[...x.e],c:x.c};ops();abre(true)}document.fonts.ready.then(()=>{aj();franjas()});addEventListener('resize',aj);requestAnimationFrame(cuadro);
+</script></body></html>

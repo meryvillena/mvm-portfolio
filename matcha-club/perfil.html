@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F2F3EE"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><link rel="manifest" href="app.webmanifest"><title>Tu cuenta · The Matcha Club</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=block"><link rel="stylesheet" href="componentes.css"><style>
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}p{margin:0 0 12px;max-width:66ch}.m{background:#8DC28A}.pa{height:100%;display:flex;flex-direction:column}
+#vz{top:0}.top{flex:none}.no{flex:none;margin:0;font-weight:700;font-size:72px;line-height:1;letter-spacing:-.05em;white-space:nowrap;padding:0 20px}.no.fi{font-size:46px}.et{align-self:flex-start;flex:none;border-radius:99px;padding:4px 14px;margin:2px 20px 6px;background:rgba(10,73,36,.12)}
+.bt{flex:none}.pie{flex:none;padding:10px 12px 14px;display:grid;gap:8px}.ta+.pie{padding-top:0}
+.fl{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.eu{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.ma{flex:none;display:flex;justify-content:space-between;gap:10px;margin:6px 12px 8px}.ma u{text-underline-offset:3px}.ma b,.ma span{white-space:nowrap}
+.ta{flex:none;margin:0 12px 10px;--foco:#0A4924}.ta b{display:block}.ta p{margin:2px 0 8px}
+.cr{flex:none;display:flex;justify-content:space-between;align-items:center;margin:0 12px 6px}.cr b{display:inline}.cr strong{font-size:28px;letter-spacing:-.03em;line-height:1}
+.er{margin:12px 12px 2px;max-width:none}/* estantería */
+.tu{flex:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 20px;font-size:18px}.tu button{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.es{flex:1 0 180px;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;border-bottom:3px solid #0A4924;padding:0 calc(50% - var(--pa,170px)/2)}.es::-webkit-scrollbar,.ms::-webkit-scrollbar,.to::-webkit-scrollbar{display:none}.es:focus-visible{outline:3px solid #0A4924;outline-offset:-3px}
+.gr{position:relative;isolation:isolate;flex:none;width:var(--pa,170px);scroll-snap-align:center;display:flex;justify-content:center;align-items:flex-end;transform-origin:50% 100%;transform:scale(.72);transition:transform .3s;cursor:pointer}.gr.on{transform:none}.gr>*{flex:none}.la{width:var(--w,110px);margin-bottom:-4px}.la svg,.la canvas{display:block;width:100%}.la+.la{margin-left:-30px;z-index:-1}.gr img{width:88px;max-height:110px;object-fit:contain;object-position:bottom}.la+img{margin-left:-34px}.gr img:only-child{width:140px;max-height:150px}
+.de{flex:none;padding:12px 20px 0;min-height:118px}.de b{display:block;font-size:26px;letter-spacing:-.02em;line-height:1.1}.de .fe{font-size:20px;margin:0 0 4px}.va{flex:1;min-height:150px;display:flex;align-items:flex-end;justify-content:center;border-bottom:3px solid}.va .la{width:104px;opacity:.5;filter:grayscale(1)}
+/* todos, por meses */
+.ms{position:relative;flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 20px 12px}.to{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:none;background:#F2F3EE;border-radius:30px 30px 0 0}.to h3{position:sticky;top:0;z-index:1;background:#F2F3EE;margin:0;padding:14px 20px 8px;font-size:20px;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:baseline}.to h3 span+span{font-size:16px;font-weight:400}.to ul{list-style:none;margin:0 20px 12px;padding:0}.to li{display:flex;align-items:center;gap:12px;padding:10px 0}.to li>div{flex:1;min-width:0}.to li span{display:block}.to li .b2{flex:none}
+@media(max-height:788px) and (max-width:440px){.no{font-size:58px}.no.fi{font-size:42px}.de{min-height:92px;padding-top:8px}.es{flex-basis:130px}.ta p{margin-bottom:6px}}
+@media(max-width:440px) and (max-height:638px){.no{font-size:46px}.es{flex-basis:96px}.de{min-height:80px;padding-top:4px}.ta p{margin-bottom:2px}}
+@media(max-width:440px) and (max-height:572px){.no{font-size:38px}.et{margin:0 20px 4px}.es{flex-basis:88px}.de{min-height:0}.pie{padding:6px 12px 8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ordenador: la estantería a la izquierda y todos los pedidos, siempre a la vista, a la derecha */
+@media(min-width:1000px){.top>.sl{grid-column:3;justify-self:end}.no,.no.fi{font-size:min(11vw,22*var(--v));line-height:.86;padding:0 28px}.et{margin:8px 28px 0}
+.pf{display:grid;grid-template-columns:minmax(0,1fr) 460px;grid-template-rows:72px auto auto minmax(0,1fr) auto auto;column-gap:36px}.pf>*{grid-column:1}.pf>.top{grid-column:1/-1}.pf>.no{grid-row:2}.pf>.et{grid-row:3;justify-self:start}.pf>.es{grid-row:4;min-height:0}.pf>.de{grid-row:5;min-height:0;padding:16px 28px 0;font-size:18px}.de b{font-size:34px}.de .fe{justify-content:flex-start;gap:18px}.pf>.pie{grid-row:6;justify-content:start;grid-template-columns:320px;padding:14px 28px 28px}
+.gr img{width:140px;max-height:170px}.gr img:only-child{width:220px;max-height:240px}
+.ld2{grid-column:2!important;grid-row:2/7;display:flex;flex-direction:column;min-height:0;padding:0 28px 28px 0}.ld2 .ta,.ld2 .cap{margin:0 0 14px}.ld2 .ms{padding:4px 0 12px}.ld2 .ms:has(button:only-child){display:none}.ld2 .to{flex:0 1 auto;border-radius:30px}.ld2 .ta p{margin-bottom:8px}
+.pa:not(.pf)>.de{padding:20px 28px 0;min-height:0}.pa:not(.pf)>.pie{width:376px;padding:14px 28px 28px}.pa:not(.pf)>.er{margin:16px 28px 0;max-width:520px}.pa:not(.pf)>.ta,.pa:not(.pf) .cap{width:404px;margin-left:28px}.va .la{width:min(22*var(--v),190px)}}
+</style></head><body class="an"><main><div class="r"><section><div class="m" id="r"></div><p class="sr" role="status" id="vz"></p></section></div></main>
+<script src="lata3d.js"></script><script src="config.js"></script><script src="carta.js"></script><script src="datos.js"></script><script src="comun.js"></script><script>
+const ORD=matchMedia('(min-width:1000px)');let PA=170;
+const $=s=>document.querySelector(s),R=$('#r'),G=guardado,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// solo se ve dentro de la cuenta: si no, se va a entrar
+if(!MC.conPerfil())location.replace('registro.html#entrar');
+let todos=false,red=false,sel=0,id=0,E={};
+// lo que hay guardado: el pedido actual y los anteriores
+function lee(){const p=G('pedido');E={p,nom:MC.nombre()||'Tu cuenta',h:[...(p?[p]:[]),...G('historial',[])]};
+// estantería: los últimos pedidos distintos, 8 como mucho
+const v=new Set();E.b=[];E.h.forEach((q,i)=>{const k=JSON.stringify(q.C);if(!v.has(k)&&E.b.length<8){v.add(k);E.b.push(i)}});sel=Math.min(sel,Math.max(0,E.b.length-1))}
+const f=(t,o)=>{const x=new Date(t).toLocaleDateString('es-ES',{...o,timeZone:MC.ZONA}).replace('.','').replace(',','');return x[0].toUpperCase()+x.slice(1)},hoy=t=>MC.dia(t)===MC.dia(Date.now());
+const tot=p=>eu(p.C.reduce((a,x)=>a+x.u*x.c,0)),que=p=>p.C.map((x,i)=>(x.c>1?x.c+' ':'')+(i?x.n[0].toLowerCase()+x.n.slice(1):x.n)).join(', '),opc=x=>[x.t,x.l&&MC.leche(x.l),...(x.e||[]).map(y=>y.toLowerCase())].filter(Boolean).join(', ');
+const arch=x=>x.f+(x.t==='Caliente'?'-caliente':''),ope=x=>x.f==='americano'?.8:.5,la=x=>`<div class="la" data-f="${arch(x)}" data-o="${ope(x)}">${lata(arch(x),'k'+id++,ope(x),E.nom)}</div>`;
+const arriba=(x='<b>The Matcha Club</b>')=>`<div class="top"><a href="index.html"><span aria-hidden="true">‹</span> Inicio</a>${x}</div>`;
+const nombre=()=>`<h2 class="no" tabindex="-1">${esc(E.nom)}</h2>`;
+// mientras está el aviso de «listo» (comun.js), la cápsula no repite lo mismo
+function capsula(){const e=MC.paso(E.p);return MC.enMarcha(E.p)&&!(e==='listo'&&almacen.avisado!==E.p.id)?`<a class="cap ma ${e==='listo'?'ls':''}" href="pedido.html"><b>Pedido ${E.p.num}, ${e==='listo'?'listo':'en marcha'}</b><span>${e==='listo'?'':MC.faltan(E.p)+' · '}<u>Ver</u></span></a>`:''}
+const creditos=()=>`<div class="ta rosa cr"><span><b>Matcha Club</b><br>Tus créditos</span><strong class="eu">${eu(G('saldo',0))}</strong></div>`;
+const detalle=p=>`<p class="fe fl"><span>${hoy(p.ts)?'Hoy':f(p.ts,{weekday:'long',day:'numeric',month:'long'})}</span><span class="eu">${tot(p)}</span></p><b>${que(p)}</b>${p.cancelado?'<span>Cancelado</span>':p.C.length===1&&!p.C[0].k?`<span>${opc(p.C[0])}</span>`:''}`;
+const vacia=()=>`<div class="va" aria-hidden="true">${la({f:'matcha-latte',t:'Fría'})}</div>`;
+function perfil(){const n=E.h.length,b=E.b.length,p=E.h[E.b[sel]],col=ORD.matches&&n&&!red,cab=`<div id="ca" style="flex:none">${capsula()}</div>`+creditos();return arriba('<button class="sl" data-a="salir">Salir</button>')+nombre()+'<span class="et">Cuenta de ejemplo</span>'+(col?'':cab)+(red?`${vacia()}<p class="er">No hemos podido cargar tus pedidos. Siguen guardados.</p><div class="pie"><button class="bt" data-a="otra">Probar otra vez</button></div>`
+:!n?`${vacia()}<div class="de"><b>Aquí verás tus pedidos</b><p>El primero todavía está por hacer.</p></div><div class="pie"><a class="bt" href="ficha.html">Ver la carta</a></div>`
+:`${col?'':`<div class="tu" ${n<2?'hidden':''}><span>${n>b?'Tus últimos pedidos':'Tus pedidos'}</span>${n>b?`<button data-a="todos">Ver todos (${n})</button>`:''}</div>`}<div class="es" tabindex="0" role="group" aria-label="Tus pedidos. Flechas a los lados para cambiar.">${E.b.map((i,j)=>`<div class="gr ${j===sel?'on':''}" data-g="${j}" aria-hidden="true">${E.h[i].C.flatMap(x=>Array(x.c).fill(x)).sort((a,b)=>a.k-b.k).slice(0,2).map(x=>x.k?`<img src="imagenes/${x.f}.webp" alt="">`:la(x)).join('')}</div>`).join('')}</div><div class="de" id="de" aria-live="polite">${detalle(p)}</div><div class="pie"><button class="bt" data-a="rep" data-i="${E.b[sel]}">Repetir este pedido</button></div>${col?`<div class="ld2">${cab}${meses()}</div>`:''}`)}
+// todos los pedidos, agrupados por meses: en el móvil, en su propia pantalla; en ordenador, al lado de la estantería
+function meses(){const M=[],mes=t=>MC.dia(t).slice(0,7);E.h.forEach((p,i)=>{const k=mes(p.ts);if(!M.length||M.at(-1).k!==k)M.push({k,q:[]});M.at(-1).q.push([p,i])});const otro=(g,i)=>i&&g.k.split('-')[1]===M[0].k.split('-')[1];
+return `<div class="op ms" role="group" aria-label="Ir a un mes">${M.map((g,i)=>`<button data-me="${g.k}" aria-pressed="${!i}">${f(g.q[0][0].ts,otro(g,i)?{month:'long',year:'numeric'}:{month:'long'}).replace(' de ',' ')}</button>`).join('')}</div><div class="to" tabindex="0" role="group" aria-label="Pedidos por meses">${M.map(g=>`<div data-k="${g.k}"><h3><span>${f(g.q[0][0].ts,{month:'long',year:'numeric'}).replace(' de ',' ')}</span><span>${g.q.length} ${g.q.length===1?'pedido':'pedidos'}</span></h3><ul>${g.q.map(([p,i])=>`<li><div><span>${hoy(p.ts)?'Hoy':f(p.ts,{weekday:'short',day:'numeric'})} · ${tot(p)}${p.cancelado?' · Cancelado':''}</span><b>${que(p)}</b></div><button class="b2 pq" data-a="rep" data-i="${i}" aria-label="Repetir ${que(p)}, del ${f(p.ts,{day:'numeric',month:'long'})}">Repetir</button></li>`).join('')}</ul></div>`).join('')}</div>`}
+const lista=()=>`<div class="top"><button data-a="vuelve"><span aria-hidden="true">‹</span> Tu cuenta</button><b>The Matcha Club</b></div><h2 class="no fi" tabindex="-1">Tus pedidos</h2>${meses()}`;
+function pinta(){lee();if(ORD.matches)todos=false;R.innerHTML=`<div class="pa ${ORD.matches&&!red&&E.h.length?'pf':''}">${todos?lista():perfil()}</div>`;latas();cabe()}
+const foco=s=>{const x=R.querySelector(s);if(x)x.focus({preventScroll:true});return x};
+// el nombre, en grande, siempre en una línea; la lata llena el alto de la estantería
+function cabe(){const n=R.querySelector('.no:not(.fi)');if(n){n.style.fontSize='';const g=document.createRange();g.selectNodeContents(n);const w=g.getBoundingClientRect().width,a=n.clientWidth-(ORD.matches?56:40);if(w>a)n.style.fontSize=parseFloat(getComputedStyle(n).fontSize)*a/w+'px'}
+R.querySelectorAll('.la text').forEach(t=>{t.setAttribute('font-size',100);const z=Math.min(128,100*590/(t.getComputedTextLength()||590));t.setAttribute('font-size',z);t.setAttribute('transform',`translate(${z*.34} 1035) rotate(-90)`)});
+const e=R.querySelector('.es');if(e){PA=ORD.matches?270:170;e.style.setProperty('--pa',PA+'px');e.style.setProperty('--w',Math.max(54,Math.min(ORD.matches?210:124,(e.clientHeight-12)/2.226))+'px');e.scrollLeft=sel*PA}}
+// latas con volumen (lata3d.js): ruedan al pasar de una a otra y la elegida se balancea. Solo se dibujan las que se ven; sin WebGL quedan las planas
+const V3=lata3d(()=>pinta()),FR={};let L=[],paso='';
+function latas(){L=[...R.querySelectorAll('.es .la')].map(x=>({x,g:+x.parentNode.dataset.g,u:''}));if(V3)for(const o of [.5,.8]){const z=document.createElement('canvas').getContext('2d');z.font='700 100px "Familjen Grotesk"';FR[o]=V3.franja(E.nom||'',Math.min(128,100*590/z.measureText(E.nom||'A').width),o,FR[o])}}
+function cuadro(t){const e=R.querySelector('.es');if(e&&V3&&V3.viva){const s=e.scrollLeft/PA;for(const l of L){const d=l.g-s;if(Math.abs(d)>1.8)continue;l.f=l.f||V3.foto(l.x.dataset.f);if(!l.f.t)continue;if(!l.z){const c=l.x.querySelector('canvas')||document.createElement('canvas');c.width=V3.ancho;c.height=V3.alto;l.z=c.getContext('2d');l.x.firstChild.style.display='none';l.x.append(c)}
+const th=quieto?0:d*.75+Math.sin(t/1400)*.2*Math.max(0,1-Math.abs(d)),u=th.toFixed(3);if(u!==l.u){l.u=u;V3.dibuja(l.z,l.f,null,0,FR[l.x.dataset.o],th)}}}requestAnimationFrame(cuadro)}
+// el pedido en marcha avanza solo
+setInterval(()=>{const c=$('#ca');if(!c)return;const x=capsula();if(x!==paso){paso=x;c.innerHTML=x;cabe()}},500);
+function elige(n){if(n===sel||E.b[n]===undefined)return;sel=n;const p=E.h[E.b[n]];R.querySelectorAll('.gr').forEach((g,i)=>g.classList.toggle('on',i===n));$('#de').innerHTML=detalle(p);R.querySelector('.pie [data-a=rep]').dataset.i=E.b[n]}
+// al bajar por la lista se marca el mes en el que estás
+function marca(l){const t=l.getBoundingClientRect().top,fin=l.scrollTop+l.clientHeight>=l.scrollHeight-2,S=[...l.children],s=fin?S.at(-1):S.filter(x=>x.getBoundingClientRect().top<=t+40).pop()||S[0],c=R.querySelector('.ms');c.querySelectorAll('button').forEach(q=>{const si=q.dataset.me===s.dataset.k;if(si&&q.getAttribute('aria-pressed')!=='true')c.scrollLeft=q.offsetLeft-20;q.setAttribute('aria-pressed',si)})}
+R.addEventListener('scroll',e=>{const x=e.target;if(x.classList.contains('es'))elige(Math.round(x.scrollLeft/PA));else if(x.classList.contains('to'))marca(x)},true);
+const ve=n=>R.querySelector('.es').scrollTo({left:n*PA,behavior:quieto?'auto':'smooth'});
+R.addEventListener('keydown',e=>{if(e.target.classList.contains('es')&&/Arrow(Left|Right)/.test(e.key)){e.preventDefault();ve(sel+(e.key==='ArrowRight'?1:-1))}});
+R.addEventListener('click',e=>{const g=e.target.closest('[data-g]'),me=e.target.closest('[data-me]'),x=e.target.closest('[data-a]');if(g){ve(+g.dataset.g);return}
+if(me){const l=R.querySelector('.to'),s=l.querySelector(`[data-k="${me.dataset.me}"]`);l.scrollTop+=s.getBoundingClientRect().top-l.getBoundingClientRect().top;return}
+if(!x)return;const a=x.dataset.a;
+if(a==='salir'){x.disabled=true;x.textContent='Saliendo…';DB.sal().then(()=>location.href='index.html')}
+else if(a==='todos'||a==='vuelve'){todos=a==='todos';pinta();foco(todos?'.no':'[data-a=todos]')}
+else if(a==='otra'){x.disabled=true;x.textContent='Cargando…';DB.sinc().then(v=>{red=!v;pinta();foco('.no')})}else if(a==='rep')MC.repite(E.h[x.dataset.i].C)});
+// al abrir se enseña lo último guardado y se trae lo nuevo, por si se ha pedido desde otro aparato
+const marcaDe=()=>almacen.version+(almacen.cuenta||'');let visto=marcaDe();
+setInterval(()=>{const v=marcaDe();if(v!==visto){visto=v;if(!MC.conPerfil())location.reload();else pinta()}},700);
+addEventListener('resize',cabe);ORD.addEventListener('change',()=>pinta());addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+pinta();paso=capsula();requestAnimationFrame(cuadro);document.fonts.load('700 79px "Familjen Grotesk"').then(()=>{latas();cabe()});
+</script></body></html>

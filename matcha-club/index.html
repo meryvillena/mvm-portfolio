@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><!-- Publicada el 23-12-2026 en meryvillena.com/matcha-club, sin anunciar. Al enlazarla desde el portfolio se quita «noindex» de todas las pantallas --><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F2F3EE"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><link rel="manifest" href="app.webmanifest"><title>The Matcha Club</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=block"><link rel="stylesheet" href="componentes.css"><style>
+main{max-width:1120px}h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:20px;margin:0 0 4px}p{margin:0 0 12px}
+.r{display:grid;grid-template-columns:minmax(0,1fr);place-items:center}@media(min-width:441px){.m{height:690px}}.top{position:relative;z-index:3}.tx{font-weight:700;letter-spacing:-.04em;line-height:.9}.la{position:absolute;will-change:transform}.la svg{display:block;width:100%}
+.pie{margin-top:auto;position:relative;z-index:3;display:grid;gap:8px;text-align:center}.n{padding-top:2px}
+.c{background:#8DC28A}.c .tx{font-size:62px;padding:8px 18px 10px;position:relative;z-index:2}.c .s{padding:0 18px;max-width:210px;position:relative;z-index:2}.c .la{width:250px;right:-6px;top:262px;transform:rotate(22deg)}.c .pie{margin:auto 12px 14px}/* la sombra de la lata es una pieza aparte, quieta, para que no pese al moverse */
+.c .la:before{content:"";position:absolute;z-index:-1;inset:5% 12% 0 -9%;border-radius:70px;background:rgba(10,73,36,.5);filter:blur(22px)}
+/* ordenador */
+.s2{display:none}@media(min-width:1000px){.c .tx{position:absolute;left:28px;top:72px;padding:0;font-size:min(14vw,22.500*var(--v),calc((100*var(--v) - 268px)/2.72));line-height:.88;letter-spacing:-.045em}.c .s{display:none}
+.c .la{width:min(27vw,46*var(--v));right:9vw;top:calc(8*var(--v));transform:rotate(16deg)}.c .la:before{inset:8% 14% 2% -8%;filter:blur(34px)}
+.c .pie{position:absolute;left:28px;bottom:28px;width:620px;margin:0;padding:18px;grid-template-columns:1fr 1fr;gap:12px}.s2{display:block;text-align:left;font-size:18px;padding-left:4px}.n{padding:2px 4px 0 0;text-align:right}}
+@media(min-width:1000px) and (max-width:1199px){.c .la{right:3vw}}
+</style></head><body class="an"><main><div class="r" id="r"></div></main><script src="config.js"></script><script src="carta.js"></script><script src="datos.js"></script><script src="comun.js"></script><script>
+// dos puertas: la cuenta de ejemplo o pedir sin registro. Con la cuenta abierta, la carta y sus pedidos
+const quien=MC.conPerfil();
+let k=0;const l=(c,f='matcha-latte')=>`<div class="la ${c}">${lata(f,'i'+k++)}</div>`;
+const top_=`<div class="top mc"><b>The Matcha Club</b></div>`,pie='<div class="pie hoja">'+(quien?'<a class="bt" href="ficha.html">Ver la carta</a><a class="b2" href="perfil.html">Ver mis pedidos</a>':'<a class="bt" href="registro.html#entrar">Entrar en tu cuenta</a><a class="b2" href="ficha.html">Seguir sin registro</a>')+'<div class="s2">Elige, paga y recógelo en la barra.</div><div class="n">Proyecto ficticio. No se cobra nada.</div></div>';
+const R=document.getElementById('r');R.innerHTML=`<section><div class="m c">${top_}<div class="tx">Pide tu<br>matcha<br>para llevar</div><div class="s">Elige, paga y recógelo en la barra.</div>${l('')}${pie}</div></section>`;
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+const q=matchMedia('(prefers-reduced-motion:reduce)').matches;(function c(t){document.querySelectorAll('.fr').forEach((f,i)=>{const a=(q?0:Math.sin(t/1500+i)*.35);f.setAttribute('transform',`translate(${756+150*Math.sin(a)} 0) scale(${Math.cos(a)} 1)`)});if(!q)requestAnimationFrame(c)})(0);
+</script></body></html>

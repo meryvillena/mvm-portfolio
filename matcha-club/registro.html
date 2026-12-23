@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F2F3EE"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><link rel="manifest" href="app.webmanifest"><title>Tu nombre · The Matcha Club</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=block"><link rel="stylesheet" href="componentes.css"><style>
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:20px;margin:0 0 4px}p{margin:0 0 12px;max-width:66ch}.m{background:#0A4924;color:#F2F3EE}.m form{flex:1;min-height:0;display:flex;flex-direction:column}.li{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden auto;scrollbar-width:none}.li::-webkit-scrollbar{display:none}
+.ca{margin-bottom:14px}.ca label{display:block;font-weight:700;margin:0 0 6px 20px}.er{margin:8px 0 0}.pr{margin:0}.pr button{text-decoration:underline;text-underline-offset:3px}.pr button{min-height:44px;margin:-11px 0;font-weight:700}.ca label span{font-weight:400}
+/* la cuenta de ejemplo: qué es, antes del nombre. La contraseña ya está puesta y no se escribe */
+.dm{margin:2px 8px 12px 12px}.campo[readonly]{opacity:.75}
+.pie{padding:10px 12px 14px;position:relative;z-index:3;--foco:#F2F3EE;--er-f:#F2F3EE;--er-t:#0A4924}.pie .er{margin:0 0 10px}.pie .ok{margin:0 0 10px;padding:0 8px}.hd{position:sticky;top:0;z-index:0;flex:1 0 auto;display:flex;flex-direction:column}.m h3{margin:0;font-size:44px;letter-spacing:-.04em;line-height:.9;color:#8DC28A;padding:4px 20px 0}
+.lt{position:relative;flex:1 0 196px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}.lt:active{cursor:grabbing}.gi{position:absolute;width:160px;left:50%;top:calc(50% - 11px);margin:-178px 0 0 -80px}.gi svg,.gi canvas{display:block;width:100%}
+.cm{flex:none;position:relative;z-index:2;margin:-26px 12px 4px}.cm .ca label{margin-left:12px}.pr{margin-left:12px}dialog h2{font-size:30px;letter-spacing:-.03em}dialog ul{margin:10px 0 16px;padding-left:18px}dialog li{margin:8px 0}
+@media(max-width:440px) and (max-height:668px){.m h3{font-size:30px!important}.m h3 br{display:none}.lt{flex-basis:146px}.gi{scale:.78}.ca{margin-bottom:8px}.pr{line-height:1.25}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ordenador: la frase y la lata a la izquierda; el campo y el botón a la derecha, en el mismo sitio que en el pago */
+.sl{display:none}@media(min-width:1000px){.sl{display:inline}.m form{display:grid;grid-template-columns:minmax(0,1fr) 460px;grid-template-rows:minmax(0,1fr) auto;column-gap:44px;padding:4px 28px 28px}.li{display:contents}
+.hd{position:static;grid-column:1;grid-row:1/3;min-height:0}.m h3{padding:0;font-size:min(11vw,20*var(--v),calc((100vw - 580px)/4.1));line-height:.88;letter-spacing:-.045em;white-space:nowrap}.lt{flex:1 1 0;min-height:0}.gi{top:50%}
+.cm{grid-column:2;grid-row:1;align-self:end;margin:0 0 14px;padding:22px 18px 12px}.cm .ca label,.pr,.dm{margin-left:20px}.pie{grid-column:2;grid-row:2;padding:0}}
+</style></head><body class="an"><main><div class="r"><section><div class="m" id="r"></div></section></div></main>
+<dialog id="pv" aria-labelledby="pvt"><h2 id="pvt">Privacidad</h2><ul><li><b>Es un café ficticio.</b> No se cobra nada. La responsable es Mery Villena.</li><li><b>Tu nombre</b> se queda en este navegador, para ponerlo en la lata y en el pedido. No nos llega.</li><li><b>Qué guardamos:</b> lo que pides, sin tu nombre. Se borra a los 7 días.</li><li><b>Quién lo ve:</b> tú y Mery, como administradora. Usamos Supabase para guardar los pedidos.</li><li><b>Tú decides:</b> al salir de la cuenta de ejemplo se borran sus pedidos y tu nombre.</li></ul><button class="bt" id="pvc">Entendido</button></dialog>
+<script src="lata3d.js"></script><script src="config.js"></script><script src="carta.js"></script><script src="datos.js"></script><script src="comun.js"></script><script>
+const Q=guardado('carro',[]),beb=Q.find(p=>!p.k)||{f:'matcha-latte',t:'Fría'};
+const ORD=matchMedia('(min-width:1000px)');
+const D={nombre:'',...guardado('datos',{})},$=s=>document.querySelector(s),R=$('#r');
+const ya=location.hash==='#entrar';let gi,fr; // ya: entra en la cuenta de ejemplo; si no, se pide sin registro y solo falta el nombre
+// con la cuenta abierta no hay nada que pedir; sin nada en el carrito no hay pedido que poner a tu nombre
+if(MC.conPerfil())location.replace(ya?'perfil.html':'carrito.html');else if(!Q.length&&!ya)location.replace('carrito.html');
+const campo=()=>`<div class="ca"><label for="nombre">Nombre${ya?'':' <span>(para llamarte en la barra)</span>'}</label><input class="campo" id="nombre" name="nombre" value="${esc(D.nombre)}" type="text" autocomplete="given-name" autocapitalize="words" maxlength="20" spellcheck="false" enterkeyhint="${ya?'go':'next'}" required aria-describedby="nombree"><p class="er" id="nombree" hidden></p></div>`;
+const clave='<div class="ca"><label for="clave">Contraseña <span>(ya está puesta)</span></label><input class="campo" id="clave" type="text" value="••••••••••" autocomplete="off" readonly></div>';
+const privado='<button type="button" data-a="pv">Privacidad</button>';
+function pinta(){
+R.innerHTML=`<div class="top"><a href="${ya?'index.html':MC.nombre()?'pago.html':'ficha.html'}"><span aria-hidden="true">‹</span> ${ya?'Inicio':MC.nombre()?'Carrito':'Carta'}</a><b>The Matcha Club</b></div><form novalidate><div class="li"><div class="hd"><h3>${ya?'Entra en <br>tu cuenta':'¿A nombre<br class="sl"> de quién?'}</h3><div class="lt" aria-hidden="true"><div class="gi">${lata(beb.f+(beb.t==='Caliente'?'-caliente':''),'B',beb.f==='americano'?.8:.5)}</div></div></div><div class="cm hoja">${ya?`<p class="dm"><b>Esto es una demo.</b> Pon tu nombre y entra en una cuenta ficticia, con pedidos y créditos.</p>${campo()}${clave}<p class="pr">Tu nombre no se guarda: se queda en este navegador. ${privado}</p>`:`${campo()}<p class="pr">Tu nombre no sale de este navegador. ${privado}</p>`}</div></div><div class="pie"><p class="er" id="fa" role="alert" hidden></p><button class="bt" id="en">${ya?'Entrar':'Seguir al pago'}</button></div></form>`;
+gi=R.querySelector('.gi');fr=R.querySelector('.fr');nombre();aj();cuadro(performance.now(),true)}
+// la tarjeta va abajo, junto al botón; con sitio de sobra, la lata se inclina para llenarlo, siempre entera (hueco: de 0 a 1)
+let hueco=0,huecoM=null;function aj(){const h=R.querySelector('h3'),l=R.querySelector('.lt');if(ORD.matches){h.style.fontSize='';hueco=huecoM=0;return}h.style.fontSize='44px';const n=Math.max(0,Math.min(1,(l.clientHeight-200)/150));h.style.fontSize=44+10*n+'px';if(huecoM===null)hueco=n;huecoM=n}
+// el nombre ocupa la franja de la lata sin salirse
+function nombre(){const t=R.querySelector('svg text'),n=D.nombre.trim();if(!!n!==conNombre){conNombre=!!n;if(!quieto)giro-=150}t.textContent=n||'The Matcha Club';t.setAttribute('font-size',100);const f=n?Math.min(128,100*590/t.getComputedTextLength()):79;t.setAttribute('font-size',f);t.setAttribute('transform',`translate(${f*.34} 1035) rotate(-90)`);if(V3)tF=V3.franja(t.textContent,f,beb.f==='americano'?.8:.5,tF)}
+// lata con volumen (lata3d.js); sin WebGL queda la plana
+const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;let conNombre=!!D.nombre.trim(),giro=0,vel=0,lado=0,ampl=1,g=null;
+const lz=document.createElement('canvas'),lx=lz.getContext('2d'),V3=lata3d(()=>pinta()),foto=V3&&V3.foto(beb.f+(beb.t==='Caliente'?'-caliente':''));let tF;
+if(V3){lz.width=V3.ancho;lz.height=V3.alto}
+// se balancea, se gira arrastrando, sigue con el impulso y vuelve a dejar el nombre de frente; con un campo activo se queda quieta
+function cuadro(t,una){if(una!==true&&!g){const fin=Math.round(giro/360)*360;vel*=.95;giro+=vel;if(Math.abs(vel)<2.5||quieto)giro+=(fin-giro)*(quieto?1:.07);lado*=.9}ampl+=((R.querySelector('#nombre:focus')?0:1)-ampl)*.06;
+const v=quieto?0:Math.sin(t/1400)*12*ampl,th=(v+giro)*Math.PI/180;hueco+=(huecoM-hueco)*(quieto?1:.12);const inc=ORD.matches?14:4+21*hueco,ra=inc*Math.PI/180,l=gi.parentNode,k=ORD.matches?Math.min(2,l.clientWidth/384,l.clientHeight/210):Math.min(1.1,(R.clientWidth-24)/(356*Math.cos(ra)+160*Math.sin(ra)-14));
+gi.style.transform=`scale(${k}) rotateZ(${90-inc-v*.2+lado}deg)`;
+if(V3&&V3.viva&&foto.t){if(!lz.isConnected||lz.parentNode!==gi){gi.firstChild.style.display='none';gi.append(lz)}V3.dibuja(lx,foto,null,0,tF,th)}else{const co=Math.cos(th);fr.setAttribute('transform',`translate(${756+150*Math.sin(th)} 0) scale(${Math.max(.02,co)} 1)`);fr.style.opacity=co>.08?1:0}if(una!==true)requestAnimationFrame(cuadro)}
+R.addEventListener('pointerdown',e=>{if(e.target.closest('.lt')){g={x:e.clientX,y:e.clientY};vel=0;R.setPointerCapture(e.pointerId)}});
+R.addEventListener('pointermove',e=>{if(!g)return;const dy=(e.clientY-g.y)*.85;giro+=dy;vel=vel*.5+dy*.5;lado=Math.max(-9,Math.min(9,lado+(e.clientX-g.x)*.06));g={x:e.clientX,y:e.clientY}});
+for(const x of ['pointerup','pointercancel'])R.addEventListener(x,()=>{g=null;vel=Math.max(-22,Math.min(22,vel))});
+function marca(i){const mal=!i.value.trim(),e=$('#nombree');i.setAttribute('aria-invalid',mal);e.textContent=mal?ya?'Escribe tu nombre para entrar.':'Escribe tu nombre para llamarte en la barra.':'';e.hidden=!mal;return !mal}
+R.addEventListener('submit',e=>{e.preventDefault();const i=$('#nombre');if(!marca(i)){i.focus();return}guarda();
+if(!ya){location.href='pago.html';return}const b=$('#en');$('#fa').hidden=true;b.disabled=true;b.textContent='Entrando…';
+DB.ejemplo().then(()=>location.href='perfil.html',()=>{if(!b.isConnected)return;b.disabled=false;b.textContent='Probar otra vez';$('#fa').textContent='No hemos podido entrar. Prueba otra vez.';$('#fa').hidden=false})});
+const guarda=()=>almacen.datos=JSON.stringify(D);
+R.addEventListener('input',e=>{const i=e.target;D[i.name]=i.value;guarda();if(i.getAttribute('aria-invalid')==='true')marca(i);nombre()});
+R.addEventListener('click',e=>{if(e.target.closest('[data-a=pv]'))$('#pv').showModal()});
+$('#pvc').onclick=()=>$('#pv').close();
+pinta();requestAnimationFrame(cuadro);document.fonts.ready.then(()=>{nombre();aj()});addEventListener('resize',aj);
+</script></body></html>

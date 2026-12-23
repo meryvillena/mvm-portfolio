@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F2F3EE"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><link rel="manifest" href="app.webmanifest"><title>Carta en lista · The Matcha Club</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=block"><link rel="stylesheet" href="componentes.css"><style>
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:20px;margin:0 0 4px}p{margin:0 0 12px;max-width:66ch}a:focus-visible,button:focus-visible{outline:3px solid #F590BE;outline-offset:-3px}
+.cr{margin:-9px 0;min-height:44px;display:flex;align-items:center}.li{flex:1;overflow-y:auto;position:relative;scrollbar-width:none;overscroll-behavior:contain}.li::-webkit-scrollbar{display:none}
+.ap{padding:10px 12px 6px;border-top:1px solid #0A492433}.fi{margin:0 12px 14px;width:auto}h3{margin:0;letter-spacing:-.04em;line-height:.9}.p{display:flex;align-items:center;justify-content:space-between;gap:10px}.p b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.g{margin:0 10px 10px}h3{font-size:54px;color:#8DC28A;padding-bottom:18px;white-space:nowrap}.g:nth-child(even) h3{color:#0A4924}
+.p{min-height:50px;border-top:1px solid #F2F3EE55;font-size:17px}.g:nth-child(even) .p{border-color:#0A492455}.on span{font-weight:700}
+/* la bebida de la fila activa asoma junto al precio */
+.aso{position:absolute;right:88px;top:0;z-index:2;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.2,1)}.aso>div{position:absolute;right:0;top:0;width:60px;opacity:0;transform:translateY(-50%) rotate(-16deg) scale(.6);transition:opacity .2s,transform .35s cubic-bezier(.2,.9,.3,1.2)}.aso .ve{opacity:1;transform:translateY(-50%) rotate(8deg)}.aso .co{width:72px}.aso svg,.aso img{display:block;width:100%}
+
+/* móviles estrechos: la bebida se encoge y el nombre queda siempre por delante */
+.p span,.p b{position:relative;z-index:3}@media(max-width:374px){.ap{padding-left:8px;padding-right:8px}}
+@media(max-width:374px){.aso{right:84px}.aso>div{width:42px}.aso .co{width:50px}}
+.vf{display:none}
+/* ordenador: los nombres, enormes, llenan la pantalla; al señalar uno, su foto sale en grande al lado */
+@media(min-width:1000px){.m{--foco:#F2F3EE;background:#0A4924;color:#F2F3EE}.m>.ap,.m>.fi{display:none}.vf{display:flex;align-items:center;min-height:44px;margin:-9px 22px -9px auto;text-decoration:underline;text-underline-offset:3px}.top .cr{margin-left:0}.top i{color:#0A4924}
+.li{display:flex;flex-direction:column;justify-content:safe center;gap:calc(2.2*var(--v));padding:0 28px 20px;overflow:hidden auto}.li .g{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:2.4vw;flex:none;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none}.li .g h3{flex:0 0 100%;font-size:17px;line-height:1.35;letter-spacing:0;color:#F2F3EE;padding:0 0 2px}
+.li .p{align-items:flex-start;justify-content:flex-start;gap:8px;min-height:44px;border:0;font-size:min(4.7vw,9*var(--v));font-weight:700;letter-spacing:-.05em;line-height:1;color:#8DC28A;white-space:nowrap;transition:color .2s,opacity .2s}.li .p b{font-size:17px;font-weight:400;letter-spacing:0;line-height:1.35;color:#F2F3EE}.li.hay .p:not(.on){opacity:.4}.li .p.on{color:#F590BE;position:relative;z-index:4}.p:focus-visible{outline-offset:2px}
+.aso{left:0;right:auto}.aso>div{left:0;right:auto;width:min(17vw,29*var(--v));transform:translate(-50%,-50%) rotate(-10deg) scale(.7)}.aso .ve{transform:translate(-50%,-50%) rotate(8deg)}.aso .co{width:min(25vw,42*var(--v))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body class="an"><main><div class="r"><section id="r"></section></div></main><script src="config.js"></script><script src="carta.js"></script><script src="datos.js"></script><script src="comun.js"></script><script>
+const K=GRUPOS.map((g,i)=>[g,CARTA.filter(p=>p.g===i).map(p=>[p.n.join(' ')+(p.f==='matcha-solo'?', con agua':''),p.p,p.f])]);
+let n=0;const foto=(f,g)=>g===3?`<img src="imagenes/${f}.webp" alt="">`:lata(f,'l'+n++,f==='americano'?.8:.5);
+const fila=p=>`<a class="p" href="ficha.html#${p[2]}"><span>${p[0]}</span><b>${eu(p[1])}</b></a>`;
+document.getElementById('r').innerHTML=`<div class="m"><div class="top mc"><b><a href="index.html">The Matcha Club</a></b><a class="vf" href="ficha.html">Ver en fichas</a><a class="cr" href="carrito.html"><span class="tx">Carrito</span> <i>${guardado('carro',[]).reduce((a,x)=>a+x.c,0)}</i></a></div><div class="li">${K.map(([g,ps],i)=>`<div class="g ta ${i%2?'claro':'verde'}"><h3>${g}</h3>${ps.map(fila).join('')}</div>`).join('')}<div class="aso" aria-hidden="true">${K.map(([,ps],g)=>ps.map(p=>`<div class="${g===3?'co':''}">${foto(p[2],g)}</div>`).join('')).join('')}</div></div><div class="ap">${K.map((g,i)=>`<button data-i="${i}" aria-pressed="${!i}">${g[0]}</button>`).join('')}</div><a class="b2 fi" href="ficha.html">Ver en fichas</a></div>`;
+const ORD=matchMedia('(min-width:1000px)'),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.querySelectorAll('.m').forEach(m=>{const li=m.querySelector('.li'),fs=[...m.querySelectorAll('.p')],bs=[...m.querySelectorAll('.ap button')],hs=[...m.querySelectorAll('h3')],aso=m.querySelector('.aso');let fijo=-1;
+const y=e=>e.getBoundingClientRect().top-li.getBoundingClientRect().top+li.scrollTop;
+// la línea de atención baja con el desplazamiento: así también llega a la primera y a la última fila
+function mira(sobre){if(ORD.matches)return;const mx=li.scrollHeight-li.clientHeight,q=mx?li.scrollTop/mx:0,l=li.scrollTop+li.clientHeight*(.12+.8*q);
+let i=sobre??0;if(sobre==null)fs.forEach((f,k)=>{if(y(f)<=l)i=k});if(fijo>=0&&sobre==null)i=fijo*3;
+let gr=Math.floor(i/3);bs.forEach((b,k)=>b.setAttribute('aria-pressed',k===gr));m.querySelector('.fi').href=fs[i].href;
+// en la primera fila de cada bloque baja un poco, para no tapar el título
+if(aso){fs.forEach((f,k)=>f.classList.toggle('on',k===i));[...aso.children].forEach((d,k)=>d.classList.toggle('ve',k===i));aso.style.transform=`translateY(${Math.max(78,Math.min(li.scrollHeight-78,y(fs[i])+fs[i].offsetHeight/2+(i%3?0:24)))}px)`}}
+// ordenador: nada señalado al entrar; la foto va al lado del nombre, sin taparlo, y acompaña un poco al ratón
+function senala(k,py){li.classList.toggle('hay',k>=0);fs.forEach((f,i)=>f.classList.toggle('on',i===k));[...aso.children].forEach((d,i)=>d.classList.toggle('ve',i===k));if(k<0)return;
+const c=li.getBoundingClientRect(),f=fs[k].getBoundingClientRect(),d=aso.children[k],w=d.offsetWidth*.62+16,h=d.offsetHeight*.54,x=f.right+w*2<=c.right?f.right+w:f.left-w>=w?f.left-w:Math.min(c.right-w,f.right+w);
+aso.style.transform=`translate(${x-c.left}px,${Math.max(h,Math.min(c.height-h,(py??f.top+f.height/2)-c.top))+li.scrollTop}px)`}
+const suelta=()=>{if(ORD.matches)senala(-1)};li.addEventListener('pointerleave',suelta);ORD.addEventListener('change',()=>{senala(-1);mira()});
+li.addEventListener('scroll',()=>mira());['wheel','touchmove'].forEach(e=>li.addEventListener(e,()=>fijo=-1,{passive:true}));
+// solo con ratón o teclado: con el dedo manda el desplazamiento
+fs.forEach((f,k)=>{f.onpointerenter=f.onpointermove=e=>{if(e.pointerType!=='mouse')return;if(ORD.matches)senala(k,e.clientY);else if(e.type==='pointerenter')mira(k)};f.onfocus=()=>{if(!f.matches(':focus-visible'))return;if(ORD.matches)senala(k);else mira(k)};f.onblur=suelta});
+bs.forEach((b,k)=>b.onclick=()=>{fijo=k;li.scrollTo({top:y(hs[k])-18,behavior:quieto?'auto':'smooth'});mira()});
+mira();document.fonts.ready.then(()=>mira())});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script></body></html>

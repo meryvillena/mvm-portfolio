@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F2F3EE"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><link rel="manifest" href="app.webmanifest"><title>Tu pedido · The Matcha Club</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=block"><link rel="stylesheet" href="componentes.css"><style>
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}p{margin:0 0 12px;max-width:66ch}.m{background:var(--f);color:var(--t);transition:background .6s,color .6s;--f:#F2F3EE;--t:#0A4924;--g:#0A4924}.m.preparando{--f:#8DC28A}.m.listo{--f:#0A4924;--t:#F2F3EE;--g:#8DC28A;--foco:#F2F3EE;--er-f:#F2F3EE;--er-t:#0A4924}.li{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden auto;scrollbar-width:none}.li::-webkit-scrollbar{display:none}
+.hd{position:relative;flex:1 0 auto;min-height:300px;border-bottom:3px solid var(--t);margin-bottom:12px}.hd h2{margin:0;padding:4px 0 0 20px;font-size:46px;line-height:.92;letter-spacing:-.04em;color:var(--g);width:230px}.mi{padding:10px 0 0 20px;width:190px;font-size:18px;margin:0}.nu{position:absolute;left:14px;bottom:8px;font-size:150px;line-height:.74;font-weight:700;letter-spacing:-.07em;color:var(--g)}.nc{position:absolute;left:20px;bottom:128px;font-size:34px;font-weight:700;letter-spacing:-.03em;color:var(--g)}
+.av{display:inline-block;background:#F590BE;color:#0A4924;border-radius:22px;padding:8px 16px;font-weight:700;font-size:20px;line-height:1.15;letter-spacing:-.01em;margin-bottom:6px}
+.gi{position:absolute;right:20px;bottom:-5px;width:142px}.gi canvas,.gi svg,.gi img{display:block;width:100%}.gi canvas+canvas{position:absolute;inset:0}.vac{opacity:.35;filter:grayscale(1)}.gi img{max-height:230px;object-fit:contain;object-position:bottom;transition:opacity .6s,filter .6s}.gi.co{bottom:0}.recibido .gi img,.cancelado .gi img{opacity:.35;filter:grayscale(1)}
+.ta{margin:0 12px 10px}.ta b{display:block}.ta p{margin:2px 0 8px}
+.fi{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.fi small{display:block;font-size:16px;opacity:.85}.fi>span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}.fi.to{margin-top:10px;font-weight:700}
+.er{margin:4px 12px 8px}.pie{padding:10px 12px 14px;display:grid;gap:8px}.pie:empty{display:none}.pie p{margin:0;text-align:center;font-weight:700}
+@media(max-height:788px) and (max-width:440px){.hd{min-height:250px}.hd h2{font-size:38px}.listo .hd{min-height:290px}.nu{font-size:120px}.nc{bottom:104px}.gi img{max-height:180px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ordenador: el estado, el número y la lata a la izquierda; la lista y los botones a la derecha, como en el registro y el pago */
+@media(min-width:1000px){.m{display:grid;grid-template-columns:minmax(0,1fr) 460px;grid-template-rows:72px minmax(0,1fr) auto minmax(0,auto) auto;column-gap:44px;padding-bottom:28px;overflow:clip}#vz{top:0}.li{display:contents}.top{grid-column:1/-1;position:relative;z-index:2}
+.m>.er{position:absolute;z-index:6;left:50%;translate:-50%;top:14px;margin:0;max-width:calc(100% - 480px)}
+.hd{--nf:min(44*var(--v),calc((100vw - 560px)*.84/var(--d)));grid-column:1;grid-row:2/6;min-height:0!important;margin:0 0 0 28px}.hd h2{padding:0;width:auto;max-width:5.2em;font-size:min(16*var(--v),calc((100vw - 560px)*.16));letter-spacing:-.045em;line-height:.88}
+.mi{padding:16px 0 0;width:auto;max-width:62%;font-size:22px}#tx{display:block}.av{font-size:24px;padding:10px 20px;margin:4px 0 10px}.nu{left:-6px;bottom:14px;font-size:var(--nf)}.nc{left:0;bottom:calc(var(--nf)*.74 + 26px)}.gi img{max-height:calc(56*var(--v))}
+.ta{grid-column:2;margin:0 28px 0 0;padding:18px 22px;min-height:0}.ta{grid-row:4;overflow-y:auto;scrollbar-width:thin}.pie{grid-column:2;grid-row:5;margin:14px 28px 0 0;padding:0}}
+</style></head><body class="an"><main><div class="r"><section><div class="m" id="r"></div><p class="sr" role="status" id="vz"></p></section></div></main>
+<script src="lata3d.js"></script><script src="config.js"></script><script src="carta.js"></script><script src="datos.js"></script><script src="comun.js"></script><script>
+const $=s=>document.querySelector(s),R=$('#r'),reloj=MC.reloj;
+// el último pedido; sin ninguno, se vuelve al inicio
+let P=guardado('pedido');if(!P){location.replace('index.html');throw 'sin pedido'}
+// el paso lo calcula comun.js, con las horas que manda la base de datos
+let red=0,pre=false,e='',aviso='';
+const hora=k=>reloj(P.pasos[k]),relee=()=>{const q=guardado('pedido');if(!q||q.id!==P.id)location.reload();else P=q},estado=()=>MC.paso(P);
+const barra=()=>P.forma==='barra',total=()=>eu(P.C.reduce((a,p)=>a+p.u*p.c,0));
+const T={recibido:'Pedido recibido',preparando:'En marcha',listo:'Está listo',entregado:'Que lo disfrutes',cancelado:'Pedido cancelado'};
+function texto(){const n=MC.minutos(P),m=`${n}\u00a0${n===1?'minuto':'minutos'}`;
+return {recibido:P.hora?'Para las '+P.hora:`Listo en ${n===1?'':'unos '}${m}`,preparando:P.hora?'Para las '+P.hora:n===1?'Queda 1 minuto':`Quedan unos ${m}`,listo:barra()?`Pagas ${total()} al recogerlo`:'',entregado:`Entregado a las ${hora('entregado')}`,cancelado:barra()?'No has pagado nada':`Te devolvemos ${total()} (simulado)`}[e]}
+const pago=()=>e==='cancelado'?(barra()?'No se ha cobrado':'Devuelto'):barra()?(e==='entregado'?'Pagado en la barra':'Pagas al recogerlo'):'Pagado';
+const pie=()=>red?'<button class="bt" data-a="otra">Probar otra vez</button>':e==='recibido'?(pre?'<p id="pc">¿Cancelar el pedido?</p><div class="dos"><button class="b2" data-a="no" aria-describedby="pc">No, seguir</button><button class="b2" data-a="si">Sí, cancelar</button></div>':'<button class="b2" data-a="cancelar">Cancelar pedido</button>'):e==='entregado'||e==='cancelado'?`<button class="bt" data-a="repetir">Repetir pedido</button>${MC.conPerfil()?'<a class="b2" href="perfil.html">Ver mis pedidos</a>':'<a class="b2" href="ficha.html">Ver la carta</a>'}`:'';
+const beb=P.C.find(p=>!p.k),arch=beb?beb.f+(beb.t==='Caliente'?'-caliente':''):P.C[0].f,op=beb&&beb.f==='americano'?.8:.5;
+// lata plana, por si no hay WebGL: la de color se destapa de abajo arriba. Un pedido solo de comida enseña su foto
+function plana(){if(!beb)return `<img src="imagenes/${arch}.webp" alt="">`;const s=lata(arch,'P',op),im=s.match(/<image[^>]*>/)[0];return s.replace(im,`<defs><clipPath id="nv"><rect class="niv" x="560" width="400" height="800" y="1120"/></clipPath></defs><g class="vac">${im}</g><g clip-path="url(#nv)">${im}</g>`)}
+const opciones=p=>[p.t,p.l&&MC.leche(p.l),...(p.e||[]).map(x=>x.toLowerCase())].filter(Boolean).join(', ');
+function pinta(){e=estado();if(e==='listo')almacen.avisado=P.id; // ya lo está viendo: el aviso no se repite en otras pantallas
+R.className='m '+e;const m=texto(),le=R.querySelector('.li'),sc=le?le.scrollTop:0;
+R.innerHTML=`<div class="top"><a href="index.html"><span aria-hidden="true">‹</span> Inicio</a><b>The Matcha Club</b></div>${red?`<p class="er">Sin conexión. Esto es lo último que sabemos, de las ${reloj(red)}.</p>`:aviso?`<p class="er">${aviso}</p>`:''}<div class="li"><div class="hd" style="--d:${Math.max(2,String(P.num).length)}"><h2 tabindex="-1">${T[e]}</h2><p class="mi">${e==='listo'?'<span class="av">Recógelo en la barra</span>':''}<span id="tx">${m}</span></p>${beb?`<span class="sr">A nombre de ${esc(P.nom)}</span>`:`<span class="nc">${esc(P.nom)}</span>`}<span class="nu"><span class="sr">Número </span>${P.num}</span><div class="gi ${beb?'':'co'}" aria-hidden="true">${plana()}</div></div><div class="ta">${P.C.map(p=>`<div class="fi"><span>${p.c} ${esc(p.n)}${opciones(p)?`<small>${esc(opciones(p))}</small>`:''}</span><span>${eu(p.u*p.c)}</span></div>`).join('')}<div class="fi to"><span>${pago()}</span><span>${total()}</span></div></div></div><div class="pie">${pie()}</div>`;
+R.querySelector('.li').scrollTop=sc;franjaPlana();ojo.disconnect();if(ORD.matches)ojo.observe(R.querySelector('.hd'));mide();document.title=(e==='listo'?'Listo, en la barra':'Tu pedido')+' · The Matcha Club'}
+// lo que oye un lector de pantalla: solo los cambios, no cada minuto
+const di=t=>{$('#vz').textContent=t},voz=()=>di(e==='listo'?`Tu pedido está listo, recógelo en la barra. ${P.nom}, ${P.num}. ${texto()}`:`${T[e]}. ${texto()}`);
+// la lata llena el hueco sin pisar el título ni el aviso
+const ORD=matchMedia('(min-width:1000px)'),ojo=new ResizeObserver(()=>mide());
+function mide(){const d=R.querySelector('.hd'),h=d.clientHeight;if(ORD.matches){R.querySelector('.gi').style.width=(beb?Math.min((h-16)/2.226,d.clientWidth*.29):d.clientWidth*.38)+'px';return}const m=R.querySelector('.mi'),a=R.querySelector('.av');let w=Math.min(172,(h-100)/2.226);if(a)w=Math.min(w,Math.max((h-m.offsetTop-m.offsetHeight)/2.226,d.clientWidth-26-a.offsetLeft-a.offsetWidth));R.querySelector('.gi').style.width=beb?Math.max(116,w)+'px':'165px'}
+function franjaPlana(){const t=R.querySelector('.gi svg text');if(!t)return;t.textContent=P.nom;t.setAttribute('font-size',100);const f=Math.min(128,100*590/(t.getComputedTextLength()||590));t.setAttribute('font-size',f);t.setAttribute('transform',`translate(${f*.34} 1035) rotate(-90)`)}
+addEventListener('resize',mide);addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()});
+function tic(){const r=DB.red();if(!!r!==!!red){red=r;pinta();red?di('Sin conexión.'):voz();return}if(red)return;relee();const x=estado();if(x!==e){const iba=pre&&x==='preparando';aviso=iba?'Ya lo estamos preparando: no se puede cancelar.':'';pre=false;pinta();voz();if(iba){di(aviso);foco('h2')}if(x==='listo'&&navigator.vibrate&&navigator.userActivation?.hasBeenActive)navigator.vibrate(200)}else{const t=texto();if($('#tx').textContent!==t)$('#tx').textContent=t}}
+setInterval(tic,500);
+const foco=s=>{const x=R.querySelector(s);if(x)x.focus({preventScroll:true})};
+R.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;relee();
+if(a==='cancelar'){pre=true;pinta();foco('[data-a=no]')}else if(a==='no'){pre=false;pinta();foco('[data-a=cancelar]')}
+else if(a==='si'){b.disabled=true;b.textContent='Cancelando…';DB.cancela(P.id).then(()=>{pre=false;relee();pinta();foco('h2');voz()},f=>{pre=false;aviso=f.clave==='en_marcha'?'Ya lo estamos preparando: no se puede cancelar.':'No hemos podido cancelarlo. Prueba otra vez.';DB.sinc().then(()=>{relee();pinta();di(aviso);foco('h2')})})}
+else if(a==='otra'){b.disabled=true;b.textContent='Conectando…';DB.sinc().then(v=>{if(v){red=0;relee()}pinta();foco(v?'h2':'[data-a=otra]');if(v)voz()})}
+else if(a==='repetir')MC.repite(P.C)});
+// lata con volumen (lata3d.js): debajo, la vacía en gris; encima, la franja entera con el nombre y la bebida hasta su nivel
+const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches,V3=beb?lata3d(()=>pinta()):null,foto=V3&&V3.foto(arch);
+const lz=()=>{const c=document.createElement('canvas');c.width=V3.ancho;c.height=V3.alto;return c};let nivel=1120,vacia,llena,aux,fr,nada,llano;if(V3){vacia=lz();vacia.className='vac';llena=lz();aux=lz()}
+function franjas(){if(!V3)return;const z=document.createElement('canvas').getContext('2d');z.font='700 100px "Familjen Grotesk"';const tam=Math.min(128,100*590/z.measureText(P.nom).width);nada=V3.franja('',79,0,nada);fr=V3.franja(P.nom,tam,op,fr);llano=V3.franja(P.nom,tam,1,llano)}
+const radio=y=>{const s=(a,b)=>{const t=Math.max(0,Math.min(1,(y-a)/(b-a)));return t*t*(3-2*t)};return y<502?134+29*s(440,502):y<1030?163-(y-502)*.009:158-46*s(1030,1112)};
+// mientras se prepara, sube de poco a casi llena según el tiempo que queda
+const meta=()=>e==='preparando'?960-480*MC.avance(P,'preparando','listo'):e==='recibido'||e==='cancelado'?1120:340;
+function cuadro(t){if(!red)nivel+=(meta()-nivel)*(quieto?1:.03);const th=quieto?0:Math.sin(t/1400)*.2;
+if(V3&&V3.viva&&foto.t){const g=R.querySelector('.gi');if(llena.parentNode!==g){g.firstChild.style.display='none';g.append(vacia,llena)}
+const z=llena.getContext('2d'),a=aux.getContext('2d'),k=V3.ancho/342.4,x=v=>(v-584)*k,y=v=>(v-351.6)*k;
+V3.dibuja(vacia.getContext('2d'),foto,null,0,nada,th);z.clearRect(0,0,V3.ancho,V3.alto);
+if(nivel>447){V3.dibuja(a,foto,null,0,llano,th);z.save();z.beginPath();z.rect(0,0,V3.ancho,y(nivel));z.clip();z.beginPath();for(let q=453;q<=1110;q+=9)z.lineTo(x(755+radio(q)*Math.sin(th-.43)),y(q));for(let q=1110;q>=453;q-=9)z.lineTo(x(755+radio(q)*Math.sin(th+.43)),y(q));z.clip();z.globalAlpha=op;z.drawImage(aux,0,0);z.restore()}
+V3.dibuja(a,foto,null,0,fr,th);z.save();z.beginPath();z.rect(0,y(nivel),V3.ancho,V3.alto);z.clip();z.drawImage(aux,0,0);z.restore()}
+else{const r=R.querySelector('.niv');if(r)r.setAttribute('y',nivel)}requestAnimationFrame(cuadro)}
+red=DB.red();pinta();nivel=meta();voz();franjas();requestAnimationFrame(cuadro);document.fonts.load('700 79px "Familjen Grotesk"').then(()=>{franjas();franjaPlana()});
+</script></body></html>

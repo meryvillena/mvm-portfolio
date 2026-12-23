@@ -1,0 +1,192 @@
+/* The Matcha Club · hoja de componentes común (15-12-2026)
+   Cada pieza se define aquí y solo aquí. Las pantallas solo la colocan (márgenes, posición, rejilla)
+   y, si hace falta, eligen un color de la paleta para el contenido o el contexto (--foco, --er-f, --er-t).
+   Incluye el volumen «suave» que antes añadía volumen.js: sombras verdes y difusas, sin brillos.
+   Variantes elegidas por Mery el 15-12-2026: bocetos/inventario-componentes.html */
+
+/* ---------- Valores comunes ---------- */
+:root{
+ --verde:#0A4924;--claro:#8DC28A;--rosa:#F590BE;--crema:#F2F3EE;
+ /* altura de la pantalla sin la barra de la demo: --v es el 1 %, como vh, y --dv, como dvh */
+ --db:0px;--v:calc((100vh - var(--db))/100);--dv:calc((100dvh - var(--db))/100);
+ --letra:"Familjen Grotesk",Helvetica,Arial,sans-serif;
+ --cristal:rgba(242,243,238,.64);--cristal-borde:transparent;--desenfoque:blur(7px) saturate(1.5);
+ /* volumen */
+ --suave:0 8px 20px rgba(10,73,36,.24);
+ --sombra-boton:0 6px 14px rgba(10,73,36,.35);
+ --sombra-rosa:0 5px 12px rgba(178,48,112,.34);
+ --sombra-cristal:0 4px 12px rgba(10,73,36,.18);
+ --sombra-flota:0 14px 34px rgba(10,73,36,.3);
+ --sombra-pulsado:0 1px 3px rgba(10,73,36,.3);
+ --sombra-elegido:0 4px 10px rgba(10,73,36,.34);
+ --hundido:inset 0 2px 5px rgba(10,73,36,.2);
+ --pulsa:transform .14s,box-shadow .14s,opacity .2s
+}
+
+/* ---------- Base ---------- */
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--verde);font:16px/1.35 var(--letra)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+[hidden]{display:none!important}
+a:focus-visible,button:focus-visible{outline:3px solid var(--rosa);outline-offset:2px}
+h2:focus,h3:focus{outline:0}
+.sr,.sr-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* ---------- Marco del móvil (todas las pantallas del cliente) ---------- */
+main{max-width:1240px;margin:0 auto;padding:20px}
+.r{display:flex;flex-wrap:wrap;gap:20px 44px;justify-content:center;align-items:center;min-height:calc(100*var(--v) - 40px)}
+.r section{width:100%;max-width:380px}
+.m{position:relative;height:760px;max-width:380px;border:1px solid var(--verde);border-radius:40px;overflow:hidden;display:flex;flex-direction:column;background:var(--crema)}
+@media(max-width:440px){main{padding:0}.r section{max-width:none}.r{min-height:0;gap:0}.m{max-width:none;height:calc(100*var(--dv));min-height:440px;border:0;border-radius:0}}
+
+/* ---------- Ordenador (desde 1000 px): sin marco, a todo lo ancho. Solo las pantallas con <body class="an"> ---------- */
+@media(min-width:1000px){
+.an main{max-width:none;padding:0}.an .r{display:block;min-height:0}.an .r section{max-width:none}
+.an .m{max-width:none;height:calc(100*var(--v));min-height:620px;border:0;border-radius:0}
+.an .top,.an .top.mc{flex:none;height:72px;padding:0 28px;font-size:17px}
+.an .top:not(.mc){display:grid;grid-template-columns:1fr auto 1fr}.an .top:not(.mc) a{justify-self:start}
+.an .avl{left:auto;right:20px;top:20px;width:380px}
+}
+
+/* ---------- Cabecera ---------- */
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 20px 2px}
+.top:not(.mc) a,.top:not(.mc) button{min-height:44px;display:flex;align-items:center;gap:6px;font-weight:700}
+/* con la marca: ficha, lista e inicio */
+.top.mc{padding:16px 20px 12px}
+.top i{font-style:normal;font-weight:700;background:var(--rosa);border-radius:99px;min-width:30px;padding:3px 8px;display:inline-block;text-align:center;margin-left:6px}
+.top #cesta,.top .cr{margin-left:auto}
+.rayas{flex:none;width:44px;height:44px;min-height:44px;margin:-9px -9px -9px 6px;display:grid!important;place-items:center;border-radius:50%}
+.rayas:focus-visible{outline:3px solid var(--rosa);outline-offset:-2px}
+/* menú: hoja de cristal, casi opaca, debajo de las rayas (comun.js la coloca) */
+.menu{position:fixed;inset:auto;margin:0;width:min(290px,calc(100vw - 20px));padding:12px;--cristal:rgba(242,243,238,.94)}
+.menu:popover-open{display:grid}
+.menu a,.menu button{min-height:52px;width:100%;display:block;text-align:left;padding:5px 16px;border-radius:99px;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu a:hover,.menu button:hover{background:rgba(10,73,36,.09)}.menu [aria-current]{background:var(--rosa)!important}
+.menu a:focus-visible,.menu button:focus-visible{outline-color:var(--verde);outline-offset:-3px}
+@media(max-width:400px){.cap~a .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.cap~a:has(.tx):before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--bo) center/contain no-repeat;mask:var(--bo) center/contain no-repeat;--bo:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272.2%27 stroke-linejoin=%27round%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M5 8h14l1 13H4zM8.500 11V7a3.500 3.500 0 0 1 7 0v4%27/%3E%3C/svg%3E")}}
+
+/* ---------- Barra de la demo: a propósito, con letra del sistema, esquinas rectas y cacao, para que no parezca parte del café ---------- */
+:root:has(body>.demo){--db:48px}body:has(>.demo){padding-top:48px}
+.demo{--cacao:#4A2C20;position:fixed;z-index:100;inset:0 0 auto;height:48px;display:flex;align-items:center;gap:12px;padding:0 8px 0 16px;background:var(--cacao);color:var(--rosa);font:15px/1.2 -apple-system,"Segoe UI",Roboto,sans-serif}
+.demo b{padding:4px 7px;border-radius:4px;background:#5A3728;font-size:13px;letter-spacing:.06em}.demo a{position:relative;display:grid;place-items:center;min-height:36px;margin-left:auto;padding:0 12px;border-radius:6px;background:#5A3728;font-weight:600;white-space:nowrap;transition:background .15s}
+.demo a:before{content:"";position:absolute;inset:-6px 0}.demo a:active{background:var(--cacao)}.demo a:focus-visible{outline:3px solid var(--rosa);outline-offset:2px}.demo .dl,.demo b{display:none}
+/* «Cómo funciona por dentro»: solo en el negocio. En el móvil ocupa el sitio del texto */
+.demo .cm{background:var(--rosa);color:var(--cacao)}.demo .cm:active{background:#F8A9CC}.demo .cm+a{margin-left:0}.demo .cm .dl{white-space:pre}
+@media(max-width:699px){.demo:has(.cm){padding-left:8px}.demo:has(.cm) .dc{display:none}.demo .cm{margin-left:0}.demo .cm+a{margin-left:auto}}
+@media(hover:hover){.demo a:hover{background:#653F2F}.demo .cm:hover{background:#F8A9CC}}
+@media(min-width:700px){.demo{padding:0 12px 0 28px}.demo b,.demo .dl{display:block}.demo .cm .dl{display:inline}.demo .cm{display:block;line-height:36px}.demo .dc{display:none}}
+.tel{position:fixed;inset:var(--db) 0 0;z-index:99;background:var(--rosa);overflow:hidden}
+.tel svg{position:absolute;left:50%;top:50%;height:min(44*var(--v),320px);translate:-50% -50%}
+
+/* ---------- Botón principal: rosa, 56 px ---------- */
+.bt{position:relative;display:grid;place-items:center;width:100%;min-height:56px;padding:0 18px;border:0;border-radius:99px;background:var(--rosa);color:var(--verde);font-weight:700;font-size:17px;text-align:center;box-shadow:var(--sombra-rosa);transition:var(--pulsa)}
+.bt:focus-visible{outline-color:var(--foco,var(--verde))}
+.bt:disabled{opacity:.6;cursor:default;box-shadow:none}
+/* pequeño: dentro de tarjetas y avisos */
+.bt.pq,.b2.pq{display:inline-grid;width:auto;min-height:44px;font-size:16px;white-space:nowrap}
+/* «tu pedido» en el tablero: un vaso que se llena de rosa */
+.bt.so{overflow:hidden;background:rgba(245,144,190,.12);border:1.5px solid var(--rosa)}
+.bt.so:before{content:"";position:absolute;inset:-8px 0 0;background:var(--rosa);--o:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' preserveAspectRatio='none'%3E%3Cpath d='M0 4Q10-1 20 4T40 4V8H0Z'/%3E%3C/svg%3E");-webkit-mask:var(--o) 0 0/40px 8px repeat-x,linear-gradient(#000 0 0) 0 7.500px/100% 100% no-repeat;mask:var(--o) 0 0/40px 8px repeat-x,linear-gradient(#000 0 0) 0 7.500px/100% 100% no-repeat;animation:lle var(--d) linear var(--r) both,ond 2.400s linear infinite}
+.bt>span{position:relative}
+@keyframes lle{from{transform:translateY(100%)}}
+@keyframes ond{to{-webkit-mask-position:40px 0,0 7.500px;mask-position:40px 0,0 7.500px}}
+
+/* ---------- Botón secundario: cristal, 56 px ---------- */
+.b2{display:grid;place-items:center;width:100%;min-height:56px;padding:0 18px;border:1px solid transparent;border-radius:99px;background:rgba(255,255,255,.55);color:var(--verde);font-weight:700;font-size:17px;text-align:center;box-shadow:var(--sombra-cristal);transition:var(--pulsa)}
+/* el principal, con aspecto de secundario: pedido cancelado en el tablero */
+.bt.q{border:1px solid transparent;background:rgba(255,255,255,.55);color:var(--verde);box-shadow:var(--sombra-cristal)}
+.b2:focus-visible{outline-color:var(--foco,var(--rosa))}
+.b2:disabled{opacity:.6;cursor:default}
+.bt:active:not(:disabled),.b2:active:not(:disabled){transform:scale(.97);box-shadow:var(--sombra-pulsado)}
+/* móviles estrechos: el texto cabe en una línea */
+@media(max-width:374px){.bt,.b2{padding:0 6px;white-space:nowrap}.b2{font-size:16px}}
+/* dos botones juntos */
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* ---------- Opciones: sin borde; la elegida, verde oscuro ---------- */
+/* relleno de opciones y contador: verde muy suave sobre claro, blanco sobre cristal */
+.op,.cont{--relleno:rgba(10,73,36,.09)}.hoja .op,.hoja .cont{--relleno:rgba(255,255,255,.55)}
+.op{display:flex;flex-wrap:wrap;gap:6px}
+.op button{flex:none;min-height:44px;padding:0 14px;border:1px solid transparent;border-radius:99px;background:var(--relleno);color:var(--verde);font-size:16px;font-weight:400;white-space:nowrap;transition:var(--pulsa)}
+.op [aria-pressed=true]{background:var(--verde);color:var(--crema);box-shadow:var(--sombra-elegido)}
+.op button:focus-visible{outline-color:var(--foco,var(--rosa))}
+/* compactas, para que quepan en una fila (opciones de la ficha) */
+.op.ju{gap:5px}.op.ju button{padding:0 11px}
+@media(max-width:374px){.op.ju{gap:4px}.op.ju button{padding:0 9px;font-size:15px}}
+
+/* ---------- Pestañas: apartados de la carta ---------- */
+.ap{display:flex;justify-content:space-between;font-size:15px}
+.ap button{min-height:44px;padding:0 13px;border-radius:99px;white-space:nowrap}
+.ap [aria-pressed=true]{background:var(--rosa);font-weight:700;box-shadow:0 3px 9px rgba(10,73,36,.3)}
+.ap :disabled{opacity:.6;cursor:default}
+@media(max-width:374px){.ap button{padding:0 9px}}
+
+/* ---------- Campo de texto: píldora, 56 px ---------- */
+.campo{display:block;width:100%;min-height:56px;padding:0 19px;border:0;border-radius:99px;background:#fff;color:var(--verde);font:18px var(--letra);box-shadow:var(--hundido)}
+.campo[aria-invalid=true]{border:2px solid var(--verde)}
+.campo:focus-visible{outline:3px solid var(--foco,var(--rosa));outline-offset:1px}
+@media(max-width:440px) and (max-height:668px){.campo{min-height:50px}}
+
+/* ---------- Tarjeta: radio 30 ---------- */
+.ta{border-radius:30px;padding:14px 18px;background:#fff;color:var(--verde);border:1px solid transparent;box-shadow:var(--suave)}
+.ta.rosa{background:var(--rosa);border-color:var(--rosa)}
+.ta.verde{background:var(--verde);color:var(--crema);border-color:var(--verde)}
+.ta.claro{background:var(--claro);border-color:var(--claro)}
+.ta.crema{background:var(--crema);border-color:var(--crema)}
+.ta.mio{border-color:var(--rosa);outline:2px solid var(--rosa)}
+/* pequeña: el tablero, donde caben muchas */
+.ta.pq{border-radius:20px;padding:8px 9px 9px 13px}
+/* apilada: las formas de pago, una sobre otra */
+.ta.pila{box-shadow:0 -7px 18px rgba(0,0,0,.26)}
+@media(max-width:440px) and (max-height:788px){.ta:not(.pq){padding:10px 16px}}
+@media(max-width:440px) and (max-height:638px){.ta:not(.pq){padding:6px 16px}}
+
+/* ---------- Hoja de cristal: crema al 64 % ---------- */
+.hoja{background:var(--cristal);-webkit-backdrop-filter:var(--desenfoque);backdrop-filter:var(--desenfoque);border:1px solid var(--cristal-borde);border-radius:30px;padding:16px 14px 14px;color:var(--verde);box-shadow:var(--sombra-flota)}
+@media(max-width:440px) and (max-height:668px){.hoja{padding:12px 12px 4px}}
+/* flechas del carrusel: redondas, del mismo cristal */
+.flecha{display:grid;place-items:center;border-radius:50%;background:var(--cristal);-webkit-backdrop-filter:var(--desenfoque);backdrop-filter:var(--desenfoque);border:1px solid var(--cristal-borde);color:var(--verde);box-shadow:var(--sombra-cristal)}
+@media(prefers-reduced-transparency:reduce){.hoja,.avl,.des,.flecha{background:var(--crema)}}
+/* diálogo: la misma hoja, opaca, sobre la pantalla oscurecida */
+dialog{border:0;border-radius:30px;background:var(--crema);color:var(--verde);width:min(360px,calc(100vw - 20px));max-height:calc(100*var(--dv) - 40px);padding:22px 20px 14px;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog::backdrop{background:#0A4924B3}
+
+/* ---------- Avisos ---------- */
+/* error: oscuro; claro sobre fondo verde (--er-f y --er-t) */
+.er{display:flex;gap:8px;align-items:flex-start;padding:8px 14px 8px 10px;background:var(--er-f,var(--verde));color:var(--er-t,var(--crema));border-radius:22px}
+.er:before{content:"!";flex:none;width:22px;height:22px;border-radius:50%;background:var(--rosa);color:var(--verde);display:grid;place-items:center;font-weight:700;line-height:1}
+.er>span{flex:1;align-self:center}
+.er .bt{align-self:center}
+/* cápsula para volver a tu pedido */
+.cap{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;background:var(--verde);color:var(--crema);text-decoration:none;white-space:nowrap;font-size:16px;font-variant-numeric:tabular-nums;box-shadow:var(--suave)}
+.top .cap{margin:-9px 0}
+.cap.ls{background:var(--rosa);color:var(--verde)}
+.cap:focus-visible{outline:3px solid var(--rosa);outline-offset:2px}
+.cap.ls:focus-visible{outline-color:var(--verde)}
+/* «tu pedido está listo», en cualquier pantalla */
+.avl{position:absolute;z-index:40;left:10px;right:10px;top:10px;outline:1px solid rgba(10,73,36,.2);animation:avl .4s cubic-bezier(.2,.8,.3,1);user-select:none}
+.avl b{display:block;font-size:20px;line-height:1.15;letter-spacing:-.01em;padding-right:44px}
+.avl .bt{margin-top:10px;--foco:var(--verde)}
+.avl>button{position:absolute;right:8px;top:6px;width:44px;height:44px;font-size:24px;border-radius:50%}
+.avl>button:focus-visible{outline:3px solid var(--verde);outline-offset:-2px}
+@keyframes avl{from{transform:translateY(-130%)}}
+/* «Deshacer» del tablero, del carrito y del pago: una hoja en píldora que se vacía */
+.des{position:absolute;z-index:5;left:50%;translate:-50%;bottom:12px;width:min(420px,calc(100% - 20px));display:flex;align-items:center;gap:10px;padding:8px 8px 8px 20px;border-radius:99px;background:var(--cristal);-webkit-backdrop-filter:var(--desenfoque);backdrop-filter:var(--desenfoque);border:1px solid var(--cristal-borde);box-shadow:var(--sombra-flota);color:var(--verde);overflow:hidden}
+.des span{flex:1;font-weight:700;line-height:1.15}
+.des .bt{--foco:var(--verde)}
+.des:after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--verde);transform-origin:0;animation:vac 5s linear var(--r) both}
+@keyframes vac{to{transform:scaleX(0)}}
+
+/* ---------- Contador «− 1 +» ---------- */
+.cont{display:flex;align-items:center;gap:4px;border:1px solid transparent;border-radius:99px;padding:5px;background:var(--relleno)}
+.cont button{width:44px;height:44px;border-radius:50%;font-size:24px}
+.cont span{min-width:20px;text-align:center;font-weight:700}
+.cont :disabled{opacity:.35;cursor:default}
+/* dentro de una fila: sin margen interior */
+.cont.fila{gap:0;padding:0}
+
+/* ---------- Accesibilidad y movimiento ---------- */
+@media(prefers-contrast:more){:root{--cristal-borde:var(--verde)}.ta,.b2,.bt.q,.op button,.cont{border-color:var(--verde)}.demo a,.campo,.cas i{border:1px solid var(--verde)!important}}
+@media(forced-colors:active){*{box-shadow:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.avl{animation:none}}
