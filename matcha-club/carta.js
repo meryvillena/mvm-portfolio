@@ -17,4 +17,6 @@ const CARTA=[
 const LECHES=['Entera','Semidesnatada','Desnatada','Avena','Almendra','Coco'];
 const EXTRAS=[['Más matcha',1,1],['Espuma fría',1],['Vainilla',.5]]; // nombre, precio y si es solo para matcha
 // precio de hoy de una línea del carrito, con sus extras
+// lo que descuenta la bebida gratis en un producto: la bebida y su extra más caro. Los desayunos, nada
+const regalo=x=>{const p=CARTA.find(q=>q.f===x.f);return p&&p.o?p.p+Math.max(0,...EXTRAS.filter(e=>(x.e||[]).includes(e[0])).map(e=>e[1])):0};
 const precio=x=>{const p=CARTA.find(q=>q.f===x.f);return p?p.p+EXTRAS.filter(e=>(x.e||[]).includes(e[0])).reduce((a,e)=>a+e[1],0):0};
