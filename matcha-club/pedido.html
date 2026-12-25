@@ -23,11 +23,11 @@ let P=guardado('pedido');if(!P){location.replace('index.html');throw 'sin pedido
 // el paso lo calcula comun.js, con las horas que manda la base de datos
 let red=0,pre=false,e='',aviso='';
 const hora=k=>reloj(P.pasos[k]),relee=()=>{const q=guardado('pedido');if(!q||q.id!==P.id)location.reload();else P=q},estado=()=>MC.paso(P);
-const barra=()=>P.forma==='barra',total=()=>eu(P.C.reduce((a,p)=>a+p.u*p.c,0));
+const suma=()=>P.C.reduce((a,p)=>a+p.u*p.c,0),total=()=>eu(suma()),barra=()=>MC.enBarra(P),ya=()=>suma()-barra(); // ya: lo pagado antes de recogerlo
 const T={recibido:'Pedido recibido',preparando:'En marcha',listo:'Está listo',entregado:'Que lo disfrutes',cancelado:'Pedido cancelado'};
 function texto(){const n=MC.minutos(P),m=`${n}\u00a0${n===1?'minuto':'minutos'}`;
-return {recibido:P.hora?'Para las '+P.hora:`Listo en ${n===1?'':'unos '}${m}`,preparando:P.hora?'Para las '+P.hora:n===1?'Queda 1 minuto':`Quedan unos ${m}`,listo:barra()?`Pagas ${total()} al recogerlo`:'',entregado:`Entregado a las ${hora('entregado')}`,cancelado:barra()?'No has pagado nada':`Te devolvemos ${total()} (simulado)`}[e]}
-const pago=()=>e==='cancelado'?(barra()?'No se ha cobrado':'Devuelto'):barra()?(e==='entregado'?'Pagado en la barra':'Pagas al recogerlo'):'Pagado';
+return {recibido:P.hora?'Para las '+P.hora:`Listo en ${n===1?'':'unos '}${m}`,preparando:P.hora?'Para las '+P.hora:n===1?'Queda 1 minuto':`Quedan unos ${m}`,listo:barra()?`Pagas ${eu(barra())} al recogerlo`:'',entregado:`Entregado a las ${hora('entregado')}`,cancelado:ya()<.01?'No has pagado nada':`Te devolvemos ${eu(ya())} (simulado)`}[e]}
+const pago=()=>e==='cancelado'?(ya()<.01?'No se ha cobrado':'Devuelto'):barra()?(ya()<.01?(e==='entregado'?'Pagado en la barra':'Pagas al recogerlo'):e==='entregado'?'Pagado':`Pagas ${eu(barra())} al recogerlo`):'Pagado';
 const pie=()=>red?'<button class="bt" data-a="otra">Probar otra vez</button>':e==='recibido'?(pre?'<p id="pc">¿Cancelar el pedido?</p><div class="dos"><button class="b2" data-a="no" aria-describedby="pc">No, seguir</button><button class="b2" data-a="si">Sí, cancelar</button></div>':'<button class="b2" data-a="cancelar">Cancelar pedido</button>'):e==='entregado'||e==='cancelado'?`<button class="bt" data-a="repetir">Repetir pedido</button>${MC.conPerfil()?'<a class="b2" href="perfil.html">Ver mis pedidos</a>':'<a class="b2" href="ficha.html">Ver la carta</a>'}`:'';
 const beb=P.C.find(p=>!p.k),arch=beb?beb.f+(beb.t==='Caliente'?'-caliente':''):P.C[0].f,op=beb&&beb.f==='americano'?.8:.5;
 // lata plana, por si no hay WebGL: la de color se destapa de abajo arriba. Un pedido solo de comida enseña su foto

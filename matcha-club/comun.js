@@ -20,6 +20,8 @@ const reciente=()=>{const p=guardado('pedido');return p&&(enMarcha(p)||dia(p.ts)
 // solo hay perfil dentro de la cuenta: sin registro se pide y nada más
 const conPerfil=()=>!!almacen.cuenta,nombre=()=>(guardado('datos',{}).nombre||'').trim()||(guardado('pedido')||{}).nom||'';
 const enMarcha=p=>['recibido','preparando','listo'].includes(pasoDe(p));
+// lo que se paga en la barra: todo, o lo que faltó si los créditos no llegaron
+const enBarra=p=>p.forma==='barra'?p.C.reduce((a,x)=>a+x.u*x.c,0):p.resto==='barra'?p.falta:0;
 const faltan=p=>p.hora?'a las '+p.hora:minutos(p)+' min';
 // repetir: suma el pedido a lo que ya haya en el carrito, sin perder nada y con el precio de hoy
 function repite(C){const c=guardado('carro',[]),k=x=>[x.f,x.t,x.l,...[...(x.e||[])].sort()].join('|');if(!c.length)almacen.hora='';for(const z of C){const x={...z,u:precio(z)};if(!x.u)continue;const y=c.find(q=>k(q)===k(x));if(y)y.c=Math.min(9,y.c+x.c);else c.push({...x})}anota('carro',c);location.href='carrito.html'}
@@ -76,7 +78,7 @@ else if(!toca&&av){av.remove();av=null;vz.textContent=''}if(cap)cap.style.visibi
 document.addEventListener('DOMContentLoaded',()=>{document.body.append(vz);mira();setInterval(mira,500)});addEventListener('pageshow',e=>{if(e.persisted)mira()})})();
 // «leche entera», pero «leche de avena»
 const leche=l=>'leche '+(/nata|entera/i.test(l)?'':'de ')+l.toLowerCase();
-return{ZONA,PASOS,DESHACER,reloj,dia,leche,paso:pasoDe,pasoCafe,avance,minutos,enMarcha,faltan,reciente,conPerfil,nombre,repite}})();
+return{ZONA,PASOS,DESHACER,reloj,dia,leche,paso:pasoDe,pasoCafe,avance,minutos,enBarra,enMarcha,faltan,reciente,conPerfil,nombre,repite}})();
 // horas de recogida de hoy, cada cuarto de hora, desde dentro de 15 minutos, con la hora de Madrid
 MC.horas=()=>{const a=[],[hh,mm]=MC.reloj(Date.now()).split(':');let m=Math.ceil((+hh*60+ +mm+15)/15)*15;for(;m<1440&&a.length<24;m+=15)a.push(String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return a};
 // «Deshacer» del carrito: solo cuando un producto desaparece. Dura lo mismo que en el tablero

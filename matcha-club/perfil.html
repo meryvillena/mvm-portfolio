@@ -6,7 +6,7 @@ h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}p{margin:0 0 12px;max-wid
 .fl{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.eu{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
 .ma{flex:none;display:flex;justify-content:space-between;gap:10px;margin:6px 12px 8px}.ma u{text-underline-offset:3px}.ma b,.ma span{white-space:nowrap}
 .ta{flex:none;margin:0 12px 10px;--foco:#0A4924}.ta b{display:block}.ta p{margin:2px 0 8px}
-.cr{flex:none;display:flex;justify-content:space-between;align-items:center;margin:0 12px 6px}.cr b{display:inline}.cr strong{font-size:28px;letter-spacing:-.03em;line-height:1}
+.cr{flex:none;display:flex;justify-content:space-between;align-items:center;margin:0 12px 6px}.cr b{display:inline}.cr u{text-underline-offset:3px}.cr strong{font-size:28px;letter-spacing:-.03em;line-height:1}
 .er{margin:12px 12px 2px;max-width:none}/* estantería */
 .tu{flex:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 20px;font-size:18px}.tu button{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .es{flex:1 0 180px;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;border-bottom:3px solid #0A4924;padding:0 calc(50% - var(--pa,170px)/2)}.es::-webkit-scrollbar,.ms::-webkit-scrollbar,.to::-webkit-scrollbar{display:none}.es:focus-visible{outline:3px solid #0A4924;outline-offset:-3px}
@@ -16,6 +16,8 @@ h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}p{margin:0 0 12px;max-wid
 .ms{position:relative;flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 20px 12px}.to{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:none;background:#F2F3EE;border-radius:30px 30px 0 0}.to h3{position:sticky;top:0;z-index:1;background:#F2F3EE;margin:0;padding:14px 20px 8px;font-size:20px;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:baseline}.to h3 span+span{font-size:16px;font-weight:400}.to ul{list-style:none;margin:0 20px 12px;padding:0}.to li{display:flex;align-items:center;gap:12px;padding:10px 0}.to li>div{flex:1;min-width:0}.to li span{display:block}.to li .b2{flex:none}
 @media(max-height:788px) and (max-width:440px){.no{font-size:58px}.no.fi{font-size:42px}.de{min-height:92px;padding-top:8px}.es{flex-basis:130px}.ta p{margin-bottom:6px}}
 @media(max-width:440px) and (max-height:638px){.no{font-size:46px}.es{flex-basis:96px}.de{min-height:80px;padding-top:4px}.ta p{margin-bottom:2px}}
+/* móviles estrechos: la fecha más larga cabe en una línea y no empuja el botón */
+@media(max-width:374px){.de .fe{font-size:17px;gap:8px;white-space:nowrap}}
 @media(max-width:440px) and (max-height:572px){.no{font-size:38px}.et{margin:0 20px 4px}.es{flex-basis:88px}.de{min-height:0}.pie{padding:6px 12px 8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* ordenador: la estantería a la izquierda y todos los pedidos, siempre a la vista, a la derecha */
@@ -44,7 +46,7 @@ const arriba=(x='<b>The Matcha Club</b>')=>`<div class="top"><a href="index.html
 const nombre=()=>`<h2 class="no" tabindex="-1">${esc(E.nom)}</h2>`;
 // mientras está el aviso de «listo» (comun.js), la cápsula no repite lo mismo
 function capsula(){const e=MC.paso(E.p);return MC.enMarcha(E.p)&&!(e==='listo'&&almacen.avisado!==E.p.id)?`<a class="cap ma ${e==='listo'?'ls':''}" href="pedido.html"><b>Pedido ${E.p.num}, ${e==='listo'?'listo':'en marcha'}</b><span>${e==='listo'?'':MC.faltan(E.p)+' · '}<u>Ver</u></span></a>`:''}
-const creditos=()=>`<div class="ta rosa cr"><span><b>Matcha Club</b><br>Tus créditos</span><strong class="eu">${eu(G('saldo',0))}</strong></div>`;
+const creditos=()=>`<a class="ta rosa cr" href="creditos.html"><span><b>Matcha Club</b><br><u>Tus créditos</u></span><strong class="eu">${eu(G('saldo',0))}</strong></a>`;
 const detalle=p=>`<p class="fe fl"><span>${hoy(p.ts)?'Hoy':f(p.ts,{weekday:'long',day:'numeric',month:'long'})}</span><span class="eu">${tot(p)}</span></p><b>${que(p)}</b>${p.cancelado?'<span>Cancelado</span>':p.C.length===1&&!p.C[0].k?`<span>${opc(p.C[0])}</span>`:''}`;
 const vacia=()=>`<div class="va" aria-hidden="true">${la({f:'matcha-latte',t:'Fría'})}</div>`;
 function perfil(){const n=E.h.length,b=E.b.length,p=E.h[E.b[sel]],col=ORD.matches&&n&&!red,cab=`<div id="ca" style="flex:none">${capsula()}</div>`+creditos();return arriba('<button class="sl" data-a="salir">Salir</button>')+nombre()+'<span class="et">Cuenta de ejemplo</span>'+(col?'':cab)+(red?`${vacia()}<p class="er">No hemos podido cargar tus pedidos. Siguen guardados.</p><div class="pie"><button class="bt" data-a="otra">Probar otra vez</button></div>`

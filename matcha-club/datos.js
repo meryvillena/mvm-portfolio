@@ -7,7 +7,7 @@ return new Proxy({},{get:(_,k)=>s.getItem(X+String(k))??undefined,set:(_,k,v)=>{
 const guardado=(k,v=null)=>{try{return JSON.parse(almacen[k]||JSON.stringify(v))}catch{return v}},anota=(k,v)=>{almacen[k]=JSON.stringify(v)};
 
 const DB=(()=>{
-const DE_SESION=['sesion','version','cuenta','ejemplo','datos','pedido','historial','saldo','tablero','avisado','nuevo'];
+const DE_SESION=['sesion','version','cuenta','ejemplo','datos','pedido','historial','saldo','movs','tablero','avisado','nuevo','compra'];
 const olvida=()=>DE_SESION.forEach(k=>delete almacen[k]);
 // en la wifi de casa (http) el navegador no ofrece randomUUID ni locks
 const uuid=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.replace(/^(.{8})(.{4})(.{4})(.{4})/,'$1-$2-$3-$4-')};
@@ -26,11 +26,11 @@ function pierde(){const n=almacen.datos;olvida();if(n)almacen.datos=n}
 // copia en el navegador lo que responde la base de datos. Las horas se pasan al reloj de este aparato, que puede ir adelantado o atrasado
 let desfase=null;
 function recibe(d){if(!d||d.version===undefined||+almacen.version>d.version)return;const x=Date.now()-d.ahora;if(desfase===null||Math.abs(x-desfase)>1500)desfase=x;
-const pasa=p=>({...p,ts:p.ts+desfase,pasos:Object.fromEntries(Object.entries(p.pasos).map(([k,v])=>[k,v+desfase])),cancelado:!!p.pasos.cancelado,C:p.C.map(l=>({...l,u:l.u/100}))});
+const pasa=p=>({...p,ts:p.ts+desfase,falta:(p.falta||0)/100,pasos:Object.fromEntries(Object.entries(p.pasos).map(([k,v])=>[k,v+desfase])),cancelado:!!p.pasos.cancelado,C:p.C.map(l=>({...l,u:l.u/100}))});
 // el nombre del visitante no está en la base de datos: se pone aquí
 const yo=(guardado('datos',{}).nombre||'').trim(),P=d.pedidos.map(p=>({...pasa(p),nom:yo||p.nom})),i=P.findIndex(p=>p.origen==='visitante');
 anota('pedido',i<0?null:P[i]);anota('historial',P.filter((_,k)=>k!==i));anota('tablero',d.ejemplos.map(pasa));
-if(d.tipo==='invitada')delete almacen.cuenta;else almacen.cuenta='1';if(d.tipo==='prueba'){almacen.ejemplo='1';anota('saldo',d.saldo/100)}else{delete almacen.ejemplo;delete almacen.saldo}
+if(d.tipo==='invitada')delete almacen.cuenta;else almacen.cuenta='1';if(d.tipo==='prueba'){almacen.ejemplo='1';anota('saldo',d.saldo/100);anota('movs',(d.movs||[]).map(m=>({...m,x:m.x/100,ts:m.ts+desfase})))}else{delete almacen.ejemplo;delete almacen.saldo;delete almacen.movs}
 anota('minuto',d.minuto);almacen.version=d.version}
 let fallos=0,ultima=Date.now();
 async function llama(fn,args={},crear=true){let t,de,d;const va=()=>pide('/rest/v1/rpc/'+fn,args,{token:t});
@@ -42,11 +42,13 @@ let hecho=false;
 async function sinc(tablero=false){try{const v=almacen.version;await llama('mi_cafe',{p_version:v?+v:null,p_tablero:tablero},tablero);hecho=true;return true}catch{return false}}
 return{llama,sinc,olvida,uuid,red:()=>fallos>1?ultima:0,listo:()=>hecho,
 // hace el pedido, sin el nombre del visitante. La clave viaja con él: si se corta la conexión y se vuelve a enviar, no sale dos veces
-async pedir(C,hora,forma){const total=Math.round(C.reduce((a,x)=>a+precio(x)*x.c,0)*100),k=JSON.stringify([C,hora,forma]);let i=guardado('intento');if(!i||i.k!==k){i={k,id:uuid()};anota('intento',i)}
-await llama('hacer_pedido',{p_nombre:'Visitante',p_lineas:C.map(({f,t,l,e,c})=>({f,t,l,e:e||[],c})),p_hora:hora||'',p_forma:forma,p_total:total,p_clave:i.id});delete almacen.intento},
+async pedir(C,hora,forma,{resto,recarga}={}){const total=Math.round(C.reduce((a,x)=>a+precio(x)*x.c,0)*100),k=JSON.stringify([C,hora,forma,resto,recarga]);let i=guardado('intento');if(!i||i.k!==k){i={k,id:uuid()};anota('intento',i)}
+await llama('hacer_pedido',{p_nombre:'Visitante',p_lineas:C.map(({f,t,l,e,c})=>({f,t,l,e:e||[],c})),p_hora:hora||'',p_forma:forma,p_total:total,p_clave:i.id,...(resto?{p_resto:resto}:{}),...(recarga?{p_recarga:true}:{})});delete almacen.intento},
 mueve:(id,paso,deshacer=false)=>llama('mover_pedido',{p_pedido:id,p_paso:paso,p_deshacer:deshacer}),
 cancela:id=>llama('cancelar_pedido',{p_pedido:id}),quita:id=>llama('quitar_pedido',{p_pedido:id}),
 // la cuenta de ejemplo: la base de datos prepara una copia para este visitante
 ejemplo:()=>llama('entrar_ejemplo'),
+// 20 € de saldo por 19 €, simulado. La clave se guarda hasta que responde: si se corta la conexión, no se compra dos veces
+async compra(){almacen.compra=almacen.compra||uuid();try{await llama('comprar_creditos',{p_clave:almacen.compra});delete almacen.compra}catch(e){if(e.clave!=='red')delete almacen.compra;throw e}},
 // al salir de la cuenta de ejemplo se borra su copia
 async sal(){try{await llama('borrar_cuenta',{},false)}catch{}olvida()}}})();
