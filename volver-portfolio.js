@@ -1,21 +1,27 @@
 /* Botón «Volver al portfolio» para las demos y casos que viven fuera del escritorio.
    Mismo estilo que .btn del portfolio (Platinum: borde negro, gris, sombra dura).
-   Se carga con <script src="…/volver-portfolio.js" defer></script>. Si la página va dentro de un iframe, no se muestra. */
+   Se carga con <script src="…/volver-portfolio.js" defer></script>. Si la página va dentro de un iframe, no se muestra.
+   Quien llega desde la landing (/studio/) ve «Volver a Mery Villena» y vuelve a sus Trabajos. El origen se recuerda en las páginas interiores de la demo. */
 (function () {
   try { if (window.top !== window.self) return; } catch (e) { return; }
   if (document.getElementById("volver-portfolio")) return;
   var ref = ""; try { ref = document.referrer || ""; } catch (e) {}
   var de = ""; try { de = new URLSearchParams(location.search).get("from") || ""; } catch (e) {}
   var en = de === "en" || /\/en(\/|$)/.test(ref.replace(/^https?:\/\/[^/]+/, "")) || document.documentElement.lang === "en" || /-en\.html$/.test(location.pathname);
-  var home = (/(^|\.)meryvillena\.com$/.test(location.hostname) ? "" : "https://meryvillena.com") + (en ? "/en/" : "/");
+  var home = (/(^|\.)meryvillena\.com$|^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "" : "https://meryvillena.com") + (en ? "/en/" : "/");
   var mismoSitio = false; try { var o = ref ? new URL(ref) : null; mismoSitio = !!o && (o.origin === location.origin || /^(www\.)?meryvillena\.com$/.test(o.hostname)); } catch (e) {}
+  // La carpeta de la demo (sin /en): si la página anterior es de la misma carpeta, es una página interior y manda el origen guardado.
+  var carpeta = function (r) { return r.replace(/^\/en(?=\/)/, "").split("/")[1] || ""; };
+  var rutaRef = mismoSitio ? new URL(ref).pathname : "", interior = mismoSitio && !!carpeta(location.pathname) && carpeta(rutaRef) === carpeta(location.pathname);
+  var clave = "volver-origen:" + carpeta(location.pathname), studio = /^\/studio(\/|$)/.test(rutaRef);
+  try { if (interior) studio = sessionStorage.getItem(clave) === "studio"; else sessionStorage.setItem(clave, studio ? "studio" : "portfolio"); } catch (e) {}
   var a = document.createElement("a");
   a.id = "volver-portfolio";
-  a.href = home + "#volver"; // si no se puede volver atrás, la portada recupera las ventanas que había abiertas
-  a.textContent = en ? "← Back to portfolio" : "← Volver al portfolio";
+  a.href = studio ? home.replace(/\/en\/$/, "/") + "studio/#trabajos" : home + "#volver"; // si no se puede volver atrás, la portada recupera las ventanas que había abiertas
+  a.textContent = studio ? "← Volver a Mery Villena" : en ? "← Back to portfolio" : "← Volver al portfolio";
   a.setAttribute("data-volver", "");
   a.addEventListener("click", function (e) {
-    if (mismoSitio && history.length > 1) { e.preventDefault(); history.back(); }
+    if (mismoSitio && !interior && !studio && history.length > 1) { e.preventDefault(); history.back(); }
   });
   var cv = (document.querySelector('script[src*="volver-portfolio"]') || {}).getAttribute && document.querySelector('script[src*="volver-portfolio"]').getAttribute("data-estilo") === "cv";
   var s = document.createElement("style");
