@@ -13,10 +13,15 @@ const CARTA=[
 {f:'latte',n:['Latte'],p:3.5,g:2,m:0,l:1,o:.5},
 {f:'croissant-matcha',n:['Croissant','de matcha'],p:3.2,g:3,m:0,l:0,o:0},
 {f:'banana-bread',n:['Banana','bread'],p:3.5,g:3,m:0,l:0,o:0},
-{f:'tostada-aguacate',n:['Tostada de','aguacate'],p:5.5,g:3,m:0,l:0,o:0}];
+{f:'tostada-aguacate',n:['Tostada de','aguacate'],p:5.5,g:3,m:0,l:0,o:0},
+// nv: preparados para que el café los añada desde su panel; mientras tanto, no salen
+{f:'matcha-mango',n:['Matcha','con mango'],p:5.5,g:1,m:1,l:1,o:.5,nv:1},
+{f:'mocha',n:['Mocha'],p:4,g:2,m:0,l:1,o:.8,nv:1},
+{f:'cookie-matcha',n:['Cookie','de matcha'],p:3.2,g:3,m:0,l:0,o:0,nv:1},
+{f:'sandwich-huevo',n:['Sándwich','de huevo'],p:5.8,g:3,m:0,l:0,o:0,nv:1}];
 const LECHES=['Entera','Semidesnatada','Desnatada','Avena','Almendra','Coco'];
 const EXTRAS=[['Más matcha',1,1],['Espuma fría',1],['Vainilla',.5]]; // nombre, precio y si es solo para matcha
-// Lo que el café cambia desde su panel (documentos/CARTA.md) se pone encima de la carta de salida: nombre (n), precio (p), fuera de la carta (q) y agotado hoy (x).
+// Lo que el café cambia desde su panel (documentos/CARTA.md) se pone encima de la carta de salida: nombre (n), precio (p), fuera de la carta (q), grupo (g) y agotado hoy (x).
 // Un agotado guarda el día en que se marcó: al día siguiente, en Madrid, vuelve solo
 const FALTAN=new Set(),HOY=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'});
 // el nombre, en una o dos líneas parecidas de largo
@@ -24,7 +29,11 @@ const lineas=t=>{const w=t.split(' ');if(w.length<2||t.length<11)return[t];let m
 let cartaPuesta;function ponCarta(L){const d=HOY(),k=JSON.stringify(L)+d;if(k===cartaPuesta)return;cartaPuesta=k;const de=(t,k)=>(L||[]).find(c=>c.t===t&&c.k===k)||{};
 FALTAN.clear();[...LECHES.map(l=>['leche',l]),...EXTRAS.map(e=>['extra',e[0]])].forEach(([t,n])=>{if(de(t,n).ag===d)FALTAN.add(n)});
 EXTRAS.forEach(e=>{e[3]??=e[1];const c=de('extra',e[0]);e[1]=c.p==null?e[3]:c.p/100});
-CARTA.forEach(p=>{p.s??={n:p.n,p:p.p};const c=de('producto',p.f);p.n=c.n?lineas(c.n.replace(/[<>&"]/g,'')):p.s.n;p.p=c.p==null?p.s.p:c.p/100;p.q=!!c.q;p.x=c.ag===d||!!p.l&&LECHES.every(l=>FALTAN.has(l))})}
+CARTA.forEach(p=>{p.s??={n:p.n,p:p.p,g:p.g};const c=de('producto',p.f);p.n=c.n?lineas(c.n.replace(/[<>&"]/g,'')):p.s.n;p.p=c.p==null?p.s.p:c.p/100;p.q=c.q??!!p.nv;p.g=c.g?GRUPOS.indexOf(c.g):p.s.g;p.x=c.ag===d||!!p.l&&LECHES.every(l=>FALTAN.has(l))})}
+// la carta de hoy, por grupos. Los que añade el café van al final del suyo
+const enCarta=()=>CARTA.filter(p=>!p.q).sort((a,b)=>a.g-b.g);
+// opacidad de la franja de una lata: más en las bebidas oscuras, para que se lea
+const tira=f=>CARTA.find(p=>p.f===f)?.o||.5;
 // el primer producto que se puede pedir de un grupo, para los enlaces a la carta
 const primero=(g,f)=>{const L=CARTA.filter(p=>p.g===g&&!p.q&&!p.x);return(L.find(p=>p.f===f)||L[0]||CARTA.find(p=>p.g===g&&!p.q)).f};
 // lo que descuenta la bebida gratis en un producto: la bebida y su extra más caro. Los desayunos y lo agotado, nada

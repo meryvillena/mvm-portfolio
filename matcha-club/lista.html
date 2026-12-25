@@ -27,7 +27,7 @@ h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:20px;margin:
 const K=GRUPOS.map((g,i)=>[g,CARTA.filter(p=>p.g===i&&!p.q).map(p=>[p.n.join(' ')+(p.f==='matcha-solo'&&p.n===p.s.n?', con agua':''),p.p,p.f,p.x])]),
 // de qué grupo es cada fila y si es la primera
 DE=K.flatMap(([,ps],i)=>ps.map((_,k)=>[i,!k])),FS=K.flatMap(k=>k[1].map(p=>p[2]));
-let n=0;const foto=(f,g)=>g===3?`<img src="imagenes/${f}.webp" alt="">`:lata(f,'l'+n++,f==='americano'?.8:.5);
+let n=0;const foto=(f,g)=>g===3?`<img src="imagenes/${f}.webp" alt="">`:lata(f,'l'+n++,tira(f));
 const O=OF.en(),avisa=(g,i)=>O?.t==='hora'&&O.g.includes(g)?`<button type="button" class="ofp" data-cond="${COND.cual(O)}"><b>Happy hour, hasta las ${OF.h(O.a)} <span aria-hidden="true">›</span></b></button>`:O?.t==='pack'&&i===3?`<button type="button" class="ofp" data-cond="${COND.cual(O)}"><b>Con una bebida, ${OF.valor(O)} menos <span aria-hidden="true">›</span></b></button>`:'';
 OF.vigila(()=>location.reload());
 const fila=p=>`<a class="p ${p[3]?'no':''}" href="ficha.html#${p[2]}"><span>${p[0]}</span><b>${p[3]?'Agotado':OF.baja(p[2],O)?`<s><span class="sr">Antes </span>${eu(p[1])}</s>${eu(p[1]-OF.baja(p[2],O)/100)}`:eu(p[1])}</b></a>`;

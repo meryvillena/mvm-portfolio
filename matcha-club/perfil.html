@@ -42,7 +42,7 @@ function lee(){const p=G('pedido');E={p,nom:MC.nombre()||'Tu cuenta',h:[...(p?[p
 const v=new Set();E.b=[];E.h.forEach((q,i)=>{const k=JSON.stringify(q.C);if(!v.has(k)&&E.b.length<8){v.add(k);E.b.push(i)}});sel=Math.min(sel,Math.max(0,E.b.length-1))}
 const f=(t,o)=>{const x=new Date(t).toLocaleDateString('es-ES',{...o,timeZone:MC.ZONA}).replace('.','').replace(',','');return x[0].toUpperCase()+x.slice(1)},hoy=t=>MC.dia(t)===MC.dia(Date.now());
 const tot=p=>eu(MC.suma(p)),que=p=>p.C.map((x,i)=>(x.c>1?x.c+' ':'')+(i?x.n[0].toLowerCase()+x.n.slice(1):x.n)).join(', '),opc=x=>[x.t,x.l&&MC.leche(x.l),...(x.e||[]).map(y=>y.toLowerCase())].filter(Boolean).join(', ');
-const arch=x=>x.f+(x.t==='Caliente'?'-caliente':''),ope=x=>x.f==='americano'?.8:.5,la=x=>`<div class="la" data-f="${arch(x)}" data-o="${ope(x)}">${lata(arch(x),'k'+id++,ope(x),E.nom)}</div>`;
+const arch=x=>x.f+(x.t==='Caliente'?'-caliente':''),ope=x=>tira(x.f),la=x=>`<div class="la" data-f="${arch(x)}" data-o="${ope(x)}">${lata(arch(x),'k'+id++,ope(x),E.nom)}</div>`;
 const arriba=(x='<b>The Matcha Club</b>')=>`<div class="top"><a href="index.html"><span aria-hidden="true">‹</span> Inicio</a>${x}</div>`;
 const nombre=()=>`<h2 class="no" tabindex="-1">${esc(E.nom)}</h2>`;
 // mientras está el aviso de «listo» (comun.js), la cápsula no repite lo mismo
