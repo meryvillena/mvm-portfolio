@@ -23,6 +23,8 @@ fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0 0 6
 @media(prefers-reduced-motion:reduce){.de{display:none}*{transition-duration:.01s!important}}
 .co{aspect-ratio:342.4/762.3;display:grid;place-items:center}.co img{display:block;grid-area:1/1}.fria,.cali{transition:opacity .45s}.cali,.hot .fria{opacity:0}.hot .cali{opacity:1}.pi,.de{z-index:20}.la{width:var(--a,158px);margin-left:calc(var(--a,158px)/-2)}
 .mo>.es{box-shadow:0 10px 24px rgba(10,73,36,.3)}
+/* agotado: se ve apagado y no se puede añadir. En las opciones, lo que falta va tachado */
+.la>div{transition:opacity .25s,filter .25s}.la.no>div{filter:grayscale(1);opacity:.45}.ago .pi,.ago .de{visibility:hidden}.ago #per{display:none!important}.ago #bt,#bt2:disabled{background:#dfe5dc;color:#0A4924;box-shadow:none;opacity:1;cursor:default}#ops .op button:disabled{background:none;box-shadow:none;text-decoration:line-through;opacity:.6;cursor:default}
 /* en pantallas muy bajas, bajo la flecha y sin letra pequeña; la del pack, que la necesita, no sale */
 @media(max-width:999px) and (max-height:600px){.pg{width:58px;height:58px;font-size:18px;right:6px;bottom:42px}.pg small,.pg.pk{display:none}}
 /* ordenador: el escenario a todo lo ancho, el nombre en una línea detrás de la lata y las opciones en un panel a la derecha */
@@ -51,7 +53,8 @@ fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0 0 6
 <script src="lata3d.js"></script><script src="config.js"></script><script src="carta.js"></script><script src="datos.js"></script><script src="ofertas.js"></script><script src="condiciones.js"></script><script src="comun.js"></script><script>
 const $=i=>document.getElementById(i),ORD=matchMedia('(min-width:1000px)'),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // la carta viene de carta.js: nombre en dos líneas como máximo, precio, apartado, foto, es matcha, lleva leche, opacidad de la franja (0 = comida, sin franja)
-const P=CARTA.map(p=>[p.n,p.p,p.g,p.f,p.m,p.l,p.o]),A=GRUPOS;
+// p[7]: agotado hoy. Lo que el café quita de la carta no sale; el nombre, el precio y lo agotado se ponen al día solos
+const VIS=CARTA.filter(p=>!p.q),P=VIS.map(p=>[p.n,p.p,p.g,p.f,p.m,p.l,p.o,p.x]),A=GRUPOS;
 const lataDos=(f,n,o=.5)=>`<svg viewBox="584 351.600 342.400 762.300" aria-hidden="true"><defs><clipPath id="c${n}"><path d="M617 402C617 374 682 358 755 358C828 358 893 374 893 402C893 412 892 420 889 429C897 452 917 464 917.500 502L914 1030C913 1060 886 1074 868 1090C845 1104 800 1109 755 1109C710 1109 665 1104 642 1090C625 1074 598 1060 597 1030L592.500 502C593 464 613 452 621 429C618 420 617 412 617 402Z"/></clipPath><linearGradient id="g${n}"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".2" stop-color="#fff" stop-opacity=".12"/><stop offset=".36" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs><image href="imagenes/${f}.webp" x="584" y="351.600" width="342.400" height="762.300" preserveAspectRatio="none" class="fria"/><image href="imagenes/${f}-caliente.webp" x="584" y="351.600" width="342.400" height="762.300" preserveAspectRatio="none" class="cali"/><g clip-path="url(#c${n})"><g class="fr" transform="translate(756 0)"><path d="M-68 447Q0 453 68 447V1120H-68Z" fill="#F590BE" fill-opacity="${o}"/><text transform="translate(28 1020) rotate(-90)" font-family="Familjen Grotesk" font-weight="700" letter-spacing="-.04em" font-size="79" fill="#0A4924">The Matcha Club</text></g><rect x="585" y="452" width="340" height="600" fill="url(#g${n})" opacity=".5"/></g></svg>`;
 $('las').innerHTML=P.map((p,i)=>`<div class="la"><div>${p[6]?lataDos(p[3],i,p[6]):`<div class="co"><img src="imagenes/${p[3]}.webp" alt="" style="width:${p[3][0]==='t'?138:172}%"></div>`}</div></div>`).join('');
 const L=[...$('las').children],FR=L.map(l=>l.querySelector('.fr'));
@@ -67,8 +70,8 @@ if(!v.on){v.on=1;const s=l.querySelector('svg');s.style.display='none';s.after(v
 const leer=()=>guardado('carro',[]),clave=x=>[x.f,x.t,x.l,...[...x.e].sort()].join('|'),cuenta=c=>c.reduce((a,x)=>a+x.c,0);
 let carro=leer(),previo=carro;
 // «Editar» en el carrito llega como ficha.html?editar=0#matcha-latte: cambia ese producto, no añade otro
-const EDI=new URLSearchParams(location.search).get('editar'),edita=EDI!==null&&!!carro[EDI];
-const INI=P.findIndex(p=>p[3]===location.hash.slice(1)),ini=INI<0?1:INI;
+const EDI=new URLSearchParams(location.search).get('editar'),edita=EDI!==null&&P.some(p=>p[3]===carro[EDI]?.f&&!p[7]);
+const INI=P.findIndex(p=>p[3]===location.hash.slice(1)),ini=INI<0?Math.max(0,P.findIndex((p,i)=>i&&!p[7])):INI;
 let pos=ini,meta=ini,v=0,dy=0,dyM=0,giro=0,ab=0,abM=0,act=-1,cesta=0,vuela=false,sel={};
 // la carta da la vuelta sin fin: pos y meta no tienen tope y vuelta() dice qué producto toca; al editar no se cambia de producto
 const N=P.length,vuelta=x=>((x%N)+N)%N,lim=x=>edita?ini:x,INC=[-5.6,4,7.2];
@@ -78,8 +81,13 @@ if(edita)$('mo').classList.add('edi');
 const PAUSA=1500,PISTA=3500;let visto=1,esp=0,pausa=PAUSA;
 // la pista de deslizar hacia arriba sale en las tres primeras visitas; recargar o volver del carrito no cuenta como otra: hace falta media hora sin entrar
 let pista=false;if(!edita){let n=+almacen.visitas||0;if(Date.now()-(+almacen.visita||0)>18e5)almacen.visitas=++n;almacen.visita=Date.now();pista=n<4}
-function pon(i){visto=0;pausa=act<0&&INI<0&&pista?PISTA:PAUSA;act=i;const p=P[i];$('nom').innerHTML=p[0].map(x=>`<span>${x}</span>`).join(' ');aj();sel={t:p[6]?'Fría':'',l:p[5]?'Entera':'',e:[],c:1};ops();
-$('ap').innerHTML=A.map((a,k)=>`<button data-k="${k}" aria-pressed="${k===p[2]}">${a}</button>`).join('');$('voz').textContent=p[0].join(' ')+', '+eu(p[1]-OF.baja(p[3])/100)}
+function pon(i){visto=0;pausa=act<0&&INI<0&&pista?PISTA:PAUSA;act=i;const p=P[i];nombra();sel={t:p[6]?'Fría':'',l:p[5]?LECHES.find(l=>!FALTAN.has(l))||'':'',e:[],c:1};ops();
+$('ap').innerHTML=A.map((a,k)=>`<button data-k="${k}" aria-pressed="${k===p[2]}">${a}</button>`).join('');$('voz').textContent=p[0].join(' ')+', '+(p[7]?'agotado hoy':eu(p[1]-OF.baja(p[3])/100))}
+function nombra(){$('nom').innerHTML=P[act][0].map(x=>`<span>${x}</span>`).join(' ');aj()}
+// el café ha tocado la carta con la ficha abierta. Si ha quitado o puesto un producto, se carga otra vez
+function alCambiar(){if(CARTA.some(p=>p.q===VIS.includes(p))){if(!vuela)location.reload();return}VIS.forEach((p,i)=>{P[i][0]=p.n;P[i][1]=p.p;P[i][7]=p.x});if(P[act][7])cierra();else quitaFaltas();nombra();ops()}
+// lo elegido que ya no queda se desmarca. La leche no se cambia sola, por las alergias: hay que elegir otra
+function quitaFaltas(){if(FALTAN.has(sel.l))sel.l='';sel.e=sel.e.filter(x=>!FALTAN.has(x))}
 // en pantallas bajas la lata se encoge para dejar sitio a la pista
 // en el ordenador, el nombre va en una línea y la lata llena el alto: tapa solo el pie del nombre
 function ajOrd(){const W=es.clientWidth-(abM?400:0),H=es.clientHeight,n=$('nom');n.style.fontSize='100px';const r=document.createRange();r.selectNodeContents(n);const f=Math.min(100*(W-72)/r.getBoundingClientRect().width,H*.31,210);n.style.fontSize=f+'px';n.style.top=22+(H*.31-f)*.3+'px';es.style.setProperty('--a',Math.min(270,(H*.8-26)*342.4/762.3/1.08)+'px');paso=Math.max(230,W*.27)}
@@ -90,22 +98,22 @@ const ex=p=>EXTRAS.filter(e=>p[4]||!e[2]);
 const temp=()=>L.forEach((l,k)=>l.classList.toggle('hot',k===act&&sel.t==='Caliente'));
 // lo que baja la happy hour en lo elegido, en euros. En el carrito se guarda siempre el precio normal: la oferta se calcula al pagar, con la hora de recogida
 const baja=()=>OF.baja(P[act][3],OF.en(),Math.round(total()/sel.c*100))*sel.c/100;
-function oferta(){const o=OF.en(),g=$('pg'),b=o&&(o.t==='hora'?OF.baja(P[act][3],o):o.g.includes(A[P[act][2]])||P[act][2]===3);g.hidden=!b;g.classList.toggle('pk',o?.t==='pack');if(b){g.dataset.cond=COND.cual(o);g.innerHTML=o.t==='hora'?`<span>−${o.v} %<small>hasta ${OF.h(o.a)}</small></span>`:`<span>−${OF.valor(o)}<small>${P[act][2]===3?'con bebida':'con desayuno'}</small></span>`;g.insertAdjacentHTML('beforeend','<span class="sr">, ver condiciones</span>')}}
+function oferta(){const o=OF.en(),g=$('pg'),b=o&&!P[act][7]&&(o.t==='hora'?OF.baja(P[act][3],o):o.g.includes(A[P[act][2]])||P[act][2]===3);g.hidden=!b;g.classList.toggle('pk',o?.t==='pack');if(b){g.dataset.cond=COND.cual(o);g.innerHTML=o.t==='hora'?`<span>−${o.v} %<small>hasta ${OF.h(o.a)}</small></span>`:`<span>−${OF.valor(o)}<small>${P[act][2]===3?'con bebida':'con desayuno'}</small></span>`;g.insertAdjacentHTML('beforeend','<span class="sr">, ver condiciones</span>')}}
 const total=()=>(P[act][1]+ex(P[act]).filter(e=>sel.e.includes(e[0])).reduce((a,e)=>a+e[1],0))*sel.c;
-function ops(){const p=P[act],g=(t,k,o)=>`<fieldset><legend>${t}</legend><div class="op ju">${o.map(([x,m])=>`<button data-g="${k}" data-v="${x}" aria-pressed="${k==='e'?sel.e.includes(x):sel[k]===x}">${x.replace('Semi','Semi<span class="lg">')+(x[0]==='S'?'</span>':'')}${m?' +'+eu(m).replace(',00',''):''}</button>`).join('')}</div></fieldset>`;
-$('ops').innerHTML=`<div class="hn">${p[6]?(edita?'Editar ':'')+p[0].join(' '):'¿Cuántas unidades?'}${edita?'<a href="carrito.html">Cancelar</a>':''}</div>`+(p[6]?g('Temperatura','t',[['Fría'],['Caliente']])+(p[5]?g('Leche','l',LECHES.map(x=>[x])):'')+g('Extras, los que quieras','e',ex(p)):'');temp();$('ct').textContent=sel.c;$('ho').classList.toggle('corto',!p[6]);$('per').textContent=p[6]?'Personalizar':'Elegir cantidad';$('me').disabled=sel.c<2;const b=baja();$('pr').innerHTML=b?`<s><span class="sr">Antes </span>${eu(total())}</s>${eu(total()-b)}`:eu(total());$('bt2').textContent=(edita?'Guardar · ':'Añadir · ')+eu(total()-b);oferta()}
+function ops(){const p=P[act],g=(t,k,o)=>`<fieldset><legend>${t}</legend><div class="op ju">${o.map(([x,m])=>`<button data-g="${k}" data-v="${x}" aria-pressed="${k==='e'?sel.e.includes(x):sel[k]===x}" ${FALTAN.has(x)?'disabled':''}>${x.replace('Semi','Semi<span class="lg">')+(x[0]==='S'?'</span>':'')}${m?' +'+eu(m).replace(',00',''):''}</button>`).join('')}</div></fieldset>`,no=p[7],falta=p[5]&&!sel.l;L.forEach((l,k)=>l.classList.toggle('no',!!P[k][7]));$('mo').classList.toggle('ago',!!no);$('bt').disabled=!!no;$('bt').textContent=no?'Agotado hoy':'Añadir';
+$('ops').innerHTML=`<div class="hn">${p[6]?(edita?'Editar ':'')+p[0].join(' '):'¿Cuántas unidades?'}${edita?'<a href="carrito.html">Cancelar</a>':''}</div>`+(p[6]?g('Temperatura','t',[['Fría'],['Caliente']])+(p[5]?g('Leche','l',LECHES.map(x=>[x])):'')+g('Extras, los que quieras','e',ex(p)):'');temp();$('ct').textContent=sel.c;$('ho').classList.toggle('corto',!p[6]);$('per').textContent=p[6]?'Personalizar':'Elegir cantidad';$('me').disabled=sel.c<2;const b=no?0:baja();$('pr').innerHTML=b?`<s><span class="sr">Antes </span>${eu(total())}</s>${eu(total()-b)}`:eu(total());$('bt2').textContent=(edita?'Guardar · ':'Añadir · ')+eu(total()-b);$('bt2').disabled=!!falta;if(falta)$('bt2').textContent='Elige una leche';oferta()}
 $('ops').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{g,v}=b.dataset;if(g==='e')sel.e=sel.e.includes(v)?sel.e.filter(x=>x!==v):[...sel.e,v];else sel[g]=v;ops();$('ops').querySelector(`[data-g="${g}"][data-v="${v}"]`).focus()};
 $('me').onclick=()=>{sel.c--;ops()};$('ma').onclick=()=>{sel.c=Math.min(9,sel.c+1);ops()};
 // cuánto sube y encoge la lata al abrir (0 a 1): lo justo para que asome 50 px detrás del cristal, sea larga o corta la hoja; la comida no sube
 let no=1;function sube(){if(ORD.matches||!P[act][6])return 0;const h=L[act].offsetHeight,t=$('ho').offsetTop-$('es').offsetTop;return Math.max(0,Math.min(1,(84+h-t)/(134+.15*h)))}
-function abre(sola){if(vuela)return;visto=1;abM=1;$('mo').classList.add('ab');if(ORD.matches)aj();$('av').classList.remove('on');if(sola!==true&&!edita)$('ti').focus({preventScroll:true})}
+function abre(sola){if(vuela||P[act][7])return;visto=1;abM=1;$('mo').classList.add('ab');if(ORD.matches)aj();$('av').classList.remove('on');if(sola!==true&&!edita)$('ti').focus({preventScroll:true})}
 function cierra(){if(!abM)return;if(edita){location.href='carrito.html';return}abM=0;visto=1;$('mo').classList.remove('ab');if(ORD.matches)aj();if($('ho').contains(document.activeElement))$('es').focus({preventScroll:true})}
 function sinPista(){pista=false;$('de').style.display='none';$('pi').style.opacity=0}
 // si ya hay uno igual, suma unidades; si no, crea una línea
 function mete(){const p=P[act],x={f:p[3],n:p[0].join(' '),t:sel.t,l:sel.l,e:sel.e,c:sel.c,u:total()/sel.c,k:p[6]?0:1};previo=carro=leer();carro=[...carro];let donde=carro.length;if(edita){donde=+EDI;carro.splice(donde,1)}
 const j=carro.findIndex(y=>clave(y)===clave(x));if(j<0)carro.splice(donde,0,x);else carro[j]={...carro[j],c:Math.min(9,carro[j].c+x.c)};guarda()}
 function guarda(){almacen.carro=JSON.stringify(carro);cesta=cuenta(carro);$('n').textContent=cesta}
-let tAv;async function anade(){if(vuela)return;if(edita){mete();location.href='carrito.html';return}vuela=true;cierra();sinPista();const d=L[act].firstChild,r=d.getBoundingClientRect(),q=$('cesta').lastElementChild.getBoundingClientRect(),x=q.x+q.width/2-r.x-r.width/2,y=q.y+q.height/2-r.y-r.height/2;
+let tAv;async function anade(){if(vuela)return;if(P[act][7]||P[act][5]&&!sel.l){dyM=0;return}if(edita){mete();location.href='carrito.html';return}vuela=true;cierra();sinPista();const d=L[act].firstChild,r=d.getBoundingClientRect(),q=$('cesta').lastElementChild.getBoundingClientRect(),x=q.x+q.width/2-r.x-r.width/2,y=q.y+q.height/2-r.y-r.height/2;
 // la escena recorta: durante el vuelo se deja salir la lata
 $('es').style.overflow='visible';$('es').style.zIndex=3;
 if(!quieto)await d.animate([{transform:'none'},{transform:`translate(${x*.35}px,${y*.75}px) scale(.55) rotate(8deg)`,offset:.6},{transform:`translate(${x}px,${y}px) scale(.06) rotate(20deg)`}],{duration:560,easing:'cubic-bezier(.4,0,.3,1)'}).finished;
@@ -134,8 +142,8 @@ $('mo').addEventListener('keydown',e=>{if(e.key==='Escape')cierra()});
 let ty=0;$('ti').onpointerdown=e=>{ty=e.clientY;$('ti').setPointerCapture(e.pointerId)};$('ti').onclick=cierra;$('ti').onpointerup=e=>{if(e.clientY-ty>30)cierra()};
 function cuadro(t){const a=pos;resto=Math.min(resto+t-(antes||t),80);antes=t;for(;resto>=16.6;resto-=16.6)if(quieto){if(!g)pos=meta}else if(!g||g.eje!=='x'){vel=(vel+(meta-pos)*.035)*.76;pos+=vel}
 if(!g)dy+=(dyM-dy)*.2;const q=abM?sube():0;ab+=(q-ab)*(quieto?1:.16);no+=((q>.5?0:1)-no)*(quieto?1:.2);
-if(!esp||g||vuela||Math.abs(meta-pos)>.02)esp=t;else if(!edita&&!visto&&!abM&&t-esp>pausa)abre(true);giro=quieto?0:giro+((pos-a)*260-giro)*.15;
-const i=vuelta(Math.round(pos));if(i!==act){if(abM&&!ORD.matches)cierra();pon(i)}$('nom').style.opacity=Math.max(0,1-Math.abs(pos-Math.round(pos))*2.2)*no;
+if(!esp||g||vuela||Math.abs(meta-pos)>.02)esp=t;else if(!edita&&!visto&&!abM&&!P[act][7]&&t-esp>pausa)abre(true);giro=quieto?0:giro+((pos-a)*260-giro)*.15;
+const i=vuelta(Math.round(pos));if(i!==act){if(abM&&(!ORD.matches||P[i][7]))cierra();pon(i)}$('nom').style.opacity=Math.max(0,1-Math.abs(pos-Math.round(pos))*2.2)*no;
 const ord=ORD.matches,vaiven=quieto?0:Math.sin(t/1400)*12,tira=Math.max(-9,Math.min(9,giro*.35));
 L.forEach((l,k)=>{const d=vuelta(k-pos+N/2)-N/2,m=Math.abs(d),q=Math.max(-1.5,Math.min(1.5,d));if(m>2.6){l.style.visibility='hidden';return}l.style.visibility='';
 // entran por la derecha, abajo y pequeñas, crecen en el centro y salen por la izquierda, hacia arriba; con las opciones abiertas (ab), la del centro vuelve a su tamaño
@@ -148,5 +156,5 @@ if(FR[k]&&!vol){const th=(d*58+(k===act?vaiven:0)-giro)*Math.PI/180,co=Math.cos(
 requestAnimationFrame(cuadro)}
 $('n').textContent=cesta=cuenta(carro);addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 ['onpointerdown','onpointerup'].forEach(k=>$('pg')[k]=e=>e.stopPropagation());$('pg').onkeydown=e=>{if(e.key==='Enter')e.stopPropagation()};
-OF.vigila(()=>ops());if(!pista)sinPista();pon(ini);if(edita){const x=carro[EDI];sel={t:x.t,l:x.l,e:[...x.e],c:x.c};ops();abre(true)}document.fonts.ready.then(()=>{aj();franjas()});addEventListener('resize',aj);requestAnimationFrame(cuadro);
+OF.vigila(alCambiar);if(!pista)sinPista();pon(ini);if(edita){const x=carro[EDI];sel={t:x.t,l:x.l,e:[...x.e],c:x.c};quitaFaltas();ops();abre(true)}document.fonts.ready.then(()=>{aj();franjas()});addEventListener('resize',aj);requestAnimationFrame(cuadro);
 </script></body></html>

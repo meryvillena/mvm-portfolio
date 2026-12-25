@@ -10,6 +10,8 @@ h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:20px;margin:
 
 /* con oferta: el grupo lo dice y cada precio lleva al lado el de antes */
 .p s .sr{position:absolute}.p s{font-weight:400;opacity:.7;margin-right:4px}h3 .ofp{position:relative;letter-spacing:0;width:max-content;max-width:100%;min-height:32px;margin-top:12px;font-size:16px;white-space:normal}h3 .ofp:after{content:"";position:absolute;inset:-6px 0}
+/* lo agotado se ve, en lugar del precio */
+.p.no{opacity:.75}.p.no b{font-weight:400}
 /* móviles estrechos: la bebida se encoge y el nombre queda siempre por delante */
 .p span,.p b{position:relative;z-index:3}@media(max-width:374px){.ap{padding-left:8px;padding-right:8px}}
 @media(max-width:374px){.aso{right:84px}.aso>div{width:42px}.aso .co{width:50px}}
@@ -22,21 +24,23 @@ h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:20px;margin:
 @media(min-width:1000px){.li .g h3 .ofp{display:inline-flex;margin:0 0 0 10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body class="an"><main><div class="r"><section id="r"></section></div></main><script src="config.js"></script><script src="carta.js"></script><script src="datos.js"></script><script src="ofertas.js"></script><script src="condiciones.js"></script><script src="comun.js"></script><script>
-const K=GRUPOS.map((g,i)=>[g,CARTA.filter(p=>p.g===i).map(p=>[p.n.join(' ')+(p.f==='matcha-solo'?', con agua':''),p.p,p.f])]);
+const K=GRUPOS.map((g,i)=>[g,CARTA.filter(p=>p.g===i&&!p.q).map(p=>[p.n.join(' ')+(p.f==='matcha-solo'&&p.n===p.s.n?', con agua':''),p.p,p.f,p.x])]),
+// de qué grupo es cada fila y si es la primera
+DE=K.flatMap(([,ps],i)=>ps.map((_,k)=>[i,!k])),FS=K.flatMap(k=>k[1].map(p=>p[2]));
 let n=0;const foto=(f,g)=>g===3?`<img src="imagenes/${f}.webp" alt="">`:lata(f,'l'+n++,f==='americano'?.8:.5);
 const O=OF.en(),avisa=(g,i)=>O?.t==='hora'&&O.g.includes(g)?`<button type="button" class="ofp" data-cond="${COND.cual(O)}"><b>Happy hour, hasta las ${OF.h(O.a)} <span aria-hidden="true">›</span></b></button>`:O?.t==='pack'&&i===3?`<button type="button" class="ofp" data-cond="${COND.cual(O)}"><b>Con una bebida, ${OF.valor(O)} menos <span aria-hidden="true">›</span></b></button>`:'';
 OF.vigila(()=>location.reload());
-const fila=p=>`<a class="p" href="ficha.html#${p[2]}"><span>${p[0]}</span><b>${OF.baja(p[2],O)?`<s><span class="sr">Antes </span>${eu(p[1])}</s>${eu(p[1]-OF.baja(p[2],O)/100)}`:eu(p[1])}</b></a>`;
+const fila=p=>`<a class="p ${p[3]?'no':''}" href="ficha.html#${p[2]}"><span>${p[0]}</span><b>${p[3]?'Agotado':OF.baja(p[2],O)?`<s><span class="sr">Antes </span>${eu(p[1])}</s>${eu(p[1]-OF.baja(p[2],O)/100)}`:eu(p[1])}</b></a>`;
 document.getElementById('r').innerHTML=`<div class="m"><div class="top mc"><b><a href="index.html">The Matcha Club</a></b><a class="vf" href="ficha.html">Ver en fichas</a><a class="cr" href="carrito.html"><span class="tx">Carrito</span> <i>${guardado('carro',[]).reduce((a,x)=>a+x.c,0)}</i></a></div><div class="li">${K.map(([g,ps],i)=>`<div class="g ta ${i%2?'claro':'verde'}"><h3>${g}${avisa(g,i)}</h3>${ps.map(fila).join('')}</div>`).join('')}<div class="aso" aria-hidden="true">${K.map(([,ps],g)=>ps.map(p=>`<div class="${g===3?'co':''}">${foto(p[2],g)}</div>`).join('')).join('')}</div></div><div class="ap">${K.map((g,i)=>`<button data-i="${i}" aria-pressed="${!i}">${g[0]}</button>`).join('')}</div><a class="b2 fi" href="ficha.html">Ver en fichas</a></div>`;
 const ORD=matchMedia('(min-width:1000px)'),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.querySelectorAll('.m').forEach(m=>{const li=m.querySelector('.li'),fs=[...m.querySelectorAll('.p')],bs=[...m.querySelectorAll('.ap button')],hs=[...m.querySelectorAll('h3')],aso=m.querySelector('.aso');let fijo=-1;
 const y=e=>e.getBoundingClientRect().top-li.getBoundingClientRect().top+li.scrollTop;
 // la línea de atención baja con el desplazamiento: así también llega a la primera y a la última fila
 function mira(sobre){if(ORD.matches)return;const mx=li.scrollHeight-li.clientHeight,q=mx?li.scrollTop/mx:0,l=li.scrollTop+li.clientHeight*(.12+.8*q);
-let i=sobre??0;if(sobre==null)fs.forEach((f,k)=>{if(y(f)<=l)i=k});if(fijo>=0&&sobre==null)i=fijo*3;
-let gr=Math.floor(i/3);bs.forEach((b,k)=>b.setAttribute('aria-pressed',k===gr));m.querySelector('.fi').href=fs[i].href;
+let i=sobre??0;if(sobre==null)fs.forEach((f,k)=>{if(y(f)<=l)i=k});if(fijo>=0&&sobre==null)i=DE.findIndex(d=>d[0]===fijo);
+let gr=DE[i][0];bs.forEach((b,k)=>b.setAttribute('aria-pressed',k===gr));m.querySelector('.fi').href=fs[i].href;
 // en la primera fila de cada bloque baja un poco, para no tapar el título
-if(aso){fs.forEach((f,k)=>f.classList.toggle('on',k===i));[...aso.children].forEach((d,k)=>d.classList.toggle('ve',k===i&&!OF.baja(CARTA[i].f,O)));aso.style.transform=`translateY(${Math.max(78,Math.min(li.scrollHeight-78,y(fs[i])+fs[i].offsetHeight/2+(i%3?0:24)))}px)`}}
+if(aso){fs.forEach((f,k)=>f.classList.toggle('on',k===i));[...aso.children].forEach((d,k)=>d.classList.toggle('ve',k===i&&!OF.baja(FS[i],O)));aso.style.transform=`translateY(${Math.max(78,Math.min(li.scrollHeight-78,y(fs[i])+fs[i].offsetHeight/2+(DE[i][1]?24:0)))}px)`}}
 // ordenador: nada señalado al entrar; la foto va al lado del nombre, sin taparlo, y acompaña un poco al ratón
 function senala(k,py){li.classList.toggle('hay',k>=0);fs.forEach((f,i)=>f.classList.toggle('on',i===k));[...aso.children].forEach((d,i)=>d.classList.toggle('ve',i===k));if(k<0)return;
 const c=li.getBoundingClientRect(),f=fs[k].getBoundingClientRect(),d=aso.children[k],w=d.offsetWidth*.62+16,h=d.offsetHeight*.54,x=f.right+w*2<=c.right?f.right+w:f.left-w>=w?f.left-w:Math.min(c.right-w,f.right+w);

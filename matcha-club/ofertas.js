@@ -26,6 +26,6 @@ const dias=o=>{const s=[...o.d].sort().join('');return s==='1234567'?'todos los 
 const empieza=o=>{const x=momento();for(let i=0;i<8;i++){const d=(x.dia-1+i)%7+1;if(o.d.includes(d)&&(i||o.de>x.min))return (i?i===1?'mañana':'el '+DIAS[d-1]:'hoy')+' a las '+h(o.de)}return ''};
 // solapes: dos encendidas no pueden coincidir en día y hora
 const choca=(o,L=lista())=>L.find(z=>z!==o&&z.id!==o.id&&z.on&&z.d.some(d=>o.d.includes(d))&&z.de<o.a&&o.de<z.a)||null;
-// avisa cuando cambia la oferta del momento: porque llega o pasa su hora, o porque el café la ha tocado
-const huella=()=>JSON.stringify([en(),luego()]),vigila=f=>{let v=huella();setInterval(()=>{const n=huella();if(n!==v){v=n;f()}},1000)};
+// avisa cuando cambia la oferta del momento o la carta: porque llega o pasa su hora, o porque el café la ha tocado
+const huella=()=>{ponCarta(guardado('carta',[]));return JSON.stringify([en(),luego(),cartaPuesta])},vigila=f=>{let v=huella();setInterval(()=>{const n=huella();if(n!==v){v=n;f()}},1000)};
 return{NOMBRE,DIAS,lista,h,dinero,momento,vale,en,luego,baja,cuenta,valor,grupos,dias,empieza,choca,vigila}})();
