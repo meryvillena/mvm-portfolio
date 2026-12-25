@@ -703,8 +703,6 @@
 <h3>Puti Di Madre</h3><p>Experiencia de pedido directo para una pizzería de barrio: más control sobre el margen y la relación con sus clientes.</p><a class="btn" aria-label="Abrir proyecto Puti Di Madre" href="putidimadre/">Abrir proyecto →</a></div>
 <div class="m-card"><div class="tags-row"><span class="type-tag">Concepto</span><span class="type-tag estado-tag">Prototipo navegable</span></div>
 <h3>Great Nails Club</h3><p>Web de negocio local para descubrir servicios, elegir un tratamiento y reservar. Marca y demo ficticias.</p></div>
-<div class="m-card"><div class="tags-row"><span class="type-tag">Concepto</span><span class="type-tag estado-tag">Demo funcional</span></div>
-<h3>The Matcha Club</h3><p>Una app para pedir matcha desde el móvil, conectada con el panel donde el café recibe y gestiona los pedidos.</p><a class="btn" aria-label="Abrir proyecto The Matcha Club" href="matcha-club/">Abrir proyecto →</a></div>
 </section>
 <section><h2>Herramientas y operaciones</h2><p class="intro">Herramientas internas, flujos y automatizaciones para hacer más claro el trabajo diario de un equipo.</p><div class="m-card"><div class="tags-row"><span class="type-tag">Proyecto real</span><span class="type-tag estado-tag">En uso</span></div>
 <h3>Presupuestar sin echar la tarde</h3><p>Herramienta no-code que convierte los PDF de proveedores en presupuestos para clientes y reduce el tiempo de preparación de cerca de una hora a unos diez minutos.</p><a class="btn" aria-label="Abrir proyecto Presupuestar sin echar la tarde" href="generador-de-presupuestos/">Abrir proyecto →</a></div>
@@ -721,7 +719,9 @@
 <div class="m-card"><div class="tags-row"><span class="type-tag">Concepto</span><span class="type-tag estado-tag">Caso disponible</span></div>
 <h3>Este escritorio</h3><p>El porqué de este portfolio.</p></div>
 </section>
-<section><h2>Proyectos en construcción</h2><p class="intro">Lo que estoy preparando. Los casos irán llegando.</p><div class="m-card"><div class="tags-row"><span class="type-tag">Proyecto real</span><span class="type-tag estado-tag">En desarrollo</span></div>
+<section><h2>Proyectos en construcción</h2><p class="intro">Lo que estoy preparando. Los casos irán llegando.</p><div class="m-card"><div class="tags-row"><span class="type-tag">Concepto</span><span class="type-tag estado-tag">Demo funcional</span></div>
+<h3>The Matcha Club</h3><p>Una app para pedir matcha desde el móvil, conectada con el panel donde el café recibe y gestiona los pedidos.</p><a class="btn" aria-label="Abrir proyecto The Matcha Club" href="matcha-club/">Abrir proyecto →</a></div>
+<div class="m-card"><div class="tags-row"><span class="type-tag">Proyecto real</span><span class="type-tag estado-tag">En desarrollo</span></div>
 <h3>Gestión de grupos</h3><p>Herramienta no-code para restaurantes y eventos.</p><span class="btn disabled">Caso próximamente</span></div>
 <div class="m-card"><div class="tags-row"><span class="type-tag">Proyecto real</span><span class="type-tag estado-tag">En desarrollo</span></div>
 <h3>Gestión de delivery</h3><p>Control de incidencias y facturación para restaurantes.</p><span class="btn disabled">Caso próximamente</span></div>
@@ -886,7 +886,6 @@ const DESKTOP = [
       { kind: "project", title: "Shiatsu", tipo: "concepto", estado: tl("Prototipo navegable"), desc: tl("Identidad, web y experiencia de reserva para un servicio de shiatsu y facial japonés."), href: "shiatsu/index.html", thumb: '<img src="shiatsu/case/miniatura.jpg" width="640" height="400" alt="' + tl("Web de Eme Pérez, shiatsu") + '" loading="lazy" decoding="async">' },
       { kind: "project", title: "Puti Di Madre", tipo: "concepto", estado: tl("Prototipo navegable"), desc: tl("Experiencia de pedido directo para una pizzería de barrio: más control sobre el margen y la relación con sus clientes."), caseStudy: "case-puti", thumb: '<img src="putidimadre/case/miniatura.jpg" width="480" height="300" alt="' + tl("Portada de la web de Puti Di Madre") + '" loading="lazy" decoding="async">' },
       { kind: "project", title: "Great Nails Club", tipo: "concepto", estado: tl("Prototipo navegable"), desc: tl("Web de negocio local para descubrir servicios, elegir un tratamiento y reservar. Marca y demo ficticias."), caseStudy: "case-gnc", thumb: '<img src="great-nails-club/case/miniatura.jpg" width="640" height="400" alt="' + tl("Portada de Great Nails Club") + '" loading="lazy" decoding="async">' },
-      { kind: "project", title: "The Matcha Club", tipo: "concepto", estado: tl("Demo funcional"), desc: tl("Una app para pedir matcha desde el móvil, conectada con el panel donde el café recibe y gestiona los pedidos."), caseStudy: "case-matcha", thumb: '<img src="matcha-club/case/miniatura.jpg" width="640" height="400" alt="' + tl("Carta de The Matcha Club con una lata de Matcha latte") + '" loading="lazy" decoding="async">' },
     ],
   },
   {
@@ -918,6 +917,7 @@ const DESKTOP = [
     id: "proximos", kind: "folder", lista: true, icon: ICONS.directory, title: tl("Proyectos en construcción"), color: "#c9c2b5",
     intro: tl("Lo que estoy preparando. Los casos irán llegando."),
     cards: [
+      { kind: "project", title: "The Matcha Club", tipo: "concepto", estado: tl("Demo funcional"), desc: tl("Una app para pedir matcha desde el móvil, conectada con el panel donde el café recibe y gestiona los pedidos."), caseStudy: "case-matcha", thumb: '<img src="matcha-club/case/miniatura.jpg" width="640" height="400" alt="' + tl("Carta de The Matcha Club con una lata de Matcha latte") + '" loading="lazy" decoding="async">' },
       { kind: "project", title: tl("Gestión de grupos"), tipo: "real", estado: tl("En desarrollo"), desc: tl("Herramienta no-code para restaurantes y eventos."), href: null, pausa: true, mostrar: true, disabledLabel: tl("Caso próximamente") },
       { kind: "project", title: tl("Gestión de delivery"), tipo: "real", estado: tl("En desarrollo"), desc: tl("Control de incidencias y facturación para restaurantes."), href: null, pausa: true, mostrar: true, disabledLabel: tl("Caso próximamente") },
       { kind: "project", title: "La Mezcaloteca", tipo: "concepto", estado: tl("En desarrollo"), desc: tl("Rediseño para convertir: web + email marketing."), href: null, pausa: true, mostrar: true },
@@ -1769,7 +1769,7 @@ function caseMatchaHtml() {
       <div class="cs-cta-row"><a class="btn" href="matcha-club/">${tl(`Abrir la demo →`)}</a> <a class="btn btn-cta" href="${LANG === "en" ? "en/work-with-me/" : "trabajemos-juntos/"}" style="margin-left:10px">${tl(`Hablamos →`)}</a></div>
       <h2 class="cs-title">${tl(`Pedir un matcha sin hacer cola`)}</h2>
       <p class="cs-sub">${tl(`Elegir una bebida, cambiar la leche, añadir un extra y dejar el pedido pagado antes de llegar al café. The Matcha Club lleva ese proceso al móvil y lo conecta con el trabajo de la barra: cada pedido aparece en un panel desde el que se organiza su preparación y se avisa al cliente cuando está listo.`)}</p>
-      <div class="cs-meta">${tl(`Soluciones de negocio · concepto&nbsp;&nbsp;·&nbsp;&nbsp;Diciembre 2026&nbsp;&nbsp;·&nbsp;&nbsp;UX, UI, arquitectura de la información, identidad y desarrollo · HTML, JavaScript y Supabase`)}</div>
+      <div class="cs-meta">${tl(`En construcción · concepto&nbsp;&nbsp;·&nbsp;&nbsp;Diciembre 2026&nbsp;&nbsp;·&nbsp;&nbsp;UX, UI, arquitectura de la información, identidad y desarrollo · HTML, JavaScript y Supabase`)}</div>
       <p>${tl(`Diseñé y desarrollé las dos partes de la experiencia, desde la identidad visual y la carta interactiva hasta el seguimiento del pedido y su gestión en el café.`)}</p>
       <p>${tl(`El café es ficticio. La app y la base de datos funcionan de verdad.`)}</p>
 
