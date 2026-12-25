@@ -191,3 +191,13 @@ dialog::backdrop{background:#0A4924B3}
 @media(prefers-contrast:more){:root{--cristal-borde:var(--verde)}.ta,.b2,.bt.q,.op button,.cont{border-color:var(--verde)}.demo a,.campo,.cas i{border:1px solid var(--verde)!important}}
 @media(forced-colors:active){*{box-shadow:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.avl{animation:none}}
+
+/* ofertas: el aviso chicle del inicio, la carta y el pago; el precio de antes, tachado, va siempre junto al rebajado */
+.ofp{display:flex;align-items:center;justify-content:space-between;gap:4px 14px;min-height:44px;padding:6px 18px;border-radius:26px;background:var(--rosa);color:var(--verde);font-size:16px;line-height:1.2;letter-spacing:0;text-decoration:none}
+.ofp>:last-child:not(:first-child){flex:none;font-weight:700;white-space:nowrap}
+a.ofp:focus-visible{outline:3px solid var(--foco,var(--verde));outline-offset:2px}
+button.ofp{text-align:left}.ofp:focus-visible{outline:3px solid var(--foco,var(--verde));outline-offset:2px}
+
+/* condiciones de una promoción: el botón que las abre y la ventana */
+.con{min-height:44px;font-size:16px;font-weight:400;text-decoration:underline;text-underline-offset:3px}
+.cond h2{margin:0;font-size:30px;letter-spacing:-.03em;line-height:1}.cond p{margin:10px 0 0;font-size:17px}.cond .cog{display:inline-flex;align-items:center;min-height:44px;margin:4px 0 10px;text-decoration:underline;text-underline-offset:3px}.cond .bt,.cond .b2{width:100%;justify-content:center;text-align:center}.cond p+.bt{margin-top:16px}.cond .b2{margin-top:8px}

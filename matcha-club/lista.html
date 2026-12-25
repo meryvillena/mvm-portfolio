@@ -8,6 +8,8 @@ h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:20px;margin:
 /* la bebida de la fila activa asoma junto al precio */
 .aso{position:absolute;right:88px;top:0;z-index:2;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.2,1)}.aso>div{position:absolute;right:0;top:0;width:60px;opacity:0;transform:translateY(-50%) rotate(-16deg) scale(.6);transition:opacity .2s,transform .35s cubic-bezier(.2,.9,.3,1.2)}.aso .ve{opacity:1;transform:translateY(-50%) rotate(8deg)}.aso .co{width:72px}.aso svg,.aso img{display:block;width:100%}
 
+/* con oferta: el grupo lo dice y cada precio lleva al lado el de antes */
+.p s .sr{position:absolute}.p s{font-weight:400;opacity:.7;margin-right:4px}h3 .ofp{position:relative;letter-spacing:0;width:max-content;max-width:100%;min-height:32px;margin-top:12px;font-size:16px;white-space:normal}h3 .ofp:after{content:"";position:absolute;inset:-6px 0}
 /* móviles estrechos: la bebida se encoge y el nombre queda siempre por delante */
 .p span,.p b{position:relative;z-index:3}@media(max-width:374px){.ap{padding-left:8px;padding-right:8px}}
 @media(max-width:374px){.aso{right:84px}.aso>div{width:42px}.aso .co{width:50px}}
@@ -17,12 +19,15 @@ h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:20px;margin:
 .li{display:flex;flex-direction:column;justify-content:safe center;gap:calc(2.2*var(--v));padding:0 28px 20px;overflow:hidden auto}.li .g{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:2.4vw;flex:none;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none}.li .g h3{flex:0 0 100%;font-size:17px;line-height:1.35;letter-spacing:0;color:#F2F3EE;padding:0 0 2px}
 .li .p{align-items:flex-start;justify-content:flex-start;gap:8px;min-height:44px;border:0;font-size:min(4.7vw,9*var(--v));font-weight:700;letter-spacing:-.05em;line-height:1;color:#8DC28A;white-space:nowrap;transition:color .2s,opacity .2s}.li .p b{font-size:17px;font-weight:400;letter-spacing:0;line-height:1.35;color:#F2F3EE}.li.hay .p:not(.on){opacity:.4}.li .p.on{color:#F590BE;position:relative;z-index:4}.p:focus-visible{outline-offset:2px}
 .aso{left:0;right:auto}.aso>div{left:0;right:auto;width:min(17vw,29*var(--v));transform:translate(-50%,-50%) rotate(-10deg) scale(.7)}.aso .ve{transform:translate(-50%,-50%) rotate(8deg)}.aso .co{width:min(25vw,42*var(--v))}}
+@media(min-width:1000px){.li .g h3 .ofp{display:inline-flex;margin:0 0 0 10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body class="an"><main><div class="r"><section id="r"></section></div></main><script src="config.js"></script><script src="carta.js"></script><script src="datos.js"></script><script src="comun.js"></script><script>
+</style></head><body class="an"><main><div class="r"><section id="r"></section></div></main><script src="config.js"></script><script src="carta.js"></script><script src="datos.js"></script><script src="ofertas.js"></script><script src="condiciones.js"></script><script src="comun.js"></script><script>
 const K=GRUPOS.map((g,i)=>[g,CARTA.filter(p=>p.g===i).map(p=>[p.n.join(' ')+(p.f==='matcha-solo'?', con agua':''),p.p,p.f])]);
 let n=0;const foto=(f,g)=>g===3?`<img src="imagenes/${f}.webp" alt="">`:lata(f,'l'+n++,f==='americano'?.8:.5);
-const fila=p=>`<a class="p" href="ficha.html#${p[2]}"><span>${p[0]}</span><b>${eu(p[1])}</b></a>`;
-document.getElementById('r').innerHTML=`<div class="m"><div class="top mc"><b><a href="index.html">The Matcha Club</a></b><a class="vf" href="ficha.html">Ver en fichas</a><a class="cr" href="carrito.html"><span class="tx">Carrito</span> <i>${guardado('carro',[]).reduce((a,x)=>a+x.c,0)}</i></a></div><div class="li">${K.map(([g,ps],i)=>`<div class="g ta ${i%2?'claro':'verde'}"><h3>${g}</h3>${ps.map(fila).join('')}</div>`).join('')}<div class="aso" aria-hidden="true">${K.map(([,ps],g)=>ps.map(p=>`<div class="${g===3?'co':''}">${foto(p[2],g)}</div>`).join('')).join('')}</div></div><div class="ap">${K.map((g,i)=>`<button data-i="${i}" aria-pressed="${!i}">${g[0]}</button>`).join('')}</div><a class="b2 fi" href="ficha.html">Ver en fichas</a></div>`;
+const O=OF.en(),avisa=(g,i)=>O?.t==='hora'&&O.g.includes(g)?`<button type="button" class="ofp" data-cond="${COND.cual(O)}"><b>Happy hour, hasta las ${OF.h(O.a)} <span aria-hidden="true">›</span></b></button>`:O?.t==='pack'&&i===3?`<button type="button" class="ofp" data-cond="${COND.cual(O)}"><b>Con una bebida, ${OF.valor(O)} menos <span aria-hidden="true">›</span></b></button>`:'';
+OF.vigila(()=>location.reload());
+const fila=p=>`<a class="p" href="ficha.html#${p[2]}"><span>${p[0]}</span><b>${OF.baja(p[2],O)?`<s><span class="sr">Antes </span>${eu(p[1])}</s>${eu(p[1]-OF.baja(p[2],O)/100)}`:eu(p[1])}</b></a>`;
+document.getElementById('r').innerHTML=`<div class="m"><div class="top mc"><b><a href="index.html">The Matcha Club</a></b><a class="vf" href="ficha.html">Ver en fichas</a><a class="cr" href="carrito.html"><span class="tx">Carrito</span> <i>${guardado('carro',[]).reduce((a,x)=>a+x.c,0)}</i></a></div><div class="li">${K.map(([g,ps],i)=>`<div class="g ta ${i%2?'claro':'verde'}"><h3>${g}${avisa(g,i)}</h3>${ps.map(fila).join('')}</div>`).join('')}<div class="aso" aria-hidden="true">${K.map(([,ps],g)=>ps.map(p=>`<div class="${g===3?'co':''}">${foto(p[2],g)}</div>`).join('')).join('')}</div></div><div class="ap">${K.map((g,i)=>`<button data-i="${i}" aria-pressed="${!i}">${g[0]}</button>`).join('')}</div><a class="b2 fi" href="ficha.html">Ver en fichas</a></div>`;
 const ORD=matchMedia('(min-width:1000px)'),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.querySelectorAll('.m').forEach(m=>{const li=m.querySelector('.li'),fs=[...m.querySelectorAll('.p')],bs=[...m.querySelectorAll('.ap button')],hs=[...m.querySelectorAll('h3')],aso=m.querySelector('.aso');let fijo=-1;
 const y=e=>e.getBoundingClientRect().top-li.getBoundingClientRect().top+li.scrollTop;
@@ -31,7 +36,7 @@ function mira(sobre){if(ORD.matches)return;const mx=li.scrollHeight-li.clientHei
 let i=sobre??0;if(sobre==null)fs.forEach((f,k)=>{if(y(f)<=l)i=k});if(fijo>=0&&sobre==null)i=fijo*3;
 let gr=Math.floor(i/3);bs.forEach((b,k)=>b.setAttribute('aria-pressed',k===gr));m.querySelector('.fi').href=fs[i].href;
 // en la primera fila de cada bloque baja un poco, para no tapar el título
-if(aso){fs.forEach((f,k)=>f.classList.toggle('on',k===i));[...aso.children].forEach((d,k)=>d.classList.toggle('ve',k===i));aso.style.transform=`translateY(${Math.max(78,Math.min(li.scrollHeight-78,y(fs[i])+fs[i].offsetHeight/2+(i%3?0:24)))}px)`}}
+if(aso){fs.forEach((f,k)=>f.classList.toggle('on',k===i));[...aso.children].forEach((d,k)=>d.classList.toggle('ve',k===i&&!OF.baja(CARTA[i].f,O)));aso.style.transform=`translateY(${Math.max(78,Math.min(li.scrollHeight-78,y(fs[i])+fs[i].offsetHeight/2+(i%3?0:24)))}px)`}}
 // ordenador: nada señalado al entrar; la foto va al lado del nombre, sin taparlo, y acompaña un poco al ratón
 function senala(k,py){li.classList.toggle('hay',k>=0);fs.forEach((f,i)=>f.classList.toggle('on',i===k));[...aso.children].forEach((d,i)=>d.classList.toggle('ve',i===k));if(k<0)return;
 const c=li.getBoundingClientRect(),f=fs[k].getBoundingClientRect(),d=aso.children[k],w=d.offsetWidth*.62+16,h=d.offsetHeight*.54,x=f.right+w*2<=c.right?f.right+w:f.left-w>=w?f.left-w:Math.min(c.right-w,f.right+w);

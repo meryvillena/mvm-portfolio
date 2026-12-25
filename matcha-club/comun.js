@@ -20,8 +20,8 @@ const reciente=()=>{const p=guardado('pedido');return p&&(enMarcha(p)||dia(p.ts)
 // solo hay perfil dentro de la cuenta: sin registro se pide y nada más
 const conPerfil=()=>!!almacen.cuenta,nombre=()=>(guardado('datos',{}).nombre||'').trim()||(guardado('pedido')||{}).nom||'';
 const enMarcha=p=>['recibido','preparando','listo'].includes(pasoDe(p));
-// lo que cuesta un pedido, con la bebida gratis ya descontada
-const suma=p=>Math.round((p.C.reduce((a,x)=>a+x.u*x.c,0)-(p.dto||0))*100)/100;
+// lo que cuesta un pedido, con la bebida gratis y la oferta ya descontadas
+const suma=p=>Math.round((p.C.reduce((a,x)=>a+x.u*x.c,0)-(p.dto||0)-(p.ofe?.x||0))*100)/100;
 // sellos: con GRATIS, la siguiente bebida es gratis. Los de un pedido en marcha cuentan cuando se entrega
 const GRATIS=9,movSellos=()=>guardado('sellos',[]).filter(m=>m.ts<=Date.now()),sellos=()=>Math.max(0,movSellos().reduce((a,m)=>a+m.x,0));
 // lo que se paga en la barra: todo, o lo que faltó si los créditos no llegaron
@@ -66,7 +66,7 @@ document.body.insertAdjacentHTML('beforeend','<nav class="menu hoja" id="menu" p
 const b=top.querySelector('.rayas'),n=document.getElementById('menu');
 const sitio=()=>{const r=b.getBoundingClientRect();n.style.top=r.bottom+6+'px';n.style.right=Math.max(10,document.documentElement.clientWidth-r.right)+'px'};
 n.addEventListener('beforetoggle',e=>{if(e.newState!=='open')return;const si=conPerfil();
-n.innerHTML=[['index.html','Inicio'],[carta,'Carta'],['club.html','Quiénes somos'],si?['perfil.html',esc(nombre()||'Tu perfil')]:['registro.html#entrar','Entrar'],[PORTFOLIO,'← Volver al portfolio']].map(([h,t])=>`<a href="${h}"${h===pag?' aria-current="page"':''}>${t}</a>`).join('');sitio()});
+n.innerHTML=[['index.html','Inicio'],[carta,'Carta'],['club.html','Quiénes somos'],['condiciones.html','Promociones'],si?['perfil.html',esc(nombre()||'Tu perfil')]:['registro.html#entrar','Entrar'],[PORTFOLIO,'← Volver al portfolio']].map(([h,t])=>`<a href="${h}"${h===pag?' aria-current="page"':''}>${t}</a>`).join('');sitio()});
 n.onclick=e=>{if(e.target.closest('a'))n.hidePopover()};
 addEventListener('resize',()=>n.matches(':popover-open')&&sitio())})}
 // estilos: componentes.css

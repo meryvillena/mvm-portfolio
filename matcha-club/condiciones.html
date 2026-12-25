@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#8DC28A"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><link rel="manifest" href="app.webmanifest"><title>Condiciones de las promociones · The Matcha Club</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=block"><link rel="stylesheet" href="componentes.css"><style>
+.m{background:#8DC28A;--foco:#0A4924}.m :focus-visible{outline-color:#0A4924}.top{flex:none}
+.zo{flex:1;min-height:0;overflow:hidden auto;padding:8px 20px 28px;scrollbar-width:thin;scrollbar-color:#0A4924 transparent}h1{margin:0 0 20px;font-size:46px;letter-spacing:-.045em;line-height:.95}h2{margin:0 0 10px;font-size:22px;letter-spacing:-.02em}
+.pr{display:grid;gap:10px;margin-bottom:28px}.pr .ta{padding:16px 18px;background:#F590BE}.pr h3{margin:0 0 4px;font-size:24px;letter-spacing:-.03em;line-height:1.1}.pr p{margin:4px 0 0}
+ul{list-style:none;margin:0;padding:0;font-size:17px}li{padding:9px 0}li b{display:block}
+@media(min-width:1000px){.zo{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:0 60px;padding:20px 28px 40px}h1{grid-column:1;font-size:calc(11*var(--v));margin-bottom:calc(4*var(--v))}.iz{grid-column:1}.de{grid-column:2;grid-row:1/3}h2{font-size:26px}ul{font-size:19px}li{padding:11px 0}.pr{max-width:560px}}
+</style></head><body class="an"><main><div class="r"><section><div class="m"><div class="top"><a href="index.html" id="vu"><span aria-hidden="true">‹</span> Volver</a><b>The Matcha Club</b></div>
+<div class="zo" tabindex="0" role="group" aria-label="Condiciones"><h1>Condiciones de las promociones</h1><div class="iz"><h2>Las de ahora</h2><div class="pr" id="pr"></div></div><div class="de"><h2>Para todas</h2><ul id="ge"></ul></div></div></div></section></div></main>
+<script src="config.js"></script><script src="carta.js"></script><script src="datos.js"></script><script src="ofertas.js"></script><script src="comun.js"></script><script src="condiciones.js"></script><script>
+const $=i=>document.getElementById(i);let v='';
+$('ge').innerHTML=COND.GENERALES.map(([b,t])=>`<li><b>${b}</b>${t}</li>`).join('');
+// las encendidas, aunque no sea su hora
+function pinta(){const h=OF.lista().filter(o=>o.on).map(o=>`<article class="ta"><h3>${OF.NOMBRE[o.t]}</h3><p><b>${COND.que(o)}</b></p><p>${COND.cuando(o)}</p></article>`).join('')||'<p>Ahora no hay ninguna promoción.</p>';if(h!==v)$('pr').innerHTML=v=h}
+pinta();setInterval(pinta,1000);
+// vuelve a donde estaba, sin perder nada
+$('vu').onclick=e=>{if(document.referrer.startsWith(location.origin)&&history.length>1){e.preventDefault();history.back()}};
+</script></body></html>
