@@ -20,8 +20,8 @@ const reciente=()=>{const p=guardado('pedido');return p&&(enMarcha(p)||dia(p.ts)
 // solo hay perfil dentro de la cuenta: sin registro se pide y nada más
 const conPerfil=()=>!!almacen.cuenta,nombre=()=>(guardado('datos',{}).nombre||'').trim()||(guardado('pedido')||{}).nom||'';
 const enMarcha=p=>['recibido','preparando','listo'].includes(pasoDe(p));
-// lo que cuesta un pedido, con la bebida gratis y la oferta ya descontadas
-const suma=p=>Math.round((p.C.reduce((a,x)=>a+x.u*x.c,0)-(p.dto||0)-(p.ofe?.x||0))*100)/100;
+// lo que cuesta un pedido, con la bebida gratis y la oferta ya descontadas y lo de tomar aquí
+const suma=p=>Math.round((p.C.reduce((a,x)=>a+x.u*x.c,0)-(p.dto||0)-(p.ofe?.x||0)+(p.sup||0))*100)/100;
 // sellos: con GRATIS, la siguiente bebida es gratis. Los de un pedido en marcha cuentan cuando se entrega
 const GRATIS=9,movSellos=()=>guardado('sellos',[]).filter(m=>m.ts<=Date.now()),sellos=()=>Math.max(0,movSellos().reduce((a,m)=>a+m.x,0));
 // lo que se paga en la barra: todo, o lo que faltó si los créditos no llegaron
@@ -32,7 +32,7 @@ const pausa=()=>{const t=guardado('pausa',0);return t>Date.now()?t:0};
 const toque=p=>p.id+(p.avi?'+':''),recoge=p=>p.avi?'Te sigue esperando en la barra':'Recógelo en la barra';
 const faltan=p=>p.hora?'a las '+p.hora:minutos(p)+' min';
 // repetir: suma el pedido a lo que ya haya en el carrito, sin perder nada y con el precio de hoy
-function repite(C){const c=guardado('carro',[]),k=x=>[x.f,x.t,x.l,...[...(x.e||[])].sort()].join('|');if(!c.length)almacen.hora='';for(const z of C){const x={...z,u:precio(z)};if(!x.u)continue;const y=c.find(q=>k(q)===k(x));if(y)y.c=Math.min(9,y.c+x.c);else c.push({...x})}anota('carro',c);location.href='carrito.html'}
+function repite(C){const c=guardado('carro',[]),k=x=>[x.f,x.t,x.l,...[...(x.e||[])].sort()].join('|');if(!c.length)almacen.hora=almacen.aqui='';for(const z of C){const x={...z,u:precio(z)};if(!x.u)continue;const y=c.find(q=>k(q)===k(x));if(y)y.c=Math.min(9,y.c+x.c);else c.push({...x})}anota('carro',c);location.href='carrito.html'}
 // cápsula: en la ficha y la lista ocupa el sitio del nombre; en el inicio va debajo de la barra y en el perfil, donde dice la página
 (()=>{const pag=location.pathname.split('/').pop()||'index.html',CAP=['index.html','ficha.html','lista.html'];
 if(DENTRO)document.head.insertAdjacentHTML('beforeend','<style>aside,main>h1,main>p{display:none!important}body,main{padding:0!important}.r section{max-width:none!important}.m{height:calc(100*var(--dv))!important;max-width:none!important;border:0!important;border-radius:0!important}</style>');

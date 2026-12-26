@@ -21,11 +21,20 @@ return{total:(L.reduce((a,b)=>a+b,0)-(o?.t==='pack'?x:0))/100,dto,gi,L:L.map(v=>
 // en frases
 const y=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a[a.length-1],valor=o=>o.t==='hora'?o.v+' %':dinero(o.v);
 const grupos=o=>{const n=o.t==='hora'?4:3;return o.g.length===n?(n===4?'toda la carta':'cualquier bebida'):y(GRUPOS.filter(g=>o.g.includes(g)))};
-const dias=o=>{const s=[...o.d].sort().join('');return s==='1234567'?'todos los días':s==='12345'?'de lunes a viernes':s==='67'?'fines de semana':y([...o.d].sort().map(d=>DIAS[d-1]))};
+const dias=o=>{const s=[...o.d].sort().join('');return s==='1234567'?'todos los días':s==='12345'?'de lunes a viernes':s==='67'?'fines de semana':y([...o.d].sort().map(d=>DIAS[d-1]+(d>5?'s':'')))};
 // cuándo vuelve a empezar una oferta encendida que ahora no vale
 const empieza=o=>{const x=momento();for(let i=0;i<8;i++){const d=(x.dia-1+i)%7+1;if(o.d.includes(d)&&(i||o.de>x.min))return (i?i===1?'mañana':'el '+DIAS[d-1]:'hoy')+' a las '+h(o.de)}return ''};
 // solapes: dos encendidas no pueden coincidir en día y hora
 const choca=(o,L=lista())=>L.find(z=>z!==o&&z.id!==o.id&&z.on&&z.d.some(d=>o.d.includes(d))&&z.de<o.a&&o.de<z.a)||null;
-// avisa cuando cambia la oferta del momento o la carta: porque llega o pasa su hora, o porque el café la ha tocado
-const huella=()=>{ponCarta(guardado('carta',[]));return JSON.stringify([en(),luego(),cartaPuesta,guardado('pausa',0)>Date.now()])},vigila=f=>{let v=huella();setInterval(()=>{const n=huella();if(n!==v){v=n;f()}},1000)};
+// avisa cuando cambia la oferta del momento, la carta, la pausa o el sitio: porque llega o pasa su hora, o porque el café lo ha tocado. Si f devuelve false, se vuelve a avisar. Lo que devuelve vigila se llama cuando la pantalla ya se ha puesto al día por su cuenta
+const huella=()=>{ponCarta(guardado('carta',[]));return JSON.stringify([en(),luego(),cartaPuesta,guardado('pausa',0)>Date.now(),AQUI.local().n,AQUI.local().f,AQUI.precio(),AQUI.lleno()])},vigila=f=>{let v=huella();setInterval(()=>{const n=huella();if(n!==v&&f()!==false)v=n},1000);return()=>{v=huella()}};
 return{NOMBRE,DIAS,lista,h,dinero,momento,vale,en,luego,baja,cuenta,valor,grupos,dias,empieza,choca,vigila}})();
+// Tomar aquí: lo que cuesta a la hora de recogida, en céntimos, y si hay sitio. n: lo normal · f: franjas (v, céntimos; d, de y a, como en las ofertas) · s: hasta cuándo no hay sitio
+const AQUI=(()=>{
+// lo de quien aún no tiene su copia del café. Es lo mismo que pone la base de datos
+const SALIDA={n:50,f:[{v:0,d:[1],de:960,a:1200},{v:100,d:[6],de:600,a:840}],s:0};
+const local=()=>guardado('local')||SALIDA,franja=(hora,l=local())=>{const x=OF.momento(hora);return l.f.find(o=>OF.vale({...o,on:1},x))||null},precio=(hora,l)=>(franja(hora,l)||{v:(l||local()).n}).v;
+const lleno=()=>{const s=local().s;return s>Date.now()?s:0};
+// hay sitio ahora o a la hora elegida, que siempre es de hoy
+const hay=hora=>{const s=lleno();return !s||!!hora&&MC.dia(s)===MC.dia(Date.now())&&hora>MC.reloj(s)};
+return{local,franja,precio,lleno,hay}})();
