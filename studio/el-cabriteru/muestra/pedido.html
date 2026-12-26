@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Pedido hecho · El Cabriteru (muestra)</title><link rel="stylesheet" href="wire.css?v=57"><script src="diseno/pieles.js?v=57"></script></head>
+<body data-p="pedido">
+<main>
+<section style="border:0"><div id="si" class="fm"><h1 id="ti"></h1><p>Es una prueba: no se ha cobrado ni enviado nada.</p><div id="to" style="max-width:560px"></div><h2>Qué pasa ahora</h2><ol><li>Recibes un email con el resumen.</li><li>Preparan tu pedido.</li><li>Te llega en unas 72 horas.</li></ol><div class="ta" style="max-width:560px"><h3>¿Vienes por Asturias?</h3><p>Conoce los animales y prueba los tres quesos con sidra.</p><a class="b" href="visita.html">Ver la visita</a></div></div><div id="nada" class="fm" hidden><h1>No hay ningún pedido</h1><div class="bs"><a class="b p" href="tienda.html">Ver los quesos</a></div></div></section></main>
+<script src="wire.js?v=57"></script><script>
+const p=lee('pedido',null,sessionStorage);if(!p){$('#si').hidden=true;$('#nada').hidden=false}else{const s=p.l.reduce((a,x)=>a+x.p*x.c,0);$('#ti').textContent=`Gracias, ${p.n}`;$('#to').innerHTML=p.l.map(x=>`<div class="fila"><span>${x.c} × ${H(x.n)}</span><span>${eu(x.p*x.c)}</span></div>`).join('')+(p.v?'<div class="fila"><span>Envasado al vacío</span><span>Gratis</span></div>':'')+`<div class="fila"><span>Envío, ${ENV[p.z].n}</span><span>${eu(p.ep)}</span></div><div class="fila"><span>Forma de pago</span><span>${p.pago}</span></div><div class="fila to"><span>Total</span><span id="tt">${eu(s+p.ep)}</span></div>`}
+</script>
+</body></html>

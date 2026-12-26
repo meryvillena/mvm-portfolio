@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Carrito · El Cabriteru (muestra)</title><link rel="stylesheet" href="wire.css?v=57"><script src="diseno/pieles.js?v=57"></script></head>
+<body data-p="carrito">
+<main>
+<section style="border:0"><h1>Carrito</h1><div id="vac" hidden class="fm"><div id="tres" aria-hidden="true"></div><p>Todavía no has elegido ningún queso.</p><div class="bs"><a class="b p" href="tienda.html">Ver los quesos</a></div></div>
+<div id="lle" class="t2 an"><div><div id="ls"></div><label class="ra vacio" style="margin-top:16px"><input type="checkbox" id="va"><span><b>Envasar el queso al vacío</b><br><span class="s">Sin coste</span></span></label></div>
+<div class="fm pega"><fieldset><legend>¿A dónde lo enviamos?</legend><div class="tam zon" id="en"></div></fieldset><div id="to"></div><a class="b p" href="pago.html">Tramitar pedido</a><a class="seg" href="tienda.html">Seguir comprando</a></div></div></section></main>
+<script src="wire.js?v=57"></script><script>
+let z=lee('zona','pen');if(!ENV[z])z='pen';$('#va').checked=lee('vacio',false);$('#va').onchange=e=>pon('vacio',e.target.checked);
+$('#en').innerHTML=Object.entries(ENV).map(([k,e])=>`<label class="ra"><input type="radio" name="z" value="${k}"${k===z?' checked':''}><b>${e.n}</b><span>${eu(e.p)}</span></label>`).join('')+'<p class="s">No enviamos a Baleares, Canarias, Ceuta ni Melilla.</p>';
+$('#en').onchange=e=>{z=e.target.value;pon('zona',z);pinta()};
+function pinta(){const l=carro();$('#vac').hidden=!!l.length;$('#lle').hidden=!l.length;$('#ls').innerHTML=l.map((x,i)=>`<div class="fila lin"><div class="mi">${PIEL.dib?PIEL.dib(QUESOS[x.q]):""}</div><div style="flex:1"><b>${H(QUESOS[x.q].n)}</b><br>${H(fmt(x.q,x.t).n)}${fmt(x.q,x.t).w?", <span class=nw>"+H(fmt(x.q,x.t).w)+"</span>":""}</div><span class="nu"><button data-i="${i}" data-d="-1" aria-label="Quitar uno de ${H(QUESOS[x.q].n)}">−</button><output>${x.c}</output><button data-i="${i}" data-d="1" aria-label="Añadir uno de ${H(QUESOS[x.q].n)}"${x.c>19?' disabled':''}>+</button></span><b class="pre">${eu(fmt(x.q,x.t).p*x.c)}</b></div>`).join('');
+$('#to').innerHTML=`<div class="fila"><span>Quesos</span><span>${eu(sub())}</span></div><div class="fila"><span>Envío, ${ENV[z].n}</span><span>${eu(ENV[z].p)}</span></div><div class="fila to"><span>Total</span><span id="tt">${eu(sub()+ENV[z].p)}</span></div><p class="s">IVA incluido</p>`}
+$('#ls').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=carro(),i=+b.dataset.i,d=b.dataset.d;l[i].c+=+d;guarda(l.filter(x=>x.c>0));pinta();($(`[data-i="${i}"][data-d="${d}"]`)||$('#lle .b,#vac .b')).focus()};pinta();if(PIEL.dib)$('#tres').innerHTML=['cabra','oveja','mezcla'].map(q=>`<div>${PIEL.dib(QUESOS[q])}</div>`).join('');
+</script>
+</body></html>
