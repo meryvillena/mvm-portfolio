@@ -26,6 +26,8 @@ if(a==='cam')ab=ab?.i===i&&ab.c===c?null:{i,c};
 else if(a==='pon'){if(c==='v')cambia(i,{v:+v});else{const d=L().f[i].d,s=d.includes(+v)?d.filter(z=>z!==+v):[...d,+v].sort();if(s.length)cambia(i,{d:s});else aviso={i,t:'Tiene que quedar al menos un día.'}}}
 else if(a==='bor'){const l=copia();l.f.splice(i,1);ab=null;manda(-1,l)}
 else if(a==='mas'){const l=copia(),o=hueco(l.f);if(!o){aviso={i:-1,t:'No quedan horas libres. Borra o acorta alguna.'};return}l.f.push(o);ab={i:l.f.length-1,c:'d'};manda(-1,l)}}
+// desde Datos: abre el precio de las horas de ese día. Si no tiene, le pone unas con el precio normal, así nada cambia hasta que se toca
+function dia(d){const F=L().f;aviso=null;let i=F.findIndex(o=>o.d.includes(d));if(i<0&&F.length<6){const l=copia();i=l.f.push({v:l.n,d:[d],de:600,a:840})-1;manda(-1,l)}ab={i,c:'v'}}
 // al mover el principio, el final se mueve con él para que dure lo mismo
 function hora(s){const i=+s.dataset.i,o=L().f[i],v=+s.value;aviso=null;cambia(i,s.dataset.c==='a'?{a:v}:{de:v,a:Math.min(1440,v+o.a-o.de)})}
-return{html,toca,hora,huella:()=>JSON.stringify([L().n,L().f,estado(L()),aviso])}})();
+return{html,toca,hora,dia,huella:()=>JSON.stringify([L().n,L().f,estado(L()),aviso])}})();
