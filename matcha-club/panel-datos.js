@@ -38,7 +38,7 @@ const html=()=>{const M=tuyos();return `<div class="ofs dts" data-s="dts"><p cla
 function toca(b){const{o:a,c,v,n}=b.dataset;if(a==='fil'){if(c==='sem')sem=v;else donde=v}
 else if(a==='ofe'){const de=(n?+n:hueco())*60,o={de,a:de+120,d:n?v==='l'?[1,2,3,4,5]:v==='f'?[6,7]:[1,2,3,4,5,6,7]:[+v]},libres=o.d.filter(d=>!OF.choca({...o,d:[d]}));if(libres.length)o.d=libres;va('ofertas',PANEL.propone(o))}
 else if(a==='ver'){const i=OF.lista().findIndex(misma);va('ofertas',i<0?0:i)}
-else if(a==='sup'){PANELA.dia(+v);va('carta',-1)}}
+else if(a==='sup'){PANELA.dia(+v);PANELC.ver('productos');va('carta',-1)}}
 // el sitio al que se va se pinta después de este toque
 function va(v,i){vista=v;setTimeout(()=>{const x=i<0?R.querySelector('#taq'):R.querySelectorAll('.ol .of')[i],f=i<0?x?.querySelector('[aria-expanded=true]'):x?.querySelector('.sw');(x||R.querySelector('.ofs')).scrollIntoView({block:'nearest'});if(x)x.closest('.ofs').scrollTop+=(f||x).getBoundingClientRect().top-x.closest('.ofs').getBoundingClientRect().top-(i<0?90:30);(f||R.querySelector('.vi [aria-pressed=true]')).focus({preventScroll:true})})}
 return{html,toca,hora(){},huella:()=>JSON.stringify([todos().map(p=>[p.id,cobrado(p),MC.enMarcha(p)]),sem,donde,MC.dia(Date.now()),OF.lista(),cartaPuesta])}})();

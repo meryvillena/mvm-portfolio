@@ -7,7 +7,7 @@ return new Proxy({},{get:(_,k)=>s.getItem(X+String(k))??undefined,set:(_,k,v)=>{
 const guardado=(k,v=null)=>{try{return JSON.parse(almacen[k]||JSON.stringify(v))}catch{return v}},anota=(k,v)=>{almacen[k]=JSON.stringify(v)};
 
 const DB=(()=>{
-const DE_SESION=['sesion','version','cuenta','ejemplo','datos','pedido','historial','saldo','movs','sellos','ofertas','carta','pausa','local','vistos','tablero','avisado','nuevo','compra'];
+const DE_SESION=['sesion','version','cuenta','ejemplo','datos','pedido','historial','saldo','movs','sellos','ofertas','carta','almacen','pausa','local','vistos','tablero','avisado','nuevo','compra'];
 const olvida=()=>{DE_SESION.forEach(k=>delete almacen[k]);ponCarta([])};
 ponCarta(guardado('carta',[]));
 // en la wifi de casa (http) el navegador no ofrece randomUUID ni locks
@@ -32,7 +32,7 @@ const pasa=p=>({...p,ts:p.ts+desfase,avi:p.avi?p.avi+desfase:0,falta:(p.falta||0
 const yo=(guardado('datos',{}).nombre||'').trim(),P=d.pedidos.map(p=>({...pasa(p),nom:yo||p.nom})),i=P.findIndex(p=>p.origen==='visitante');
 anota('pedido',i<0?null:P[i]);anota('historial',P.filter((_,k)=>k!==i));anota('tablero',d.ejemplos.map(pasa));
 if(d.tipo==='invitada')delete almacen.cuenta;else almacen.cuenta='1';if(d.tipo==='prueba'){almacen.ejemplo='1';anota('saldo',d.saldo/100);anota('movs',(d.movs||[]).map(m=>({...m,x:m.x/100,ts:m.ts+desfase})));anota('sellos',(d.sellos||[]).map(m=>({...m,ts:m.ts+desfase})))}else{delete almacen.ejemplo;delete almacen.saldo;delete almacen.movs;delete almacen.sellos}
-anota('ofertas',d.ofertas||null);anota('carta',d.carta||[]);ponCarta(d.carta||[]);anota('pausa',d.pausa?d.pausa+desfase:0);anota('local',d.local?{...d.local,s:d.local.s?d.local.s+desfase:0}:null);anota('minuto',d.minuto);almacen.version=d.version}
+anota('ofertas',d.ofertas||null);anota('carta',d.carta||[]);ponCarta(d.carta||[]);anota('almacen',d.almacen||{});anota('pausa',d.pausa?d.pausa+desfase:0);anota('local',d.local?{...d.local,s:d.local.s?d.local.s+desfase:0}:null);anota('minuto',d.minuto);almacen.version=d.version}
 let fallos=0,ultima=Date.now();
 async function llama(fn,args={},crear=true){let t,de,d;const va=()=>pide('/rest/v1/rpc/'+fn,args,{token:t});
 try{t=await vale(crear);if(!t)return null;de=guardado('sesion')?.u;try{d=await va()}catch(e){if(e.estado!==401)throw e;t=await vale(crear,true);if(!t)return null;d=await va()}}catch(e){if(e.clave==='sin_sesion')pierde();if(e.clave==='red')fallos+=fn==='mi_cafe'?1:2;throw e}
@@ -49,6 +49,8 @@ await llama('hacer_pedido',{p_nombre:'Visitante',p_lineas:C.map(({f,t,l,e,c})=>(
 guardaOferta:({id,...o})=>llama('guardar_oferta',{p_id:id||null,p_datos:o}),borraOferta:id=>llama('borrar_oferta',{p_id:id}),
 // y cambia algo de la carta: solo se manda lo que cambia
 guardaCarta:(t,k,d)=>llama('guardar_carta',{p_tipo:t,p_clave:k,p_datos:d}),
+// añade un paquete de algo al almacén; con -1, lo deshace
+repone:(k,n)=>llama('reponer',{p_cosa:k,p_paquetes:n}),
 mueve:(id,paso,deshacer=false)=>llama('mover_pedido',{p_pedido:id,p_paso:paso,p_deshacer:deshacer}),
 // deja de recibir pedidos para ahora; con 0, abre ya. Y vuelve a avisar a quien no recoge
 pausa:m=>llama('pausar',{p_minutos:m}),avisa:id=>llama('avisar_pedido',{p_pedido:id}),
