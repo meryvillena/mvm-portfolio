@@ -697,7 +697,7 @@
 <div class="sk-fila" role="img" aria-label="SEO y GEO: 50% Yo sola, 65% Con IA"><span>SEO y GEO</span><span class="sk-pista"><span class="sk-ia" data-w="65"></span><span class="sk-yo" data-w="50"></span></span><span class="sk-num" data-yo="50" data-ia="65">50% / 65%</span></div>
 </details></div>
 </section>
-<section><h2>Soluciones de negocio</h2><p class="intro">Identidad, web y experiencia de cliente para negocios que necesitan una presencia digital a la altura de su propuesta.</p><div class="m-card"><div class="tags-row"><span class="type-tag">Concepto</span><span class="type-tag estado-tag">Prototipo navegable</span></div>
+<section><h2>Soluciones de negocio</h2><p class="intro">Identidad, web y experiencia de cliente para negocios que necesitan una presencia digital a la altura de su propuesta. <a href="studio/">Ver mis paquetes de diseño web →</a></p><div class="m-card"><div class="tags-row"><span class="type-tag">Concepto</span><span class="type-tag estado-tag">Prototipo navegable</span></div>
 <h3>Shiatsu</h3><p>Identidad, web y experiencia de reserva para un servicio de shiatsu y facial japonés.</p><a class="btn" aria-label="Abrir proyecto Shiatsu" href="shiatsu/">Abrir proyecto →</a></div>
 <div class="m-card"><div class="tags-row"><span class="type-tag">Concepto</span><span class="type-tag estado-tag">Prototipo navegable</span></div>
 <h3>Puti Di Madre</h3><p>Experiencia de pedido directo para una pizzería de barrio: más control sobre el margen y la relación con sus clientes.</p><a class="btn" aria-label="Abrir proyecto Puti Di Madre" href="putidimadre/">Abrir proyecto →</a></div>
@@ -881,7 +881,7 @@ const DESKTOP = [
   },
   {
     id: "soluciones", kind: "folder", icon: ICONS.directory, title: tl("Soluciones de negocio"), color: "#7fbf7a",
-    intro: tl("Identidad, web y experiencia de cliente para negocios que necesitan una presencia digital a la altura de su propuesta."),
+    intro: tl("Identidad, web y experiencia de cliente para negocios que necesitan una presencia digital a la altura de su propuesta.") + (LANG === "es" ? ' <a href="studio/">Ver mis paquetes de diseño web →</a>' : ""), // la landing solo está en español
     cards: [
       { kind: "project", title: "Shiatsu", tipo: "concepto", estado: tl("Prototipo navegable"), desc: tl("Identidad, web y experiencia de reserva para un servicio de shiatsu y facial japonés."), href: "shiatsu/index.html", thumb: '<img src="shiatsu/case/miniatura.jpg" width="640" height="400" alt="' + tl("Web de Eme Pérez, shiatsu") + '" loading="lazy" decoding="async">' },
       { kind: "project", title: "Puti Di Madre", tipo: "concepto", estado: tl("Prototipo navegable"), desc: tl("Experiencia de pedido directo para una pizzería de barrio: más control sobre el margen y la relación con sus clientes."), caseStudy: "case-puti", thumb: '<img src="putidimadre/case/miniatura.jpg" width="480" height="300" alt="' + tl("Portada de la web de Puti Di Madre") + '" loading="lazy" decoding="async">' },
