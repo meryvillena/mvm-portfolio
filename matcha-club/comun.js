@@ -26,6 +26,10 @@ const suma=p=>Math.round((p.C.reduce((a,x)=>a+x.u*x.c,0)-(p.dto||0)-(p.ofe?.x||0
 const GRATIS=9,movSellos=()=>guardado('sellos',[]).filter(m=>m.ts<=Date.now()),sellos=()=>Math.max(0,movSellos().reduce((a,m)=>a+m.x,0));
 // lo que se paga en la barra: todo, o lo que faltó si los créditos no llegaron
 const enBarra=p=>p.forma==='barra'?suma(p):p.resto==='barra'?p.falta:0;
+// en pausa: hasta cuándo no entran pedidos para ahora; 0 si entran
+const pausa=()=>{const t=guardado('pausa',0);return t>Date.now()?t:0};
+// el aviso de «listo» sale una vez, y otra si el café vuelve a avisar
+const toque=p=>p.id+(p.avi?'+':''),recoge=p=>p.avi?'Te sigue esperando en la barra':'Recógelo en la barra';
 const faltan=p=>p.hora?'a las '+p.hora:minutos(p)+' min';
 // repetir: suma el pedido a lo que ya haya en el carrito, sin perder nada y con el precio de hoy
 function repite(C){const c=guardado('carro',[]),k=x=>[x.f,x.t,x.l,...[...(x.e||[])].sort()].join('|');if(!c.length)almacen.hora='';for(const z of C){const x={...z,u:precio(z)};if(!x.u)continue;const y=c.find(q=>k(q)===k(x));if(y)y.c=Math.min(9,y.c+x.c);else c.push({...x})}anota('carro',c);location.href='carrito.html'}
@@ -76,15 +80,16 @@ if(CAP.includes(pag)){const top=document.querySelector('.m .top,.mo .top'),marca
 if(si&&top){if(!cap){cap=document.createElement('a');cap.href='pedido.html';if(pag==='index.html'){cap.style.cssText='position:relative;z-index:3;margin:0 18px 6px;align-self:flex-start';top.after(cap)}else{marca.hidden=true;marca.style.display='none';top.prepend(cap)}}
 cap.className='cap'+(e==='listo'?' ls':'');const t=`<b>Pedido ${p.num}</b><span>· ${e==='listo'?'Listo':faltan(p)}</span>`;if(cap.dataset.t!==t){cap.innerHTML=t;cap.dataset.t=t}}
 else if(cap){cap.remove();cap=null;if(marca){marca.hidden=false;marca.style.display=''}}}
-const toca=e==='listo'&&almacen.avisado!==p.id;
-if(toca&&!av){const c=document.querySelector('.mo')||document.querySelector('.r section');if(!c)return;if(!c.classList.contains('mo'))c.style.position='relative';av=document.createElement('div');av.className='avl hoja';av.innerHTML='<b>Tu pedido está listo, recógelo en la barra</b><a class="bt pq" href="pedido.html">Ver el pedido</a><button type="button" aria-label="Cerrar el aviso">×</button>';av.querySelector('button').onclick=()=>{almacen.avisado=p.id;mira()};c.append(av);vz.textContent='Tu pedido está listo, recógelo en la barra.';if(navigator.vibrate&&navigator.userActivation?.hasBeenActive)navigator.vibrate(200)}
+const toca=e==='listo'&&almacen.avisado!==toque(p);
+if(av&&toca&&av.dataset.k!==toque(p)){av.remove();av=null}
+if(toca&&!av){const c=document.querySelector('.mo')||document.querySelector('.r section');if(!c)return;if(!c.classList.contains('mo'))c.style.position='relative';av=document.createElement('div');av.className='avl hoja';av.dataset.k=toque(p);const dice=p.avi?'Tu pedido te sigue esperando en la barra':'Tu pedido está listo, recógelo en la barra';av.innerHTML='<b>'+dice+'</b><a class="bt pq" href="pedido.html">Ver el pedido</a><button type="button" aria-label="Cerrar el aviso">×</button>';av.querySelector('button').onclick=()=>{almacen.avisado=toque(p);mira()};c.append(av);vz.textContent=dice+'.';if(navigator.vibrate&&navigator.userActivation?.hasBeenActive)navigator.vibrate(200)}
 else if(!toca&&av){av.remove();av=null;vz.textContent=''}if(cap)cap.style.visibility=av?'hidden':''}
 document.addEventListener('DOMContentLoaded',()=>{document.body.append(vz);mira();setInterval(mira,500)});addEventListener('pageshow',e=>{if(e.persisted)mira()})})();
 // «leche entera», pero «leche de avena»
 const leche=l=>'leche '+(/nata|entera/i.test(l)?'':'de ')+l.toLowerCase();
-return{ZONA,PASOS,DESHACER,reloj,dia,leche,paso:pasoDe,pasoCafe,avance,minutos,suma,GRATIS,movSellos,sellos,enBarra,enMarcha,faltan,reciente,conPerfil,nombre,repite}})();
+return{ZONA,PASOS,DESHACER,reloj,dia,leche,paso:pasoDe,pasoCafe,avance,minutos,suma,GRATIS,movSellos,sellos,enBarra,enMarcha,faltan,pausa,toque,recoge,reciente,conPerfil,nombre,repite}})();
 // horas de recogida de hoy, cada cuarto de hora, desde dentro de 15 minutos, con la hora de Madrid
-MC.horas=()=>{const a=[],[hh,mm]=MC.reloj(Date.now()).split(':');let m=Math.ceil((+hh*60+ +mm+15)/15)*15;for(;m<1440&&a.length<24;m+=15)a.push(String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return a};
+MC.horas=()=>{const a=[],[hh,mm]=MC.reloj(Date.now()).split(':');let m=Math.ceil((+hh*60+ +mm+15)/15)*15;const pa=MC.pausa();if(pa){if(MC.dia(pa)!==MC.dia(Date.now()))return a;const[x,y]=MC.reloj(pa).split(':');m=Math.max(m,Math.ceil((+x*60+ +y+1)/15)*15)}for(;m<1440&&a.length<24;m+=15)a.push(String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return a};
 // «Deshacer» del carrito: solo cuando un producto desaparece. Dura lo mismo que en el tablero
 MC.quitados=R=>{let u=null,t;const pon=()=>{R.querySelector('.des')?.remove();if(u)R.insertAdjacentHTML('beforeend',`<div class="des" role="status" style="--r:${(u.t-Date.now())/1000}s"><span>Quitado: ${esc(u.p.n)}</span><button type="button" class="bt pq" data-a="des">Deshacer</button></div>`)};
 return {pon,quita(C,i){u={p:C.splice(i,1)[0],i,t:Date.now()};clearTimeout(t);t=setTimeout(()=>{u=null;pon()},5000)},vuelve(C){if(!u)return -1;const i=Math.min(u.i,C.length);C.splice(i,0,u.p);u=null;clearTimeout(t);return i}}};

@@ -7,7 +7,7 @@ return new Proxy({},{get:(_,k)=>s.getItem(X+String(k))??undefined,set:(_,k,v)=>{
 const guardado=(k,v=null)=>{try{return JSON.parse(almacen[k]||JSON.stringify(v))}catch{return v}},anota=(k,v)=>{almacen[k]=JSON.stringify(v)};
 
 const DB=(()=>{
-const DE_SESION=['sesion','version','cuenta','ejemplo','datos','pedido','historial','saldo','movs','sellos','ofertas','carta','vistos','tablero','avisado','nuevo','compra'];
+const DE_SESION=['sesion','version','cuenta','ejemplo','datos','pedido','historial','saldo','movs','sellos','ofertas','carta','pausa','vistos','tablero','avisado','nuevo','compra'];
 const olvida=()=>{DE_SESION.forEach(k=>delete almacen[k]);ponCarta([])};
 ponCarta(guardado('carta',[]));
 // en la wifi de casa (http) el navegador no ofrece randomUUID ni locks
@@ -27,12 +27,12 @@ function pierde(){const n=almacen.datos;olvida();if(n)almacen.datos=n}
 // copia en el navegador lo que responde la base de datos. Las horas se pasan al reloj de este aparato, que puede ir adelantado o atrasado
 let desfase=null;
 function recibe(d){if(!d||d.version===undefined||+almacen.version>d.version)return;const x=Date.now()-d.ahora;if(desfase===null||Math.abs(x-desfase)>1500)desfase=x;
-const pasa=p=>({...p,ts:p.ts+desfase,falta:(p.falta||0)/100,dto:(p.dto||0)/100,ofe:p.ofe?{...p.ofe,x:p.ofe.x/100}:null,pasos:Object.fromEntries(Object.entries(p.pasos).map(([k,v])=>[k,v+desfase])),cancelado:!!p.pasos.cancelado,C:p.C.map(l=>({...l,u:l.u/100}))});
+const pasa=p=>({...p,ts:p.ts+desfase,avi:p.avi?p.avi+desfase:0,falta:(p.falta||0)/100,dto:(p.dto||0)/100,ofe:p.ofe?{...p.ofe,x:p.ofe.x/100}:null,pasos:Object.fromEntries(Object.entries(p.pasos).map(([k,v])=>[k,v+desfase])),cancelado:!!p.pasos.cancelado,C:p.C.map(l=>({...l,u:l.u/100}))});
 // el nombre del visitante no está en la base de datos: se pone aquí
 const yo=(guardado('datos',{}).nombre||'').trim(),P=d.pedidos.map(p=>({...pasa(p),nom:yo||p.nom})),i=P.findIndex(p=>p.origen==='visitante');
 anota('pedido',i<0?null:P[i]);anota('historial',P.filter((_,k)=>k!==i));anota('tablero',d.ejemplos.map(pasa));
 if(d.tipo==='invitada')delete almacen.cuenta;else almacen.cuenta='1';if(d.tipo==='prueba'){almacen.ejemplo='1';anota('saldo',d.saldo/100);anota('movs',(d.movs||[]).map(m=>({...m,x:m.x/100,ts:m.ts+desfase})));anota('sellos',(d.sellos||[]).map(m=>({...m,ts:m.ts+desfase})))}else{delete almacen.ejemplo;delete almacen.saldo;delete almacen.movs;delete almacen.sellos}
-anota('ofertas',d.ofertas||null);anota('carta',d.carta||[]);ponCarta(d.carta||[]);anota('minuto',d.minuto);almacen.version=d.version}
+anota('ofertas',d.ofertas||null);anota('carta',d.carta||[]);ponCarta(d.carta||[]);anota('pausa',d.pausa?d.pausa+desfase:0);anota('minuto',d.minuto);almacen.version=d.version}
 let fallos=0,ultima=Date.now();
 async function llama(fn,args={},crear=true){let t,de,d;const va=()=>pide('/rest/v1/rpc/'+fn,args,{token:t});
 try{t=await vale(crear);if(!t)return null;de=guardado('sesion')?.u;try{d=await va()}catch(e){if(e.estado!==401)throw e;t=await vale(crear,true);if(!t)return null;d=await va()}}catch(e){if(e.clave==='sin_sesion')pierde();if(e.clave==='red')fallos+=fn==='mi_cafe'?1:2;throw e}
@@ -50,6 +50,8 @@ guardaOferta:({id,...o})=>llama('guardar_oferta',{p_id:id||null,p_datos:o}),borr
 // y cambia algo de la carta: solo se manda lo que cambia
 guardaCarta:(t,k,d)=>llama('guardar_carta',{p_tipo:t,p_clave:k,p_datos:d}),
 mueve:(id,paso,deshacer=false)=>llama('mover_pedido',{p_pedido:id,p_paso:paso,p_deshacer:deshacer}),
+// deja de recibir pedidos para ahora; con 0, abre ya. Y vuelve a avisar a quien no recoge
+pausa:m=>llama('pausar',{p_minutos:m}),avisa:id=>llama('avisar_pedido',{p_pedido:id}),
 cancela:id=>llama('cancelar_pedido',{p_pedido:id}),quita:id=>llama('quitar_pedido',{p_pedido:id}),
 // la cuenta de ejemplo: la base de datos prepara una copia para este visitante
 ejemplo:()=>llama('entrar_ejemplo'),

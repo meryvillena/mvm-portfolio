@@ -46,7 +46,7 @@ const arch=x=>x.f+(x.t==='Caliente'?'-caliente':''),ope=x=>tira(x.f),la=x=>`<div
 const arriba=(x='<b>The Matcha Club</b>')=>`<div class="top"><a href="index.html"><span aria-hidden="true">‹</span> Inicio</a>${x}</div>`;
 const nombre=()=>`<h2 class="no" tabindex="-1">${esc(E.nom)}</h2>`;
 // mientras está el aviso de «listo» (comun.js), la cápsula no repite lo mismo
-function capsula(){const e=MC.paso(E.p);return MC.enMarcha(E.p)&&!(e==='listo'&&almacen.avisado!==E.p.id)?`<a class="cap ma ${e==='listo'?'ls':''}" href="pedido.html"><b>Pedido ${E.p.num}, ${e==='listo'?'listo':'en marcha'}</b><span>${e==='listo'?'':MC.faltan(E.p)+' · '}<u>Ver</u></span></a>`:''}
+function capsula(){const e=MC.paso(E.p);return MC.enMarcha(E.p)&&!(e==='listo'&&almacen.avisado!==MC.toque(E.p))?`<a class="cap ma ${e==='listo'?'ls':''}" href="pedido.html"><b>Pedido ${E.p.num}, ${e==='listo'?'listo':'en marcha'}</b><span>${e==='listo'?'':MC.faltan(E.p)+' · '}<u>Ver</u></span></a>`:''}
 const premio=()=>{const n=MC.sellos(),g=Math.floor(n/MC.GRATIS);return `<a class="ta se" href="sellos.html"><u>Tus sellos</u><strong>${g?`${g} gratis`:`${n}<small> de ${MC.GRATIS}</small>`}</strong><span class="pun" aria-hidden="true">${Array.from({length:MC.GRATIS},(_,i)=>`<i class="${g||i<n?'y':''}"></i>`).join('')}</span></a>`};
 const creditos=()=>`<div class="dc2"><a class="ta rosa cr" href="creditos.html"><u>Tus créditos</u><strong class="eu">${eu(G('saldo',0))}</strong></a>${premio()}</div>`;
 const detalle=p=>`<p class="fe fl"><span>${hoy(p.ts)?'Hoy':f(p.ts,{weekday:'long',day:'numeric',month:'long'})}</span><span class="eu">${tot(p)}</span></p><b>${que(p)}</b>${p.cancelado?'<span>Cancelado</span>':p.C.length===1&&!p.C[0].k?`<span>${opc(p.C[0])}</span>`:''}`;
