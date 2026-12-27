@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Carrito · El Cabriteru (muestra)</title><link rel="stylesheet" href="wire.css?v=57"><script src="diseno/pieles.js?v=57"></script></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Carrito · El Cabriteru (muestra)</title><link rel="stylesheet" href="wire.css?v=62"><script src="diseno/pieles.js?v=62"></script></head>
 <body data-p="carrito">
 <main>
 <section style="border:0"><h1>Carrito</h1><div id="vac" hidden class="fm"><div id="tres" aria-hidden="true"></div><p>Todavía no has elegido ningún queso.</p><div class="bs"><a class="b p" href="tienda.html">Ver los quesos</a></div></div>
 <div id="lle" class="t2 an"><div><div id="ls"></div><label class="ra vacio" style="margin-top:16px"><input type="checkbox" id="va"><span><b>Envasar el queso al vacío</b><br><span class="s">Sin coste</span></span></label></div>
 <div class="fm pega"><fieldset><legend>¿A dónde lo enviamos?</legend><div class="tam zon" id="en"></div></fieldset><div id="to"></div><a class="b p" href="pago.html">Tramitar pedido</a><a class="seg" href="tienda.html">Seguir comprando</a></div></div></section></main>
-<script src="wire.js?v=57"></script><script>
+<script src="wire.js?v=62"></script><script>
 let z=lee('zona','pen');if(!ENV[z])z='pen';$('#va').checked=lee('vacio',false);$('#va').onchange=e=>pon('vacio',e.target.checked);
 $('#en').innerHTML=Object.entries(ENV).map(([k,e])=>`<label class="ra"><input type="radio" name="z" value="${k}"${k===z?' checked':''}><b>${e.n}</b><span>${eu(e.p)}</span></label>`).join('')+'<p class="s">No enviamos a Baleares, Canarias, Ceuta ni Melilla.</p>';
 $('#en').onchange=e=>{z=e.target.value;pon('zona',z);pinta()};

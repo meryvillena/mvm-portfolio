@@ -194,3 +194,8 @@ html[data-piel=b]:not(.abierto,.baja) body[data-p=index] .cab .logo{visibility:h
 
 
 [data-piel=b] .opi .gu{text-align:center;margin:36px 0 20px}[data-piel=b] .opi .ta h4{margin:0 0 6px;font-size:20px;line-height:1.2;color:var(--ink)}[data-piel=b] .opi .ta p{margin:0}
+
+.tam .ra.ago{border-style:dashed}[data-piel=b] #car #tam .ra.ago{order:2;flex:1 1 100%;flex-direction:row;align-items:center;cursor:default;color:var(--gr);border:0;border-bottom:1px solid var(--lin);border-radius:0;padding:8px 0 8px 2px}[data-piel=b] #tam .ra.ago :is(b,span){font-size:15px;font-weight:500}[data-piel=b] #tam .ra.ago b{flex:1;min-width:0}[data-piel=b] #tam .ra.ago br{display:none}[data-piel=b] #tam .ra.ago .s{margin-left:6px}
+.avi{flex:none;min-height:44px;padding:8px 16px;white-space:nowrap}.avi[aria-disabled]{opacity:.6;cursor:default}
+#avd form{display:grid;gap:16px;margin-top:16px}#avd h2:focus{outline:0}
+[data-piel=b] #tam .avi{color:var(--ink)}@media(max-width:799px){[data-piel=b] #tam .ra.ago br{display:inline}[data-piel=b] #tam .ra.ago .s{margin-left:0}}
