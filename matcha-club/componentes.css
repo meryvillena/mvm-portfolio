@@ -75,6 +75,7 @@ main{max-width:1240px;margin:0 auto;padding:20px}
 /* «Cómo funciona por dentro»: solo en el negocio. En el móvil ocupa el sitio del texto */
 .demo .cm{background:var(--rosa);color:var(--cacao)}.demo .cm:active{background:#F8A9CC}.demo .cm+a{margin-left:0}.demo .cm .dl{white-space:pre}
 @media(max-width:699px){.demo:has(.cm){padding-left:8px}.demo:has(.cm) .dc{display:none}.demo .cm{margin-left:0}.demo .cm+a{margin-left:auto}}
+@media(max-width:374px){.demo{font-size:13px;gap:8px;white-space:nowrap}.demo a{padding:0 9px}}
 @media(hover:hover){.demo a:hover{background:#653F2F}.demo .cm:hover{background:#F8A9CC}}
 @media(min-width:700px){.demo{padding:0 12px 0 28px}.demo b,.demo .dl{display:block}.demo .cm .dl{display:inline}.demo .cm{display:block;line-height:36px}.demo .dc{display:none}}
 .tel{position:fixed;inset:var(--db) 0 0;z-index:99;background:var(--rosa);overflow:hidden}

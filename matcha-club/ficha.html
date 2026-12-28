@@ -5,7 +5,7 @@ button{-webkit-tap-highlight-color:transparent}.es:focus-visible{outline:3px sol
 .mo{position:relative;width:380px;height:760px;background:#F2F3EE;border:1px solid #0A4924;border-radius:40px;overflow:hidden;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
 .es{position:relative;flex:1;margin:0 10px;border-radius:30px;background:#0A4924;color:#F2F3EE;overflow:hidden;touch-action:none;cursor:grab;perspective:900px}.es:active{cursor:grabbing}
 .nom{position:absolute;left:16px;right:16px;top:16px;color:#8DC28A;font-weight:700;letter-spacing:-.04em;line-height:.9;transition:opacity .3s}.nom span{display:block;width:max-content;white-space:nowrap}
-.la{position:absolute;left:50%;top:134px;width:158px;margin-left:-79px;will-change:transform}.la>div{will-change:transform}.la svg,.la canvas{display:block;width:100%;height:auto}/* que el iPhone no coja la foto como imagen: cortaba el gesto en los desayunos */.la img{pointer-events:none;-webkit-user-drag:none}.mo{-webkit-touch-callout:none}.ho,.ho *{touch-action:none}.la canvas{aspect-ratio:342.4/762.3}
+.la{position:absolute;left:50%;top:var(--t,134px);width:158px;margin-left:-79px;will-change:transform}.la>div{will-change:transform}.la svg,.la canvas{display:block;width:100%;height:auto}/* que el iPhone no coja la foto como imagen: cortaba el gesto en los desayunos */.la img{pointer-events:none;-webkit-user-drag:none}.mo{-webkit-touch-callout:none}.ho,.ho *{touch-action:none}.la canvas{aspect-ratio:342.4/762.3}
 .pi{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:15px;pointer-events:none;transition:opacity .3s}.pi b{display:inline-block;background:#F590BE;color:#0A4924;border-radius:99px;padding:6px 14px}
 .de{position:absolute;left:50%;bottom:64px;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#F590BE;border:3px solid #F2F3EE;pointer-events:none;animation:sube 2.2s infinite cubic-bezier(.4,0,.2,1)}@keyframes sube{0%{transform:none;opacity:0}15%{opacity:.95}70%{transform:translateY(-190px);opacity:.95}85%,100%{transform:translateY(-210px);opacity:0}}
 /* pegatina de la oferta: lo que baja y hasta cuándo */
@@ -14,7 +14,7 @@ button{-webkit-tap-highlight-color:transparent}.es:focus-visible{outline:3px sol
 .ho{position:absolute;left:18px;right:18px;bottom:18px;padding-top:0;transform:translateY(115%);visibility:hidden;transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility .38s}.ab .ho{transform:none;visibility:visible}
 .ti{display:block;width:100%;height:34px;touch-action:none}.ti::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:#0A4924;margin:auto}
 fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0 0 6px}.hn{font-size:24px;font-weight:700;letter-spacing:-.03em;line-height:1;margin:0 0 12px}/* «Añadido · Deshacer»: la píldora de cristal .des, aquí más arriba y con entrada */.av{bottom:192px;width:calc(100% - 44px);opacity:0;visibility:hidden;transform:translateY(12px);transition:.25s}.av.on{opacity:1;visibility:visible;transform:none}.av:not(.on):after{animation:none}
-.fl{position:absolute;z-index:21;top:50%;width:44px;height:44px;margin-top:-22px;transition:opacity .25s}#an{left:8px}#si{right:8px}.fl:disabled,.ab .fl{opacity:0;pointer-events:none}.ab .pi,.ab .de{visibility:hidden}.ab .es{box-shadow:0 260px 0 #0A4924}.ap,.mo>.ac,.ve{transition:opacity .25s,visibility .25s}.ab .ap,.ab>.ac,.ab .ve{opacity:0;visibility:hidden}.ve{display:grid;place-items:center;min-height:44px;margin:-8px 12px 4px;text-decoration:underline;color:inherit;border-radius:99px}.ve:focus-visible{outline:3px solid #F590BE;outline-offset:-3px}
+.fl{position:absolute;z-index:21;top:50%;width:44px;height:44px;margin-top:-22px;transition:opacity .25s}#an{left:8px}#si{right:8px}.fl:disabled,.ab .fl{opacity:0;pointer-events:none}.ab .pi,.ab .de{visibility:hidden}.ap,.mo>.ac,.ve{transition:opacity .25s,visibility .25s}.ab .ap,.ab>.ac,.ab .ve{opacity:0;visibility:hidden}.ve{display:grid;place-items:center;min-height:44px;margin:-8px 12px 4px;text-decoration:underline;color:inherit;border-radius:99px}.ve:focus-visible{outline:3px solid #F590BE;outline-offset:-3px}
 #cesta{color:inherit;text-decoration:none;margin:-9px 0;min-height:44px;display:flex;align-items:center}#cesta:focus-visible{outline:3px solid #F590BE;outline-offset:2px;border-radius:99px}.hn{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.hn a{font-size:16px;font-weight:400;letter-spacing:0;color:inherit;padding:10px 4px;margin:-10px 0}
 .so{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:700px){body{padding:0;gap:0}.mo{width:100%;height:calc(100*var(--dv));min-height:440px;border:0;border-radius:0}}@media(max-width:440px){body{min-height:0;display:block}.ho{max-height:calc(100% - 70px);display:flex;flex-direction:column}.ho>*{flex:none}#ops{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none}}
@@ -23,6 +23,11 @@ fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0 0 6
 @media(prefers-reduced-motion:reduce){.de{display:none}*{transition-duration:.01s!important}}
 .co{aspect-ratio:342.4/762.3;display:grid;place-items:center}.co img{display:block;grid-area:1/1}.fria,.cali{transition:opacity .45s}.cali,.hot .fria{opacity:0}.hot .cali{opacity:1}.pi,.de{z-index:20}.la{width:var(--a,158px);margin-left:calc(var(--a,158px)/-2)}
 .mo>.es{box-shadow:0 10px 24px rgba(10,73,36,.3)}
+/* con las opciones abiertas, el verde sigue hasta abajo por detrás del cristal: en dos tramos, para que no quede hueco si el escenario es bajo */
+@media(max-width:999px){.mo.ab>.es{box-shadow:0 130px 0 #0A4924,0 260px 0 #0A4924}}
+/* móvil con poca altura (iPhone con la pantalla ampliada, 320 x 523): nombre en una línea, lata entera y opciones sin cortes. La misma medida está en BAJO, en el script */
+@media(max-width:440px) and (max-height:600px){.mo>.top{padding:10px 20px 8px}.ap{padding:8px 8px 4px}.mo>.ac{padding-bottom:10px}.nom{top:12px;white-space:nowrap}.nom span{display:inline}
+.ab #las{opacity:0}.ho{bottom:8px;max-height:calc(100% - 54px)}.ho>.ac{padding-top:6px!important}#ops fieldset:first-of-type legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 /* agotado: se ve apagado y no se puede añadir. En las opciones, lo que falta va tachado */
 .la>div{transition:opacity .25s,filter .25s}.la.no>div{filter:grayscale(1);opacity:.45}.ago .pi,.ago .de{visibility:hidden}.ago #per{display:none!important}.ago #bt,#bt2:disabled{background:#dfe5dc;color:#0A4924;box-shadow:none;opacity:1;cursor:default}#ops .op button:disabled{background:none;box-shadow:none;text-decoration:line-through;opacity:.6;cursor:default}
 /* en pantallas muy bajas, bajo la flecha y sin letra pequeña; la del pack, que la necesita, no sale */
@@ -51,7 +56,7 @@ fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0 0 6
 <div class="av des" id="av" style="--r:0s"><span>Añadido</span><button class="bt pq" id="des">Deshacer</button></div><div class="so" aria-live="polite" id="voz"></div></div>
 
 <script src="lata3d.js"></script><script src="config.js"></script><script src="carta.js"></script><script src="datos.js"></script><script src="ofertas.js"></script><script src="condiciones.js"></script><script src="comun.js"></script><script>
-const $=i=>document.getElementById(i),ORD=matchMedia('(min-width:1000px)'),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=i=>document.getElementById(i),ORD=matchMedia('(min-width:1000px)'),BAJO=matchMedia('(max-width:440px) and (max-height:600px)'),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // la carta viene de carta.js: nombre en dos líneas como máximo, precio, apartado, foto, es matcha, lleva leche, opacidad de la franja (0 = comida, sin franja)
 // p[7]: agotado hoy. Lo que el café quita de la carta no sale; el nombre, el precio y lo agotado se ponen al día solos
 const VIS=enCarta(),P=VIS.map(p=>[p.n,p.p,p.g,p.f,p.m,p.l,p.o,p.x]),A=GRUPOS;
@@ -91,7 +96,10 @@ function quitaFaltas(){if(FALTAN.has(sel.l))sel.l='';sel.e=sel.e.filter(x=>!FALT
 // en pantallas bajas la lata se encoge para dejar sitio a la pista
 // en el ordenador, el nombre va en una línea y la lata llena el alto: tapa solo el pie del nombre
 function ajOrd(){const W=es.clientWidth-(abM?400:0),H=es.clientHeight,n=$('nom');n.style.fontSize='100px';const r=document.createRange();r.selectNodeContents(n);const f=Math.min(100*(W-72)/r.getBoundingClientRect().width,H*.31,210);n.style.fontSize=f+'px';n.style.top=22+(H*.31-f)*.3+'px';es.style.setProperty('--a',Math.min(270,(H*.8-26)*342.4/762.3/1.08)+'px');paso=Math.max(230,W*.27)}
-function aj(){if(ORD.matches){ajOrd();return}$('nom').style.top='';paso=Math.max(158,$('es').clientWidth*.26);$('es').style.setProperty('--a',Math.max(110,Math.min(158,($('es').clientHeight-196)*340/762))+'px');const n=$('nom');n.style.fontSize='60px';const w=Math.max(...[...n.children].map(s=>s.offsetWidth));n.style.fontSize=Math.min(60*n.clientWidth/w,72)+'px'}
+let TL=134;function aj(){if(ORD.matches){ajOrd();return}const n=$('nom'),H=es.clientHeight,una=BAJO.matches;n.style.top='';paso=Math.max(158,es.clientWidth*.26);n.style.fontSize='60px';
+const r=document.createRange();r.selectNodeContents(n);const w=una?r.getBoundingClientRect().width:Math.max(...[...n.children].map(s=>s.offsetWidth)),f=Math.min(60*n.clientWidth/w,una?52:72);n.style.fontSize=f+'px';
+// la lata empieza donde acaba el nombre, tapando como mucho el pie, y se encoge lo justo para verse entera
+TL=una?12+f*.8:Math.max(110,Math.min(134,H-271));es.style.setProperty('--t',TL+'px');es.style.setProperty('--a',Math.min(158,Math.max(110,(H-196)*340/762),(H-TL-18)/1.04*342.4/762.3)+'px')}
 // extras: ninguno, uno o varios a la vez
 const ex=p=>EXTRAS.filter(e=>p[4]||!e[2]);
 // la foto cambia con la temperatura
@@ -105,7 +113,7 @@ $('ops').innerHTML=`<div class="hn">${p[6]?(edita?'Editar ':'')+p[0].join(' '):'
 $('ops').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{g,v}=b.dataset;if(g==='e')sel.e=sel.e.includes(v)?sel.e.filter(x=>x!==v):[...sel.e,v];else sel[g]=v;ops();$('ops').querySelector(`[data-g="${g}"][data-v="${v}"]`).focus()};
 $('me').onclick=()=>{sel.c--;ops()};$('ma').onclick=()=>{sel.c=Math.min(9,sel.c+1);ops()};
 // cuánto sube y encoge la lata al abrir (0 a 1): lo justo para que asome 50 px detrás del cristal, sea larga o corta la hoja; la comida no sube
-let no=1;function sube(){if(ORD.matches||!P[act][6])return 0;const h=L[act].offsetHeight,t=$('ho').offsetTop-$('es').offsetTop;return Math.max(0,Math.min(1,(84+h-t)/(134+.15*h)))}
+let no=1;function sube(){if(ORD.matches||!P[act][6])return 0;const h=L[act].offsetHeight,t=$('ho').offsetTop-$('es').offsetTop;return Math.max(0,Math.min(1,(TL-50+h-t)/(TL+.15*h)))}
 function abre(sola){if(vuela||P[act][7])return;visto=1;abM=1;$('mo').classList.add('ab');if(ORD.matches)aj();$('av').classList.remove('on');if(sola!==true&&!edita)$('ti').focus({preventScroll:true})}
 function cierra(){if(!abM)return;if(edita){location.href='carrito.html';return}abM=0;visto=1;$('mo').classList.remove('ab');if(ORD.matches)aj();if($('ho').contains(document.activeElement))$('es').focus({preventScroll:true})}
 function sinPista(){pista=false;$('de').style.display='none';$('pi').style.opacity=0}
@@ -147,7 +155,7 @@ const i=vuelta(Math.round(pos));if(i!==act){if(abM&&(!ORD.matches||P[i][7]))cier
 const ord=ORD.matches,vaiven=quieto?0:Math.sin(t/1400)*12,tira=Math.max(-9,Math.min(9,giro*.35));
 L.forEach((l,k)=>{const d=vuelta(k-pos+N/2)-N/2,m=Math.abs(d),q=Math.max(-1.5,Math.min(1.5,d));if(m>2.6){l.style.visibility='hidden';return}l.style.visibility='';
 // entran por la derecha, abajo y pequeñas, crecen en el centro y salen por la izquierda, hacia arriba; con las opciones abiertas (ab), la del centro vuelve a su tamaño
-const s=(1.08-.08*ab-(d>0?.4:.26)*Math.min(m,1.5))*(1-.3*ab),x=d*paso,y=(60*d+18*q*q)*(ord?1.25:1)+(ord?0:12*(1-ab))+(k===act?dy:0)-ab*134,r=INC[k%3]*(1-ab)+(k===act?4*ab:0)+11*q*q-5*q-tira;
+const s=(1.08-.08*ab-(d>0?.4:.26)*Math.min(m,1.5))*(1-.3*ab),x=d*paso,y=(60*d+18*q*q)*(ord?1.25:1)+(ord?0:12*(1-ab))+(k===act?dy:0)-ab*TL,r=INC[k%3]*(1-ab)+(k===act?4*ab:0)+11*q*q-5*q-tira;
 // al pasar de una bebida a otra la lata rueda y el nombre queda de frente al parar; con más giro se vería el reflejo de la parte de atrás
 const vol=rueda(l,k,(d*75+(k===act?vaiven:0)-giro)*Math.PI/180);
 l.style.transform=`translate3d(${x}px,${y}px,0) rotateY(${quieto||vol?0:-d*24+(P[k][6]?0:vaiven*1.4-giro*.5)}deg) rotateZ(${r}deg) scale(${s*(k===act&&dy<0?1+dy/2600:1)})`;l.style.filter=m>.05?`blur(${Math.min(m,1.4)*2.9}px) brightness(${1-.32*Math.min(m,1)})`:'none';l.style.zIndex=10-Math.round(m*4);
