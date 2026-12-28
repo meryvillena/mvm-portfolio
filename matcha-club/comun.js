@@ -37,9 +37,10 @@ function repite(C){const c=guardado('carro',[]),k=x=>[x.f,x.t,x.l,...[...(x.e||[
 (()=>{const pag=location.pathname.split('/').pop()||'index.html',CAP=['index.html','ficha.html','lista.html'];
 if(DENTRO)document.head.insertAdjacentHTML('beforeend','<style>aside,main>h1,main>p{display:none!important}body,main{padding:0!important}.r section{max-width:none!important}.m{height:calc(100*var(--dv))!important;max-width:none!important;border:0!important;border-radius:0!important}</style>');
 // barra de la demo: fija arriba y con estilo propio, para que no parezca parte del café. Lleva al negocio por dentro y vuelve a la pantalla de la que se venía; desde el negocio, abre «Cómo funciona por dentro». Estilos: componentes.css
-let textoDemo=()=>{};
-if(!DENTRO){const tab=pag==='tablero.html',pre=pag==='por-dentro.html',viene=/^[a-z]+\.html(#[a-z]+)?$/.test(almacen.lado||'')&&!almacen.lado.startsWith('tablero')?almacen.lado:reciente()?'pedido.html':'index.html';
-document.body.insertAdjacentHTML('afterbegin',`<aside class="demo" aria-label="Demo"><b>DEMO</b><span class="dc"></span><span class="dl"></span>${tab?'<a class="cm" href="por-dentro.html">Cómo funciona<span class="dl">&nbsp;por dentro</span></a>':''}<a href="${tab?viene:'tablero.html'}">${tab?'Volver al cliente':pre?'Volver al negocio':'Ver el negocio por dentro'}</a></aside>`);
+// en el móvil solo sale en el inicio, en «Tu pedido» y en el negocio; en lo demás deja sitio al producto y el enlace va en el menú
+let textoDemo=()=>{};const SIN_BARRA=!['index.html','pedido.html','tablero.html','por-dentro.html'].includes(pag);
+if(!DENTRO){const tab=pag==='tablero.html',pre=pag==='por-dentro.html',viene=/^[a-z]+\.html(#[a-z-]+)?$/.test(almacen.lado||'')&&!almacen.lado.startsWith('tablero')?almacen.lado:reciente()?'pedido.html':'index.html';
+document.body.insertAdjacentHTML('afterbegin',`<aside class="demo${SIN_BARRA?' oc':''}" aria-label="Demo"><b>DEMO</b><span class="dc"></span><span class="dl"></span>${tab?'<a class="cm" href="por-dentro.html">Cómo funciona<span class="dl">&nbsp;por dentro</span></a>':''}<a href="${tab?viene:'tablero.html'}">${tab?'Volver al cliente':pre?'Volver al negocio':'Ver el negocio por dentro'}</a></aside>`);
 const b=document.body.firstElementChild;if(!tab&&!pre)b.querySelector('a').addEventListener('click',()=>{almacen.lado=pag+location.hash});
 textoDemo=()=>{const mp=pre&&reciente(),[co,lg]=pre?(mp&&!mp.cancelado?['Con tu pedido '+mp.num,`Cómo está construida la app, con tu pedido ${mp.num} como ejemplo.`]:['Con un pedido de ejemplo','Cómo está construida la app, con un pedido de ejemplo.']):tab?['Vista del negocio','Así recibe y prepara los pedidos el negocio.']:pag==='pedido.html'&&enMarcha(guardado('pedido'))?['Tu pedido, por dentro','Tu pedido ya ha llegado al negocio. Mira cómo lo reciben.']:['Vista del cliente','Estás viendo la app como cliente.'],c=b.querySelector(".dc");if(c.textContent!==co){c.textContent=co;b.querySelector(":scope>.dl").textContent=lg}};textoDemo()}
 // trae lo nuevo al abrir, al volver a la página y, con un pedido en marcha o en el tablero, cada pocos segundos. Tras diez minutos sin tocar nada, más despacio
@@ -49,9 +50,10 @@ setInterval(()=>{if(sig===Infinity&&enMarcha(guardado('pedido')))sig=0;if(!docum
 // al cambiar de lado, una lata cruza rodando sobre un telón chicle, que se recoge en la pantalla nueva. La barra de la demo no se tapa
 (()=>{if(DENTRO)return;const quieto=matchMedia('(prefers-reduced-motion:reduce)'),CUR='cubic-bezier(.65,0,.25,1)';
 // estilos: componentes.css
-const centro=x=>{const r=x?.getBoundingClientRect();return r?.width?`${r.left+r.width/2}px 0px`:'50% 50%'},telon=()=>{const t=document.createElement('div');t.className='tel';t.setAttribute('aria-hidden','true');t.innerHTML=lata('matcha-latte','tel');document.body.append(t);return t};
+// el telón sale del botón de la barra o, si no está a la vista, del menú
+const centro=x=>{const r=[x,document.querySelector('.rayas')].map(y=>y?.getBoundingClientRect()).find(y=>y?.width);return r?`${r.left+r.width/2}px 0px`:'50% 50%'},telon=()=>{const t=document.createElement('div');t.className='tel';t.setAttribute('aria-hidden','true');t.innerHTML=lata('matcha-latte','tel');document.body.append(t);return t};
 const rueda=(t,de,a,easing,duration)=>t.firstChild.animate([{transform:`translateX(${de*75}vw) rotate(${de*300}deg)`},{transform:`translateX(${a*75}vw) rotate(${a*300}deg)`}],{duration,easing,fill:'both'});
-let sale=false;document.addEventListener('click',e=>{const a=e.target.closest('.demo a');if(!a||quieto.matches||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(sale)return;sale=true;
+let sale=false;document.addEventListener('click',e=>{const a=e.target.closest('.demo a,.menu .ne');if(!a||quieto.matches||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(sale)return;sale=true;
 // si la lata de la llegada aún está cruzando, se cambia sin esperar
 if(document.querySelector('.tel')){location.href=a.href;return}
 const s=a.className!=='cm'&&['tablero.html','por-dentro.html'].includes(pag)?-1:1,t=telon(),d=centro(a);t.animate([{clipPath:`circle(0 at ${d})`},{clipPath:`circle(150% at ${d})`}],{duration:420,easing:CUR,fill:'both'});rueda(t,-s,0,'cubic-bezier(.2,.7,.3,1)',520);
@@ -70,8 +72,8 @@ document.body.insertAdjacentHTML('beforeend','<nav class="menu hoja" id="menu" p
 const b=top.querySelector('.rayas'),n=document.getElementById('menu');
 const sitio=()=>{const r=b.getBoundingClientRect();n.style.top=r.bottom+6+'px';n.style.right=Math.max(10,document.documentElement.clientWidth-r.right)+'px'};
 n.addEventListener('beforetoggle',e=>{if(e.newState!=='open')return;const si=conPerfil();
-n.innerHTML=[['index.html','Inicio'],[carta,'Carta'],['club.html','Quiénes somos'],['condiciones.html','Promociones'],si?['perfil.html',esc(nombre()||'Tu perfil')]:['registro.html#entrar','Entrar'],[PORTFOLIO,'← Volver al portfolio']].map(([h,t])=>`<a href="${h}"${h===pag?' aria-current="page"':''}>${t}</a>`).join('');sitio()});
-n.onclick=e=>{if(e.target.closest('a'))n.hidePopover()};
+n.innerHTML=[['index.html','Inicio'],[carta,'Carta'],['club.html','Quiénes somos'],['condiciones.html','Promociones'],si?['perfil.html',esc(nombre()||'Tu perfil')]:['registro.html#entrar','Entrar'],...(SIN_BARRA?[['tablero.html','Ver el negocio por dentro']]:[]),[PORTFOLIO,'← Volver al portfolio']].map(([h,t])=>`<a href="${h}"${h==='tablero.html'?' class="ne"':h===pag?' aria-current="page"':''}>${t}</a>`).join('');sitio()});
+n.onclick=e=>{if(e.target.closest('.ne'))almacen.lado=pag+location.hash;if(e.target.closest('a'))n.hidePopover()};
 addEventListener('resize',()=>n.matches(':popover-open')&&sitio())})}
 // estilos: componentes.css
 let cap,av;const vz=document.createElement('p');vz.setAttribute('role','status');vz.style.cssText='position:absolute;top:0;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)';
