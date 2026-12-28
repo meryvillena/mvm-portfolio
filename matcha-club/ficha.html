@@ -136,7 +136,16 @@ let g=null;const es=$('es'),coge=(e,x,y)=>{vel=0;g={x,y,p:pos,eje:'',t:e.timeSta
 es.ondragstart=e=>e.preventDefault();
 es.onpointerdown=e=>{if(!vuela)coge(e,e.clientX,e.clientY)};
 // con las opciones abiertas tapan casi toda la lata: deslizar hacia arriba sobre ellas también la lanza
-let hx=0,hy=0,ha=0;$('ho').addEventListener('pointerdown',e=>{hx=e.clientX;hy=e.clientY;ha=1});$('ho').addEventListener('pointermove',e=>{const y=e.clientY-hy;if(ha&&!g&&!vuela&&!edita&&!ORD.matches&&y<-12&&-y>Math.abs(e.clientX-hx)){ha=0;coge(e,hx,hy);g.eje='y'}});['pointerup','pointercancel'].forEach(k=>$('ho').addEventListener(k,()=>{ha=0}));
+// la hoja de opciones se baja con el dedo desde cualquier punto y lo sigue; hacia arriba lanza la lata. Si las opciones no caben, primero se desplazan
+let hg=null,arr=0;const ho=$('ho'),suelta=ok=>{const h=hg;hg=null;if(!h||!h.eje)return;setTimeout(()=>arr=0,60);if(h.eje==='b'){ho.style.transition=ho.style.transform='';if(ok&&(h.d>70||h.d>16&&h.v>.25))cierra()}};
+ho.addEventListener('pointerdown',e=>{arr=0;hg=ORD.matches||!e.isPrimary||e.button?null:{x:e.clientX,y:e.clientY,ly:e.clientY,t:e.timeStamp,v:0,d:0,eje:''}});
+ho.addEventListener('pointermove',e=>{if(!hg||g)return;const x=e.clientX-hg.x,y=e.clientY-hg.y;if(!hg.eje){if(Math.hypot(x,y)<8)return;if(Math.abs(x)>Math.abs(y)){hg=null;return}
+const o=$('ops'),m=o.scrollHeight-o.clientHeight;if(o.contains(e.target)&&m>1&&(y>0?o.scrollTop>0:o.scrollTop<m-1))hg.eje='s';else if(y>0){hg.eje='b';ho.style.transition='none'}else{const h=hg;hg=null;if(!vuela&&!edita){coge(e,h.x,h.y);g.eje='y'}return}
+arr=1;hg.y=hg.ly=e.clientY;ho.setPointerCapture(e.pointerId);return}
+if(hg.eje==='s')$('ops').scrollTop-=e.clientY-hg.ly;else{hg.d=Math.max(0,y);ho.style.transform=`translateY(${hg.d}px)`}hg.v=(e.clientY-hg.ly)/Math.max(1,e.timeStamp-hg.t);hg.ly=e.clientY;hg.t=e.timeStamp});
+ho.addEventListener('pointerup',e=>{if(hg&&e.timeStamp-hg.t>90)hg.v=0;suelta(true)});ho.addEventListener('pointercancel',()=>suelta(false));
+// al soltar tras arrastrar no se pulsa el botón que quede debajo
+ho.addEventListener('click',e=>{if(arr){arr=0;e.preventDefault();e.stopPropagation()}},true);
 es.onpointermove=e=>{if(!g)return;const x=e.clientX-g.x,y=e.clientY-g.y;if(!g.eje&&Math.hypot(x,y)>8)g.eje=Math.abs(x)>Math.abs(y)?'x':'y';
 if(g.eje==='x'&&edita)return;if(g.eje==='x'){pos=meta=g.p-x/paso;g.v=g.v*.6+(e.clientX-g.lx)/Math.max(1,e.timeStamp-g.t)*16.7*.4;g.lx=e.clientX;g.t=e.timeStamp}else if(g.eje==='y'){dy=dyM=y<0?y:y*.2;g.vy=(e.clientY-g.ly)/Math.max(1,e.timeStamp-g.t);g.ly=e.clientY;g.t=e.timeStamp}};
 es.onpointerup=e=>{if(!g)return;const h=g,x=e.clientX-h.x,y=e.clientY-h.y;g=null;if(abM&&!ORD.matches&&(!h.eje||(h.eje==='y'&&y>50))){dyM=0;cierra();return}
@@ -147,7 +156,7 @@ es.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();if(abM&&!
 es.onpointercancel=()=>{g=null;dyM=0;meta=lim(Math.round(pos))};
 es.onkeydown=e=>{const k=e.key;if(k==='ArrowLeft')meta=lim(Math.round(meta)-1);else if(k==='ArrowRight')meta=lim(Math.round(meta)+1);else if(k==='ArrowUp')anade();else if(k==='Enter')abre();else return;e.preventDefault()};
 $('mo').addEventListener('keydown',e=>{if(e.key==='Escape')cierra()});
-let ty=0;$('ti').onpointerdown=e=>{ty=e.clientY;$('ti').setPointerCapture(e.pointerId)};$('ti').onclick=cierra;$('ti').onpointerup=e=>{if(e.clientY-ty>30)cierra()};
+$('ti').onclick=cierra;
 function cuadro(t){const a=pos;resto=Math.min(resto+t-(antes||t),80);antes=t;for(;resto>=16.6;resto-=16.6)if(quieto){if(!g)pos=meta}else if(!g||g.eje!=='x'){vel=(vel+(meta-pos)*.035)*.76;pos+=vel}
 if(!g)dy+=(dyM-dy)*.2;const q=abM?sube():0;ab+=(q-ab)*(quieto?1:.16);no+=((q>.5?0:1)-no)*(quieto?1:.2);
 if(!esp||g||vuela||Math.abs(meta-pos)>.02)esp=t;else if(!edita&&!visto&&!abM&&!P[act][7]&&t-esp>pausa)abre(true);giro=quieto?0:giro+((pos-a)*260-giro)*.15;
