@@ -27,7 +27,7 @@ fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0 0 6
 @media(max-width:999px){.mo.ab>.es{box-shadow:0 130px 0 #0A4924,0 260px 0 #0A4924}}
 /* móvil con poca altura (iPhone con la pantalla ampliada, 320 x 523): nombre en una línea, lata entera y opciones sin cortes. La misma medida está en BAJO, en el script */
 @media(max-width:440px) and (max-height:600px){.mo>.top{padding:10px 20px 8px}.ap{padding:8px 8px 4px}.mo>.ac{padding-bottom:10px}.nom{top:12px;white-space:nowrap}.nom span{display:inline}
-.ab #las{opacity:0}.ho{bottom:8px;max-height:calc(100% - 54px)}.ho>.ac{padding-top:6px!important}#ops fieldset:first-of-type legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+.ab:has(.ho:not(.corto)) #las{opacity:0}.ho{bottom:8px;max-height:calc(100% - 54px)}.ho>.ac{padding-top:6px!important}#ops fieldset:first-of-type legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 /* agotado: se ve apagado y no se puede añadir. En las opciones, lo que falta va tachado */
 .la>div{transition:opacity .25s,filter .25s}.la.no>div{filter:grayscale(1);opacity:.45}.ago .pi,.ago .de{visibility:hidden}.ago #per{display:none!important}.ago #bt,#bt2:disabled{background:#dfe5dc;color:#0A4924;box-shadow:none;opacity:1;cursor:default}#ops .op button:disabled{background:none;box-shadow:none;text-decoration:line-through;opacity:.6;cursor:default}
 /* en pantallas muy bajas, bajo la flecha y sin letra pequeña; la del pack, que la necesita, no sale */
