@@ -48,6 +48,14 @@ fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0 0 6
 .av{bottom:44px;width:320px;z-index:6}}
 @media(min-width:1000px) and (max-width:1199px){.mo>.ap{left:45%}.mo>.ve{right:184px}.ab>.ac .pr{font-size:44px}}
 @media(min-width:1000px) and (prefers-reduced-transparency:reduce){.mo>.ac .bo{background:var(--crema)}}
+/* móvil: el rosa, solo en «Añadir»; botones de 48, con el precio dentro y «Personalizar» al lado. Al añadir, el aviso ocupa el sitio de los botones y no tapa la lata */
+@media(max-width:999px){.mo .bt,.mo .b2{min-height:48px;font-size:16px;padding:0 10px}.mo>.ac .pr{display:none}.mo>.ac .bo{gap:8px}#per{display:grid;flex:1}.mo>.ac .bt{flex:1.35;white-space:nowrap}#bt s{font-size:14px;font-weight:400}.ho .cont{padding:1px 4px}
+.mo .ap [aria-pressed=true]{background:rgba(10,73,36,.11);box-shadow:none}.mo>.top i{background:var(--verde);color:var(--crema)}.pi b{background:var(--crema)}.de{background:var(--crema);border-color:var(--claro)}
+.av{left:12px;right:12px;top:var(--av,auto);bottom:auto;translate:none;width:auto;height:48px;padding:0 8px 0 22px;background:var(--verde);-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--crema);box-shadow:none;transform:none;transition:opacity .2s,visibility .2s}.av:after{display:none}.av span:before{content:"✓";content:"✓" / "";margin-right:8px}.mo:has(.av.on) #bt,.mo:has(.av.on) #per{box-shadow:none}
+.mo .av .bt{--foco:var(--crema);min-height:44px;padding:0 14px;background:none;color:inherit;box-shadow:none;text-decoration:underline;text-underline-offset:3px}}
+@media(max-width:374px){.ho>.ac{gap:6px}.ho .cont{padding:1px 0;gap:0}.mo .ho .bt{padding:0 6px;white-space:nowrap}}
+/* con poca altura, el nombre se queda arriba, en grande, y no se repite en la hoja */
+@media(max-width:440px) and (max-height:600px){.mo:not(.edi) .ho:not(.corto) .hn{display:none}}
 </style></head><body class="an">
 <div class="mo" id="mo"><div class="top mc"><b><a href="index.html" style="color:inherit;text-decoration:none">The Matcha Club</a></b><a id="cesta" href="carrito.html"><span class="tx">Carrito</span> <i id="n">0</i></a></div>
 <div class="es" id="es" tabindex="0" role="group" aria-label="Carta. Flechas a los lados para cambiar de bebida, flecha arriba para añadir, Intro para elegir opciones."><div class="nom" id="nom"></div><div id="las"></div><div class="de" id="de"></div><button type="button" class="pg" id="pg" hidden></button><div class="pi" id="pi"><b>Desliza hacia arriba para añadir al carrito</b></div><button class="fl flecha" id="an" aria-label="Anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="fl flecha" id="si" aria-label="Siguiente"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
@@ -82,11 +90,11 @@ let pos=ini,meta=ini,v=0,dy=0,dyM=0,giro=0,ab=0,abM=0,act=-1,cesta=0,vuela=false
 const N=P.length,vuelta=x=>((x%N)+N)%N,lim=x=>edita?ini:x,INC=[-5.6,4,7.2];
 let vel=0,antes=0,resto=0,paso=158,tR=0;
 if(edita)$('mo').classList.add('edi');
-// al pararse en un producto se abren sus opciones, una vez, también en el primero. Mientras sale la pista, el primero da más tiempo, para que se lea
+// en el ordenador, al pararse en un producto se abren sus opciones, una vez, también en el primero; en el móvil, solo al tocar. Mientras sale la pista, el primero da más tiempo, para que se lea
 const PAUSA=1500,PISTA=3500;let visto=1,esp=0,pausa=PAUSA;
 // la pista de deslizar hacia arriba sale en las tres primeras visitas; recargar o volver del carrito no cuenta como otra: hace falta media hora sin entrar
 let pista=false;if(!edita){let n=+almacen.visitas||0;if(Date.now()-(+almacen.visita||0)>18e5)almacen.visitas=++n;almacen.visita=Date.now();pista=n<4}
-function pon(i){visto=0;pausa=act<0&&INI<0&&pista?PISTA:PAUSA;act=i;const p=P[i];nombra();sel={t:p[6]?'Fría':'',l:p[5]?LECHES.find(l=>!FALTAN.has(l))||'':'',e:[],c:1};ops();
+function pon(i){visto=0;if(!ORD.matches)$('av').classList.remove('on');pausa=act<0&&INI<0&&pista?PISTA:PAUSA;act=i;const p=P[i];nombra();sel={t:p[6]?'Fría':'',l:p[5]?LECHES.find(l=>!FALTAN.has(l))||'':'',e:[],c:1};ops();
 $('ap').innerHTML=A.map((a,k)=>`<button data-k="${k}" aria-pressed="${k===p[2]}">${a}</button>`).join('');$('voz').textContent=p[0].join(' ')+', '+(p[7]?'agotado hoy':eu(p[1]-OF.baja(p[3])/100))}
 function nombra(){$('nom').innerHTML=P[act][0].map(x=>`<span>${x}</span>`).join(' ');aj()}
 // el café ha tocado la carta con la ficha abierta. Si ha quitado o puesto un producto, se carga otra vez
@@ -96,7 +104,7 @@ function quitaFaltas(){if(FALTAN.has(sel.l))sel.l='';sel.e=sel.e.filter(x=>!FALT
 // en pantallas bajas la lata se encoge para dejar sitio a la pista
 // en el ordenador, el nombre va en una línea y la lata llena el alto: tapa solo el pie del nombre
 function ajOrd(){const W=es.clientWidth-(abM?400:0),H=es.clientHeight,n=$('nom');n.style.fontSize='100px';const r=document.createRange();r.selectNodeContents(n);const f=Math.min(100*(W-72)/r.getBoundingClientRect().width,H*.31,210);n.style.fontSize=f+'px';n.style.top=22+(H*.31-f)*.3+'px';es.style.setProperty('--a',Math.min(270,(H*.8-26)*342.4/762.3/1.08)+'px');paso=Math.max(230,W*.27)}
-let TL=134;function aj(){if(ORD.matches){ajOrd();return}const n=$('nom'),H=es.clientHeight,una=BAJO.matches;n.style.top='';paso=Math.max(158,es.clientWidth*.26);n.style.fontSize='60px';
+let TL=134;function aj(){if(ORD.matches){ajOrd();return}$('av').style.setProperty('--av',$('bt').offsetTop+'px');const n=$('nom'),H=es.clientHeight,una=BAJO.matches;n.style.top='';paso=Math.max(158,es.clientWidth*.26);n.style.fontSize='60px';
 const r=document.createRange();r.selectNodeContents(n);const w=una?r.getBoundingClientRect().width:Math.max(...[...n.children].map(s=>s.offsetWidth)),f=Math.min(60*n.clientWidth/w,una?52:72);n.style.fontSize=f+'px';
 // la lata empieza donde acaba el nombre, tapando como mucho el pie, y se encoge lo justo para verse entera
 TL=una?12+f*.8:Math.max(110,Math.min(134,H-271));es.style.setProperty('--t',TL+'px');es.style.setProperty('--a',Math.min(158,Math.max(110,(H-196)*340/762),(H-TL-18)/1.04*342.4/762.3)+'px')}
@@ -108,8 +116,8 @@ const temp=()=>L.forEach((l,k)=>l.classList.toggle('hot',k===act&&sel.t==='Calie
 const baja=()=>OF.baja(P[act][3],OF.en(),Math.round(total()/sel.c*100))*sel.c/100;
 function oferta(){const o=OF.en(),g=$('pg'),b=o&&!P[act][7]&&(o.t==='hora'?OF.baja(P[act][3],o):o.g.includes(A[P[act][2]])||P[act][2]===3);g.hidden=!b;g.classList.toggle('pk',o?.t==='pack');if(b){g.dataset.cond=COND.cual(o);g.innerHTML=o.t==='hora'?`<span>−${o.v} %<small>hasta ${OF.h(o.a)}</small></span>`:`<span>−${OF.valor(o)}<small>${P[act][2]===3?'con bebida':'con desayuno'}</small></span>`;g.insertAdjacentHTML('beforeend','<span class="sr">, ver condiciones</span>')}}
 const total=()=>(P[act][1]+ex(P[act]).filter(e=>sel.e.includes(e[0])).reduce((a,e)=>a+e[1],0))*sel.c;
-function ops(){const p=P[act],g=(t,k,o)=>`<fieldset><legend>${t}</legend><div class="op ju">${o.map(([x,m])=>`<button data-g="${k}" data-v="${x}" aria-pressed="${k==='e'?sel.e.includes(x):sel[k]===x}" ${FALTAN.has(x)?'disabled':''}>${x.replace('Semi','Semi<span class="lg">')+(x[0]==='S'?'</span>':'')}${m?' +'+eu(m).replace(',00',''):''}</button>`).join('')}</div></fieldset>`,no=p[7],falta=p[5]&&!sel.l;L.forEach((l,k)=>l.classList.toggle('no',!!P[k][7]));$('mo').classList.toggle('ago',!!no);$('bt').disabled=!!no;$('bt').textContent=no?'Agotado hoy':'Añadir';
-$('ops').innerHTML=`<div class="hn">${p[6]?(edita?'Editar ':'')+p[0].join(' '):'¿Cuántas unidades?'}${edita?'<a href="carrito.html">Cancelar</a>':''}</div>`+(p[6]?g('Temperatura','t',[['Fría'],['Caliente']])+(p[5]?g('Leche','l',LECHES.map(x=>[x])):'')+g('Extras, los que quieras','e',ex(p)):'');temp();$('ct').textContent=sel.c;$('ho').classList.toggle('corto',!p[6]);$('per').textContent=p[6]?'Personalizar':'Elegir cantidad';$('me').disabled=sel.c<2;const b=no?0:baja();$('pr').innerHTML=b?`<s><span class="sr">Antes </span>${eu(total())}</s>${eu(total()-b)}`:eu(total());$('bt2').textContent=(edita?'Guardar · ':'Añadir · ')+eu(total()-b);$('bt2').disabled=!!falta;if(falta)$('bt2').textContent='Elige una leche';oferta()}
+function ops(){const p=P[act],g=(t,k,o)=>`<fieldset><legend>${t}</legend><div class="op ju">${o.map(([x,m])=>`<button data-g="${k}" data-v="${x}" aria-pressed="${k==='e'?sel.e.includes(x):sel[k]===x}" ${FALTAN.has(x)?'disabled':''}>${x.replace('Semi','Semi<span class="lg">')+(x[0]==='S'?'</span>':'')}${m?' +'+eu(m).replace(',00',''):''}</button>`).join('')}</div></fieldset>`,no=p[7],falta=p[5]&&!sel.l;L.forEach((l,k)=>l.classList.toggle('no',!!P[k][7]));$('mo').classList.toggle('ago',!!no);$('bt').disabled=!!no;
+$('ops').innerHTML=`<div class="hn">${p[6]?(edita?'Editar ':'')+p[0].join(' '):'¿Cuántas unidades?'}${edita?'<a href="carrito.html">Cancelar</a>':''}</div>`+(p[6]?g('Temperatura','t',[['Fría'],['Caliente']])+(p[5]?g('Leche','l',LECHES.map(x=>[x])):'')+g('Extras, los que quieras','e',ex(p)):'');temp();$('ct').textContent=sel.c;$('ho').classList.toggle('corto',!p[6]);$('per').textContent=p[6]?'Personalizar':ORD.matches?'Elegir cantidad':'Cantidad';$('me').disabled=sel.c<2;const b=no?0:baja();$('pr').innerHTML=b?`<s><span class="sr">Antes </span>${eu(total())}</s>${eu(total()-b)}`:eu(total());$('bt').innerHTML=no?'Agotado hoy':ORD.matches?'Añadir':'<span>Añadir · '+(b?`<s><span class="sr">Antes </span>${eu(total())}</s> `:'')+eu(total()-b)+'</span>';$('bt2').textContent=(edita?'Guardar · ':'Añadir · ')+eu(total()-b);$('bt2').disabled=!!falta;if(falta)$('bt2').textContent='Elige una leche';oferta()}
 $('ops').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{g,v}=b.dataset;if(g==='e')sel.e=sel.e.includes(v)?sel.e.filter(x=>x!==v):[...sel.e,v];else sel[g]=v;ops();$('ops').querySelector(`[data-g="${g}"][data-v="${v}"]`).focus()};
 $('me').onclick=()=>{sel.c--;ops()};$('ma').onclick=()=>{sel.c=Math.min(9,sel.c+1);ops()};
 // cuánto sube y encoge la lata al abrir (0 a 1): lo justo para que asome 50 px detrás del cristal, sea larga o corta la hoja; la comida no sube
@@ -126,7 +134,7 @@ let tAv;async function anade(){if(vuela)return;if(P[act][7]||P[act][5]&&!sel.l){
 $('es').style.overflow='visible';$('es').style.zIndex=3;
 if(!quieto)await d.animate([{transform:'none'},{transform:`translate(${x*.35}px,${y*.75}px) scale(.55) rotate(8deg)`,offset:.6},{transform:`translate(${x}px,${y}px) scale(.06) rotate(20deg)`}],{duration:560,easing:'cubic-bezier(.4,0,.3,1)'}).finished;
 $('es').style.overflow='';$('es').style.zIndex='';dy=dyM=0;mete();if(!quieto){$('n').animate([{transform:'scale(1)'},{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:320});d.animate([{transform:'translateY(420px)'},{transform:'none'}],{duration:480,easing:'cubic-bezier(.2,.9,.3,1)'})}
-pon(act);visto=1;$('voz').textContent='Añadido. Carrito: '+cesta;$('av').classList.remove('on');$('av').offsetWidth;$('av').classList.add('on');clearTimeout(tAv);tAv=setTimeout(()=>$('av').classList.remove('on'),MC.DESHACER);vuela=false}
+pon(act);visto=1;$('voz').textContent='Añadido. Carrito: '+cesta;$('av').classList.remove('on');$('av').offsetWidth;$('av').classList.add('on');clearTimeout(tAv);tAv=setTimeout(()=>$('av').classList.remove('on'),ORD.matches?MC.DESHACER:3000);vuela=false}
 [['an',-1],['si',1]].forEach(([b,d])=>{$(b).onclick=()=>{meta=lim(Math.round(meta)+d)};['onpointerdown','onpointerup'].forEach(k=>$(b)[k]=e=>e.stopPropagation());$(b).onkeydown=e=>{if(e.key==='Enter')e.stopPropagation()}});
 $('bt').onclick=$('bt2').onclick=anade;$('per').onclick=abre;$('des').onclick=()=>{carro=previo;guarda();$('av').classList.remove('on')};
 $('ap').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){const m=Math.round(meta);meta=lim(m+vuelta(P.findIndex(p=>p[2]===+b.dataset.k)-m+N/2)-N/2)}};
@@ -159,8 +167,8 @@ $('mo').addEventListener('keydown',e=>{if(e.key==='Escape')cierra()});
 $('ti').onclick=cierra;
 function cuadro(t){const a=pos;resto=Math.min(resto+t-(antes||t),80);antes=t;for(;resto>=16.6;resto-=16.6)if(quieto){if(!g)pos=meta}else if(!g||g.eje!=='x'){vel=(vel+(meta-pos)*.035)*.76;pos+=vel}
 if(!g)dy+=(dyM-dy)*.2;const q=abM?sube():0;ab+=(q-ab)*(quieto?1:.16);no+=((q>.5?0:1)-no)*(quieto?1:.2);
-if(!esp||g||vuela||Math.abs(meta-pos)>.02)esp=t;else if(!edita&&!visto&&!abM&&!P[act][7]&&t-esp>pausa)abre(true);giro=quieto?0:giro+((pos-a)*260-giro)*.15;
-const i=vuelta(Math.round(pos));if(i!==act){if(abM&&(!ORD.matches||P[i][7]))cierra();pon(i)}$('nom').style.opacity=Math.max(0,1-Math.abs(pos-Math.round(pos))*2.2)*no;
+if(!esp||g||vuela||Math.abs(meta-pos)>.02)esp=t;else if(ORD.matches&&!edita&&!visto&&!abM&&!P[act][7]&&t-esp>pausa)abre(true);giro=quieto?0:giro+((pos-a)*260-giro)*.15;
+const i=vuelta(Math.round(pos));if(i!==act){if(abM&&(!ORD.matches||P[i][7]))cierra();pon(i)}$('nom').style.opacity=Math.max(0,1-Math.abs(pos-Math.round(pos))*2.2)*(BAJO.matches&&!edita?1:no);
 const ord=ORD.matches,vaiven=quieto?0:Math.sin(t/1400)*12,tira=Math.max(-9,Math.min(9,giro*.35));
 L.forEach((l,k)=>{const d=vuelta(k-pos+N/2)-N/2,m=Math.abs(d),q=Math.max(-1.5,Math.min(1.5,d));if(m>2.6){l.style.visibility='hidden';return}l.style.visibility='';
 // entran por la derecha, abajo y pequeñas, crecen en el centro y salen por la izquierda, hacia arriba; con las opciones abiertas (ab), la del centro vuelve a su tamaño
