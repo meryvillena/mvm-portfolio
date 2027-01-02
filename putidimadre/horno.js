@@ -368,9 +368,12 @@ function costeCarrito(items) {
 
 /* ---------- generación de franjas ---------- */
 
-function cuotaPara(minuto) {
-  const tramo = HORNO.cuotaWeb.find((t) => minuto >= t.desde && minuto < t.hasta);
-  return tramo ? tramo.unidades : 0;
+/* `HORNO.cuotaWeb` es la tabla DE FÁBRICA. Desde el 2/01/2027 el local
+   cambia los huecos desde el panel, y los que mandan son estos: la tabla
+   con lo suyo puesto encima. Igual que `dias()` con el horario. */
+function cuotas() {
+  const puestas = (window.Negocio && window.Negocio.cuotas && window.Negocio.cuotas()) || {};
+  return HORNO.cuotaWeb.map((t) => ({ ...t, unidades: puestas[t.desde] ?? t.unidades }));
 }
 
 // PRNG con semilla: la demo enseña siempre la misma mezcla de estados.
@@ -408,15 +411,18 @@ function generarFranjas(dia, semilla) {
   const cfg = dias()[dia];
   if (!cfg) return [];
   const rnd = mulberry32(semilla);
+  const vigentes = cuotas();
   const franjas = [];
   for (let t = cfg.abre; t <= cfg.ultimaFranja; t += HORNO.granularidadMin) {
-    const cuota = cuotaPara(t);
-    if (!cuota) continue;
-    franjas.push({
-      inicio: t,
-      cuota,
-      ocupadas: sembrarOcupacion(t, cuota, rnd),
-    });
+    const i = HORNO.cuotaWeb.findIndex((x) => t >= x.desde && t < x.hasta);
+    if (i < 0) continue;
+    const cuota = vigentes[i].unidades;
+    /* Los pedidos de mentira se siembran con los huecos de FÁBRICA. Son
+       los que ya estaban aceptados: abrir o cerrar huecos cambia lo que
+       queda por vender, no quién había pedido. `sembradas` los guarda
+       todos, aunque ahora la web tenga menos sitio que pedidos. */
+    const sembradas = sembrarOcupacion(t, HORNO.cuotaWeb[i].unidades, rnd);
+    franjas.push({ inicio: t, cuota, sembradas, ocupadas: Math.min(cuota, sembradas) });
   }
   return franjas;
 }
@@ -510,7 +516,7 @@ function hayRetraso(pedido, ahora) {
 /* ---------- expuesto ---------- */
 
 window.Horno = {
-  HORNO, COSTE_HORNO, PASA_POR_HORNO, DEMO, DIAS, SEMANA, dias, tramos,
+  HORNO, COSTE_HORNO, PASA_POR_HORNO, DEMO, DIAS, SEMANA, dias, cuotas, tramos,
   fraseHorario, lineasHorario, cierreDe, etiquetaDe,
   ESTADOS_FRANJA, ESTADOS_PEDIDO,
   formatoHora, ventanaRecogida, ventanaRecogidaDicha, costeCarrito,

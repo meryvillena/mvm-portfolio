@@ -370,16 +370,18 @@ const cuenta = () => window.Promos.calcular(S.carrito, S.franjaId);
 
 /* ---------- persistencia ---------- */
 
+/* SOLO LA CAJA. Se guardaban también el nombre y el teléfono mientras el
+   formulario decía que no se guardaban en ningún sitio (2/01/2027). */
 function guardar() {
   try {
-    localStorage.setItem('pdm', JSON.stringify({ carrito: S.carrito, cliente: S.cliente }));
+    localStorage.setItem('pdm', JSON.stringify({ carrito: S.carrito }));
   } catch (e) { /* modo privado: seguimos sin persistir */ }
 }
 function cargar() {
   try {
     const d = JSON.parse(localStorage.getItem('pdm') || '{}');
     if (Array.isArray(d.carrito)) S.carrito = d.carrito;
-    if (d.cliente) S.cliente = d.cliente;
+    if (d.cliente) guardar();   // limpia los datos que dejó la versión anterior
   } catch (e) { /* nada */ }
 }
 
@@ -406,7 +408,21 @@ function irALaCarta() {
 
 function regenerar() {
   S.franjas = H.generarFranjas(S.demo.dia, S.demo.semilla);
+  // Lo ya pedido por la web sigue ocupando su hueco aunque recargues.
+  S.franjas.forEach((f) => {
+    f.ocupadas = Math.min(f.cuota,
+      f.ocupadas + window.Pedidos.ocupan(S.demo.dia, S.demo.semilla, f.inicio));
+  });
+  recuperarPedido();
   if (S.franjaId && !S.franjas.some((f) => f.inicio === S.franjaId)) S.franjaId = null;
+}
+
+/* El pedido vive en `pedidos.js`; aquí solo se le pone la franja como
+   objeto, que es como lo esperan la confirmación y el ticket. */
+function recuperarPedido() {
+  window.Pedidos.madurar(S.demo.ahora);
+  const p = window.Pedidos.abierto(S.demo.dia, S.demo.semilla);
+  S.pedido = p ? { ...p, franja: { inicio: p.franja } } : null;
 }
 
 const franjaElegida = () => S.franjas.find((f) => f.inicio === S.franjaId) || null;
@@ -624,8 +640,11 @@ function render() {
   const activa = $('#v-' + S.vista);
   if (activa) activa.hidden = false;
 
+  recuperarPedido();
+  recordarVista();
   pintarCaja();
   pintarEstadoLocal();
+  pintarMiPedido();
   pintarDemo();
 
   ({
@@ -638,6 +657,24 @@ function render() {
     seguimiento: pintarSeguimiento,
     incidencia: pintarIncidencia,
   }[S.vista] || (() => {}))();
+}
+
+/* El camino de vuelta al ticket: recargabas y perdías tu pedido. */
+function pintarMiPedido() {
+  const b = $('#mi-pedido');
+  b.hidden = !S.pedido || ['seguimiento', 'confirmacion'].includes(S.vista);
+  if (S.pedido) b.setAttribute('aria-label', 'Ver el estado de mi pedido ' + S.pedido.ref);
+}
+
+/* Si recargas mirando el ticket, vuelves al ticket. */
+function recordarVista() {
+  try {
+    sessionStorage.setItem('pdm-vista',
+      ['seguimiento', 'confirmacion'].includes(S.vista) ? 'seguimiento' : '');
+  } catch (e) { /* nada */ }
+}
+function vistaRecordada() {
+  try { return sessionStorage.getItem('pdm-vista') === 'seguimiento'; } catch (e) { return false; }
 }
 
 function pintarEstadoLocal() {
@@ -844,7 +881,7 @@ function cargaDelHorno() {
   const cerca = S.franjas.filter((f) =>
     f.inicio >= S.demo.ahora && f.inicio <= S.demo.ahora + VENTANA_CALOR_MIN);
   if (!cerca.length) return 1;                       // no queda turno por delante
-  return Math.max(...cerca.map((f) => Math.min(1, f.ocupadas / f.cuota)));
+  return Math.max(...cerca.map((f) => (f.cuota ? Math.min(1, f.ocupadas / f.cuota) : 1)));
 }
 
 /**
@@ -1710,6 +1747,13 @@ function limpiarCampo(campo) {
   if (aviso) { aviso.textContent = ''; aviso.hidden = true; }
 }
 
+/* Nueve cifras si es de aquí; con + o 00 delante, los de fuera. Antes
+   bastaban seis caracteres y «abcdefg» confirmaba el pedido. */
+function telefonoValido(v) {
+  const t = v.replace(/[\s().-]/g, '');
+  return /^(?:(?:\+|00)34)?[6-9]\d{8}$/.test(t) || /^(?:\+|00)(?!34)[1-9]\d{7,14}$/.test(t);
+}
+
 function confirmar(ev) {
   ev.preventDefault();
   const form = $('#f-datos');
@@ -1725,9 +1769,11 @@ function confirmar(ev) {
     fallan.push(form.nombre);
     marcarCampo(form.nombre, 'Nos hace falta un nombre para cantarlo cuando esté lista.');
   }
-  if (form.telefono.value.trim().length < 6) {
+  if (!telefonoValido(form.telefono.value)) {
     fallan.push(form.telefono);
-    marcarCampo(form.telefono, 'Faltan dígitos. Necesitamos poder llamarte esta noche.');
+    marcarCampo(form.telefono, form.telefono.value.trim()
+      ? 'Este teléfono no nos cuadra. Son nueve cifras, o con + delante si es de fuera.'
+      : 'Nos hace falta un teléfono para poder avisarte esta noche.');
   }
   // Si ha pedido la newsletter, hace falta dónde mandarla. Si no,
   // el correo no se pide y no bloquea nada.
@@ -1764,6 +1810,9 @@ function confirmar(ev) {
 
   ir('validando');
   setTimeout(() => {
+    /* Se vuelve a mirar el horno justo antes de reservar: el local puede
+       haber quitado huecos o cerrado mientras escribías tus datos. */
+    regenerar();
     const f = franjaElegida();
     if (!f) return ir('franjas');
     if (S.demo.franjaSeLlena) f.ocupadas = f.cuota;   // simula que otro se lo llevó
@@ -1776,13 +1825,14 @@ function confirmar(ev) {
       return ir('franjas');
     }
     const q = cuenta();
-    S.pedido = {
-      ref: 'PDM-' + String(40 + Math.floor(Math.random() * 60)),
-      franja: f, items: [...S.carrito], total: q.total,
+    window.Pedidos.crear({
+      dia: S.demo.dia, semilla: S.demo.semilla, franja: f.inicio,
+      nombre: S.cliente.nombre, nota: S.cliente.nota,
+      items: [...S.carrito], total: q.total,
       subtotal: q.subtotal, descuento: q.descuento,
       promos: q.aplicadas.map((a) => a.nombre), regalos: q.regalos.map((r) => r.nombre),
-      coste: coste(), estado: 'confirmado',
-    };
+      coste: coste(),
+    });
     S.carrito = [];
     guardar();
     ir('confirmacion');
@@ -1941,10 +1991,16 @@ function pintarSeguimiento() {
   const next = $('#k-next');
   if (next) next.addEventListener('click', () => {
     const i = H.ESTADOS_PEDIDO.findIndex((e) => e.id === p.estado);
-    if (i < H.ESTADOS_PEDIDO.length - 1) p.estado = H.ESTADOS_PEDIDO[i + 1].id;
+    if (i < H.ESTADOS_PEDIDO.length - 1) {
+      const estado = H.ESTADOS_PEDIDO[i + 1].id;
+      window.Pedidos.cambiar(p.ref, estado === 'masa' ? { estado, desde: S.demo.ahora } : { estado });
+    }
     render();
   });
-  $('#k-fin').addEventListener('click', () => { S.pedido = null; S.franjaId = null; ir('home'); });
+  $('#k-fin').addEventListener('click', () => {
+    window.Pedidos.cambiar(p.ref, { abierto: false });
+    S.franjaId = null; ir('home');
+  });
   const recal = $('#k-recal');
   if (recal) recal.addEventListener('click', () => {
     S.vista = 'home'; render();
@@ -2164,7 +2220,24 @@ function conectarDemo() {
 
 cargar();
 regenerar();
+if (S.pedido && vistaRecordada()) S.vista = 'seguimiento';
 conectarDemo();
+$('#mi-pedido').addEventListener('click', () => ir('seguimiento'));
+/* El panel, en otra pestaña, ha movido el pedido: el ticket lo sigue.
+   Solo se repinta en el ticket, para no borrar lo que estés escribiendo. */
+window.addEventListener('storage', (e) => {
+  /* El local ha cambiado los huecos o el horario en la otra pestaña: la
+     rejilla de horas se entera sola. En las demás pantallas basta con
+     tenerlo al día, sin repintar lo que se esté escribiendo. */
+  if (e.key === window.Negocio.LLAVE) {
+    regenerar();
+    if (S.vista === 'franjas') render();
+    return;
+  }
+  if (e.key !== window.Pedidos.LLAVE) return;
+  if (S.vista === 'seguimiento') render();
+  else { recuperarPedido(); pintarMiPedido(); }
+});
 render();
 
 })();

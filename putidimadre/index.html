@@ -117,23 +117,20 @@
      El porqué está en demo.css.
      ============================================================ -->
 <nav class="demo-barra" aria-label="Demo de Puti Di Madre">
-  <a class="demo-barra__ir" href="./index.html" aria-current="page">La web del cliente</a>
-  <a class="demo-barra__ir" href="./panel.html">El panel del local</a>
-  <span class="demo-barra__nota">Dos pantallas del mismo sitio. Cambia un precio,
-    quita un producto o mueve un descuento en el panel, recarga la web y lo verás.</span>
+  <a class="demo-barra__ir" href="./index.html" aria-current="page"><span class="demo-barra__largo">La web del </span>cliente</a>
+  <a class="demo-barra__ir" href="./panel.html"><span class="demo-barra__largo">El panel del </span>local</a>
+  <span class="demo-barra__nota">Haz un pedido en la web y míralo entrar en el panel.</span>
+  <!-- UNA BARRA, NO DOS (2/01/2027). Los mandos iban en una segunda franja
+       y entre las dos se comían el arranque de cada paso en el móvil.
+       Los pinta `demo.js` y son los mismos en las dos pantallas. -->
+  <details class="demo">
+    <summary>Ajustes<span class="demo-barra__largo"> de la demo</span></summary>
+    <p class="demo__nota">No forma parte del producto: son dos pantallas del mismo sitio.
+      Haz un pedido en la web y entra en el panel. Cambia un precio o quita un producto en el
+      panel, recarga la web y lo verás.</p>
+    <div id="demo-caja"></div>
+  </details>
 </nav>
-
-<!-- ============================================================
-     PANEL DE DEMO — no forma parte del producto.
-     ============================================================ -->
-<details class="demo">
-  <summary>Panel de demo — no forma parte del producto</summary>
-  <!-- Los mandos los pinta `demo.js`: son los MISMOS que los del panel del
-       local, con el mismo nombre y en el mismo orden. Lo de aquí abajo —el
-       titular, el carrito, los errores de red— solo existe en esta pantalla
-       y se pasa como «extra». -->
-  <div id="demo-caja"></div>
-</details>
 
 <header class="cab">
   <a class="cab__marca" href="#hero" data-ir="home">Puti<br>Di<br>Madre</a>
@@ -186,7 +183,8 @@
     <span class="cab__ham-txt">Menú</span>
   </button>
 
-  <p class="cab__estado" id="estado-local"></p>
+  <div class="cab__estado"><span id="estado-local"></span>
+    <button type="button" class="cab__pedido" id="mi-pedido" hidden>Ver mi pedido →</button></div>
 </header>
 
 <main id="app">
@@ -437,7 +435,7 @@
     </label>
     <label class="campo">
       <span class="campo__eti">Teléfono</span>
-      <input class="campo__input" name="telefono" inputmode="tel" required
+      <input class="campo__input" name="telefono" type="tel" inputmode="tel" autocomplete="tel" required
              aria-describedby="err-telefono ayuda-telefono">
       <p class="campo__error" id="err-telefono" hidden></p>
       <p class="campo__ayuda" id="ayuda-telefono">Es para avisarte por WhatsApp cuando esté
@@ -460,8 +458,10 @@
          web le reprocha a los agregadores. Ficticia, pero tiene que estar. -->
     <p class="campo__ayuda">Tu teléfono se usa para avisarte de este pedido y nada más.
       Si marcas la casilla, también para las promos, y puedes decirnos que paremos
-      cuando quieras. No lo cedemos a nadie. (Demo: no se envía ni se guarda en
-      ningún sitio.)</p>
+      cuando quieras. No lo cedemos a nadie.</p>
+    <p class="campo__ayuda"><strong>Esto es una demo:</strong> no se envía nada a nadie y el teléfono
+      no se guarda. El nombre, la nota y el pedido se quedan en este navegador para que los
+      veas entrar en el panel del local. Se borran en «Ajustes», con «Reiniciar la demo».</p>
 
     <div id="bloque-email" hidden>
       <label class="campo">
@@ -537,9 +537,10 @@
        salían las FOTOS, que son las que parecen reales: las pizzas, los
        dueños y el merchan. En un caso que presume de no mentirle al
        cliente, esa era la omisión más cara. (Auditoría de Mery, 13/10/2026.) -->
-  <p class="nota">Caso conceptual de portfolio — negocio ficticio, inspirado en una pizzería real
-     de Lavapiés que no ha encargado este trabajo. Reseñas ficticias.
-     Ilustraciones de las pizzas <a href="https://www.freepik.com" class="enlace" target="_blank" rel="noopener">Designed by
+  <p class="nota">Puti Di Madre es una marca ficticia. Esta demo la ha diseñado y construido
+     Mery Villena para enseñar cómo una pizzería puede recibir pedidos y organizar su horno.
+     No se puede comprar nada y las reseñas son inventadas.</p>
+  <p class="nota">Ilustraciones de las pizzas <a href="https://www.freepik.com" class="enlace" target="_blank" rel="noopener">Designed by
      Freepik</a>; las de pan, postre y bebidas están generadas con IA.
      <strong>Las fotografías también están generadas con IA</strong>: las pizzas, los
      productos de la carta, el merchan y las dos personas que aparecen en
@@ -557,7 +558,7 @@
      importa: app.js necesita a los demás ya definidos. -->
 <script>
   (function () { var v = '?v=' + Date.now();
-    ["horno.js", "carta.js", "negocio.js", "promos.js", "contenido.js", "demo.js", "componentes/llama.js", "componentes/filaProducto.js", "componentes/chipHora.js", "geo.js", "app.js"].forEach(function (f) { document.write('<scr' + 'ipt src="./' + f + v + '"></scr' + 'ipt>'); });
+    ["horno.js", "pedidos.js", "carta.js", "negocio.js", "promos.js", "contenido.js", "demo.js", "componentes/llama.js", "componentes/filaProducto.js", "componentes/chipHora.js", "geo.js", "app.js"].forEach(function (f) { document.write('<scr' + 'ipt src="./' + f + v + '"></scr' + 'ipt>'); });
   }());
 </script>
 </body>

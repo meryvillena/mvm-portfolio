@@ -18,9 +18,8 @@
    QUIÉN LO LEE
    · `web.css`               — la web del cliente
    · `SISTEMA-DE-DISENO.html`— el documento vivo
-   · `panel.css` NO, y es a propósito. El panel del turno se construye con
-     criterio opuesto —denso, sin marca— y compartir tokens con la web
-     invitaría a "unificarlos" y se cargaría el argumento del case study.
+   · `panel.css`             — el panel del local. Solo los tokens: la
+     maquetación y los componentes son suyos, porque allí se trabaja.
    ############################################################ */
 
 :root {

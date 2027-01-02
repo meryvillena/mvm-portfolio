@@ -9,11 +9,10 @@
    mismos estados. Si mañana el horno da para 7 en vez de 6, se
    cambia en un sitio y cambian la web y el panel a la vez.
 
-   Nota de diseño (para la fase visual, no aplicada aquí):
-   esto no lleva la marca. Lo lee alguien con harina en las manos,
-   de reojo, a metro y medio, un viernes a las nueve y media.
-   Denso, alto contraste, botones grandes. La serif monumental de
-   "Roma después de medianoche" aquí sería un estorbo.
+   Nota de diseño: lleva la letra y los colores de la marca, pero al
+   servicio del turno. Lo lee alguien con harina en las manos, de
+   reojo, a metro y medio, un viernes a las nueve y media. Sin fotos ni
+   adornos; el coral señala el botón que toca y el rojo solo avisa.
    ============================================================ */
 
 /* Encapsulado: al ser scripts planos, sin esto los nombres internos
@@ -31,8 +30,6 @@ const uds = (n) => (n % 1 === 0 ? n : n.toFixed(1).replace('.', ','));
 /* Y concordando, que «1 libres» canta. */
 const libre = (n) => uds(n) + (n === 1 ? ' libre' : ' libres');
 
-const TELEFONO_LOCAL = '34600123123';
-
 const P = {
   /* El mundo simulado sale de `demo.js`, que es el mismo estado que usa
      la web del cliente: saltar de una pantalla a la otra no reinicia el
@@ -42,11 +39,16 @@ const P = {
   agotados: [],
   franjas: [],
   pedidos: [],
-  cuotas: null,   // copia editable de H.HORNO.cuotaWeb
-  avisoPromo: null,   // por qué no se ha podido mover o encender un descuento
-  avisoHorario: null, // por qué no se ha podido cambiar una hora
-  cartaAbierta: {},   // qué categorías de la carta están desplegadas
+  cuotas: [],     // los huecos que mandan ahora, tramo a tramo
+  elegido: null,      // qué se está cambiando en Horario: un día, un descuento o el horno
+  hojaHorario: false, // si la hoja abierta es la de Horario
+  avisoHorario: null, // por qué no se ha podido guardar una hora o un descuento
+  pulsando: false,    // hay un dedo o un botón del ratón pulsado ahora mismo
+  avisoComision: null, // en qué plataforma se ha escrito una comisión que no vale
+  canalGuardado: false, // se acaba de escribir una comisión: toca repintarla
+  avisoCarta: null,   // en qué línea de la carta se ha escrito un número que no vale
   entregadosAbierto: false,  // si la lista de entregados está desplegada
+  ultimo: null,       // el último cambio hecho a mano, para poder deshacerlo
 };
 
 /* ---------- PRNG con semilla (mismo criterio que horno.js) ---------- */
@@ -86,7 +88,7 @@ function generarPedidos() {
 
   P.franjas.forEach((f) => {
     // Cada unidad ocupada de la franja viene de un pedido real.
-    let restante = f.ocupadas;
+    let restante = f.sembradas;
     let intentos = 0;
     while (restante > 0 && intentos++ < 8) {
       const items = [];
@@ -195,42 +197,54 @@ function madurar() {
 // nueve y cuarto no necesita ver el pedido de medianoche.
 const HORIZONTE_MIN = 45;
 
-const COLUMNAS = [
-  { id: 'nuevos', titulo: 'Nuevos', estados: ['confirmado'] },
-  { id: 'preparacion', titulo: 'En preparación', estados: ['preparando'] },
-  { id: 'listos', titulo: 'Listos para recoger', estados: ['listo'] },
-];
-
 const SIGUIENTE = { confirmado: 'preparando', preparando: 'listo', listo: 'entregado' };
 
-/* EL BOTÓN NOMBRA LO QUE HACES, NO EL ESTADO AL QUE VA, y esto se
-   arregló el 12/10/2026. Tres etiquetas eran acciones —«Empezar», «Al
-   horno», «Ya está lista»— y la cuarta era un estado: «Entregado». Al
-   lado de «Avisar por WhatsApp» parecía que se contradecían: si pone
-   entregado, ¿a quién aviso? No se contradecían; lo que fallaba es que
-   una de las cuatro no se leía como un botón. */
+/* EL BOTÓN NOMBRA LO QUE HACES, NO EL ESTADO AL QUE VA (12/10/2026).
+   «Entregado» al lado de «Avisar» parecía contradecirse: si pone
+   entregado, ¿a quién aviso? */
 const ETIQUETA = { confirmado: 'Empezar', preparando: 'Ya está lista',
                    listo: 'Se la ha llevado' };
-
-/* Los estados cuyo botón NO es la acción principal de la tarjeta. Hoy
-   solo el de preparación: ahí el botón es la excepción —decir que ya
-   está antes de hora—, no lo que toca. Lo que toca es esperar. */
-const SECUNDARIO = ['preparando'];
+/* Y cómo se cuenta después, para poder deshacerlo. */
+const HECHO = { preparando: 'empezado', listo: 'ya está listo',
+                entregado: 'se lo ha llevado', confirmado: 'por empezar' };
 const DESHACER = { preparando: 'confirmado', listo: 'preparando', entregado: 'listo' };
 
 /* ---------- cuota editable ---------- */
 
-function cuotaDe(minuto) {
-  const t = P.cuotas.find((x) => minuto >= x.desde && minuto < x.hasta);
-  return t ? t.unidades : 0;
+/* Cambia cuánto horno hay para la web SIN tocar los pedidos: los ya
+   aceptados siguen en pie, y lo que el pizzero ha movido, donde lo dejó. */
+function releerCuotas() {
+  P.cuotas = H.cuotas();
+  P.franjas.forEach((f) => {
+    f.cuota = P.cuotas.find((t) => f.inicio >= t.desde && f.inicio < t.hasta).unidades;
+  });
 }
 
 function regenerar() {
-  if (!P.cuotas) P.cuotas = H.HORNO.cuotaWeb.map((t) => ({ ...t }));
-  P.franjas = H.generarFranjas(P.dia, P.semilla).map((f) => ({ ...f, cuota: cuotaDe(f.inicio) }));
-  // la ocupación sembrada no puede superar una cuota que se haya bajado
-  P.franjas.forEach((f) => { f.ocupadas = Math.min(f.ocupadas, f.cuota); });
+  P.cuotas = H.cuotas();
+  P.franjas = H.generarFranjas(P.dia, P.semilla);
+  P.ultimo = null;
   P.pedidos = generarPedidos().map((p) => recolocar({ ...p }));
+  traerDeLaWeb();
+}
+
+/* LOS PEDIDOS DE VERDAD —los que haces tú en la web— entran en el mismo
+   tablero que los simulados. Se traen aparte y no con `regenerar()`
+   porque eso volvería a colocar los que el pizzero ya ha movido. */
+const DE_WEB = { confirmado: 'confirmado', masa: 'preparando', horno: 'preparando',
+                 listo: 'listo', recogida: 'entregado' };
+const A_WEB = { confirmado: 'confirmado', preparando: 'masa',
+                listo: 'listo', entregado: 'recogida' };
+
+function traerDeLaWeb() {
+  window.Pedidos.madurar(P.ahora);
+  const web = window.Pedidos.deLaNoche(P.dia, P.semilla).map((p) => ({
+    ...p, estado: DE_WEB[p.estado] || 'confirmado', web: true, aMano: true }));
+  P.pedidos = P.pedidos.filter((p) => !p.web).concat(web);
+  P.franjas.forEach((f) => {
+    f.ocupadas = Math.min(f.cuota, f.sembradas
+      + window.Pedidos.ocupan(P.dia, P.semilla, f.inicio));
+  });
 }
 
 /* ============================================================
@@ -238,16 +252,13 @@ function regenerar() {
    ============================================================ */
 
 function render() {
+  traerDeLaWeb();
   madurar();
   pintarPreparacion();
   pintarEstado();
-  pintarCarga();
   pintarTablero();
-  pintarControles();
-  pintarCuotas();
   pintarHorario();
   pintarCarta();
-  pintarPromos();
   pintarCanal();
   /* La línea de abajo del panel de demo la escribe cada pantalla: la
      web cuenta franjas ofrecibles y aquí se cuentan pedidos. */
@@ -264,73 +275,231 @@ function pintarPreparacion() {
 }
 
 function pintarEstado() {
-  const enMarcha = P.pedidos.filter((p) => p.estado === 'preparando').length;
-  const listos = P.pedidos.filter((p) => p.estado === 'listo').length;
-  $('#p-estado').textContent = (P.pausado ? 'PEDIDOS EN PAUSA · ' : 'EN SERVICIO · ')
-    + H.formatoHora(P.ahora) + ' · ' + enMarcha + ' en preparación · '
-    + listos + ' esperando recogida';
+  $('#p-hora').textContent = H.formatoHora(P.ahora);
+  $('#c-pausa').textContent = P.pausado ? 'Reanudar web' : 'Pausar web';
+  $('#p-estado').textContent = P.pausado
+    ? 'Web en pausa: no entran pedidos nuevos. Los confirmados siguen en pie.' : '';
 }
 
-/* 1 · El horno ahora: la franja en curso y las tres siguientes. */
-function pintarCarga() {
-  const proximas = P.franjas
-    .filter((f) => f.inicio >= P.ahora - H.HORNO.granularidadMin)
-    .slice(0, 5);
-
-  $('#p-carga').innerHTML = proximas.length ? proximas.map((f) => {
-    const libres = H.libresDe(f);
-    const pct = Math.round((f.ocupadas / f.cuota) * 100);
-    // La franja en curso es aquella cuya ventana de recogida contiene la hora actual.
-    const enCurso = f.inicio > P.ahora - H.HORNO.granularidadMin && f.inicio <= P.ahora;
-    return `<div class="fila fila--franja${enCurso ? ' fila--sel' : ''}">
-      <div><strong>${H.formatoHora(f.inicio)}</strong>${enCurso ? ' <span class="tag">en curso</span>' : ''}
-        <div class="nota">${uds(f.ocupadas)} de ${f.cuota} reservadas por web · ${libre(libres)}</div></div>
-      <div class="fila__acc"><span class="barra" style="--pct:${pct}%"></span>
-        <span class="badge">${pct}%</span></div>
-    </div>`;
-  }).join('') : '<p class="nota">No quedan franjas por delante esta noche.</p>';
+/* Qué sección se ve. Manda la dirección, no una variable: así recargar
+   o usar «atrás» hace lo que se espera. */
+const VISTAS = ['pedidos', 'carta', 'horario', 'resultados'];
+function pintarVista() {
+  const pedida = location.hash.slice(1);
+  const vista = VISTAS.includes(pedida) ? pedida : 'pedidos';
+  document.querySelectorAll('[data-vista]').forEach((x) => { x.hidden = x.dataset.vista !== vista; });
+  document.querySelectorAll('.cab__nav [data-ir]').forEach((a) => {
+    if (a.dataset.ir === vista) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
 }
 
-/* 2 · Tablero */
+/* 2 · PEDIDOS · «Lo que toca» (propuesta elegida por Mery, 2/01/2027).
+
+   Quien está en el horno tiene una sola pregunta: ¿cuál empiezo ahora?
+   La contesta el bloque de arriba. Los demás van en cola por hora; al
+   lado, lo que está en marcha y lo que espera en el mostrador. */
+const empezarA = (p) => p.franja - H.HORNO.minutosDePedido;
+const minutos = (n) => `${n} min`;
+
 function pintarTablero() {
-  $('#p-tablero').innerHTML = COLUMNAS.map((col) => {
-    let dentro = P.pedidos
-      .filter((p) => col.estados.includes(p.estado))
-      .sort((a, b) => a.franja - b.franja);
+  const en = (estado) => P.pedidos.filter((p) => p.estado === estado)
+    .sort((a, b) => a.franja - b.franja);
+  const todos = en('confirmado');
+  /* El que acaba de entrar por la web se ve siempre, sea para la hora
+     que sea: es justo lo que se viene a comprobar aquí. */
+  const nuevos = todos.filter((p) => p.web || p.franja <= P.ahora + HORIZONTE_MIN);
+  const masTarde = todos.length - nuevos.length;
+  const marcha = en('preparando');
+  // Primero a quien no se ha avisado: es lo que falta por hacer.
+  const listos = en('listo').sort((a, b) => !!a.avisado - !!b.avisado);
+  const [toca, ...cola] = nuevos;
 
-    let masTarde = 0;
-    if (col.id === 'nuevos') {
-      const limite = P.ahora + HORIZONTE_MIN;
-      masTarde = dentro.filter((p) => p.franja > limite).length;
-      dentro = dentro.filter((p) => p.franja <= limite);
-    }
-
-    return `<div class="columna">
-      <h3>${col.titulo} <span class="badge">${dentro.length}</span></h3>
-      ${dentro.length ? dentro.map((p) => tarjetaPedido(p)).join('')
-                      : '<p class="nota">Vacío.</p>'}
-      ${masTarde ? `<p class="nota">Y ${masTarde} ${masTarde === 1 ? 'pedido' : 'pedidos'}
-         más adelante esta noche. Aparecen ${HORIZONTE_MIN} minutos antes de su hora.</p>` : ''}
-    </div>`;
-  }).join('') + bloqueEntregados();
+  const foco = focoEn($('#p-tablero'));
+  $('#p-tablero').innerHTML = `
+    <nav class="resumen" aria-label="Ir a">
+      <button type="button" data-salto="z-marcha"><b>${marcha.length}</b> en marcha</button>
+      <button type="button" data-salto="z-listos"><b>${listos.length}</b> ${listos.length === 1 ? 'listo' : 'listos'}</button>
+      <button type="button" data-salto="z-cola"><b>${cola.length}</b> después</button>
+    </nav>
+    <div class="turno">
+      <div class="turno__toca">${bloqueToca(toca, masTarde)}${bloqueUltimo()}</div>
+      <div class="turno__lado">
+        <section class="zona" id="z-marcha"><h2>En marcha <span>${marcha.length}</span></h2>
+          ${marcha.map(filaMarcha).join('') || '<p class="zona__nada">Nada en marcha.</p>'}</section>
+        <section class="zona" id="z-listos"><h2>En el mostrador <span>${listos.length}</span></h2>
+          ${listos.map(filaListo).join('') || '<p class="zona__nada">Nadie por recoger.</p>'}</section>
+      </div>
+      <section class="zona turno__cola" id="z-cola"><h2>Después <span>${cola.length}</span></h2>
+        ${bloqueCola(cola)}
+        ${masTarde ? `<p class="zona__mas">Más tarde: <strong>${masTarde} ${masTarde === 1
+          ? 'pedido' : 'pedidos'}</strong>. ${masTarde === 1 ? 'Aparece' : 'Aparecen'} ${HORIZONTE_MIN} minutos antes de su hora.</p>` : ''}
+      </section>
+    </div>` + bloqueEntregados();
+  devolverFoco($('#p-tablero'), foco);
 
   /* QUE NO SE CIERRE EN LA CARA (12/10/2026, lo vio Mery). Cada clic
-     repinta el tablero entero, y un `<details>` recién pintado nace
-     cerrado: deshacer una entrega plegaba la lista de golpe, el panel
-     se acortaba diecisiete filas y la pantalla acababa en otro sitio.
-     Se leía como «me lleva arriba del todo».
-
-     Mismo fallo que tenían las categorías de la carta y mismo arreglo:
-     el panel se acuerda de lo que está abierto. Si aparece un tercer
-     desplegable, esto se repite —y entonces tocará sacarlo a una
-     función en vez de copiarlo una tercera vez. */
+     repinta el tablero, y un `<details>` recién pintado nace cerrado. */
   const lista = document.querySelector('.entregados');
   if (lista) lista.addEventListener('toggle', () => { P.entregadosAbierto = lista.open; });
 
-  document.querySelectorAll('[data-avanzar]').forEach((b) =>
-    b.addEventListener('click', () => mover(b.dataset.avanzar, SIGUIENTE)));
-  document.querySelectorAll('[data-deshacer]').forEach((b) =>
-    b.addEventListener('click', () => mover(b.dataset.deshacer, DESHACER)));
+  const alPulsar = (dato, hacer) => document.querySelectorAll(`#p-tablero [data-${dato}]`)
+    .forEach((b) => b.addEventListener('click', () => hacer(b.dataset[dato])));
+  alPulsar('avanzar', (ref) => mover(ref, SIGUIENTE));
+  alPulsar('avisar', avisar);
+  alPulsar('deshacer', (ref) => mover(ref, DESHACER));
+  alPulsar('ultimo', deshacerUltimo);
+  alPulsar('salto', (id) => document.getElementById(id).scrollIntoView());
+}
+
+/* Repintar destruye el botón que se acaba de pulsar, y con teclado eso
+   te manda al principio de la página. Se vuelve al mismo botón; si el
+   pedido ha cambiado de sitio, al bloque de lo que toca. Por eso se mira
+   también lo que dice el botón: tras «Empezar», el mismo pedido tiene otro
+   que dice «Ya está lista», y pulsar Intro dos veces lo terminaría. */
+function focoEn(caja) {
+  const a = document.activeElement;
+  if (!a || !caja.contains(a)) return null;
+  const d = ['avanzar', 'avisar', 'deshacer', 'salto', 'precio', 'agotar', 'mas', 'promo', 'promoValor']
+    .find((x) => a.dataset[x]);
+  const linea = a.closest('.linea');
+  return { donde: d ? `[data-${d.replace('V', '-v')}="${a.dataset[d]}"]` : '',
+    dice: a.dataset.avanzar && a.textContent, linea: linea && linea.id };
+}
+function devolverFoco(caja, foco) {
+  if (!foco) return;
+  const mismo = foco.donde && [...caja.querySelectorAll(foco.donde)].find((x) => x.offsetWidth);
+  const b = mismo && (!foco.dice || mismo.textContent === foco.dice) ? mismo
+    // «Deshacer» y «Devolver» desaparecen al pulsarse: se queda en su línea.
+    : foco.linea ? caja.querySelector(`#${foco.linea} .precio`) : caja.querySelector('.toca h2');
+  if (b) b.focus({ preventScroll: true });
+}
+
+const lineas = (p) => p.items.map((i) => {
+  const cambios = cambiosDe(i);
+  return (i.cantidad > 1 ? i.cantidad + '× ' : '') + textoSeguro(i.nombre)
+    + (cambios ? ` <strong class="cambio">${textoSeguro(cambios)}</strong>` : '');
+});
+const notaDe = (p) => (p.nota ? `<p class="aviso-nota"><strong>Nota:</strong> ${textoSeguro(p.nota)}</p>` : '');
+const sello = (p) => (p.web ? '<span class="sello">Recién pedido en la web</span>' : '');
+const boton = (p, clase = '') => `<button type="button" class="bt ${clase}" data-avanzar="${p.ref}"
+  aria-label="${ETIQUETA[p.estado]}: pedido de ${textoSeguro(p.nombre)}">${ETIQUETA[p.estado]}</button>`;
+
+function bloqueToca(p, masTarde) {
+  if (!p) {
+    return `<section class="toca toca--nada"><h2 tabindex="-1">Nada por empezar</h2>
+      <p>${masTarde ? 'Los siguientes aparecen ' + HORIZONTE_MIN + ' minutos antes de su hora.'
+        : 'No quedan pedidos esta noche.'}</p></section>`;
+  }
+  /* El coral es del botón que TOCA. Si aún no es la hora, el pedido se
+     enseña igual de grande pero el botón no mete prisa. */
+  const tarde = P.ahora - empezarA(p);
+  return `<section class="toca${p.web ? ' pedido--web' : ''}">
+    <div class="toca__cab"><h2 tabindex="-1">${tarde >= 0 ? 'Ahora toca' : 'Lo siguiente'}</h2>
+      ${tarde > 0 ? `<span class="tarde">${minutos(tarde)} tarde</span>` : ''}
+      ${tarde < 0 ? `<span>Empezar a las ${H.formatoHora(empezarA(p))}, en ${minutos(-tarde)}</span>` : ''}
+      ${sello(p)}</div>
+    <strong class="toca__hora">${H.formatoHora(p.franja)}</strong>
+    <div class="toca__que"><ul>${lineas(p).map((l) => `<li>${l}</li>`).join('')}</ul>
+      <p>${textoSeguro(p.nombre)} · ${p.ref}</p>${notaDe(p)}</div>
+    ${boton(p, tarde >= 0 ? 'bt--toca' : '')}
+  </section>`;
+}
+
+/* La cola, agrupada por hora de recogida. Los cuadros son los huecos de
+   horno de la web en esa franja; un calzone llena uno y medio. */
+function bloqueCola(cola) {
+  if (!cola.length) return '<p class="zona__nada">No hay más en cola.</p>';
+  return [...new Set(cola.map((p) => p.franja))].map((hora) => {
+    const f = P.franjas.find((x) => x.inicio === hora);
+    const cuadros = f ? `<span class="huecos" role="img" aria-label="${uds(f.ocupadas)} de ${f.cuota} huecos de horno">${
+      Array.from({ length: f.cuota }, (_, k) =>
+        `<i style="--l:${Math.round(Math.max(0, Math.min(1, f.ocupadas - k)) * 100)}%"></i>`).join('')}</span>` : '';
+    return `<div class="tanda">
+      <div class="tanda__hora"><strong>${H.formatoHora(hora)}</strong>${cuadros}
+        <span>Empezar a<br>las ${H.formatoHora(hora - H.HORNO.minutosDePedido)}</span></div>
+      <div>${cola.filter((p) => p.franja === hora).map((p) => `
+        <div class="espera${p.web ? ' pedido--web' : ''}">
+          <div><strong>${textoSeguro(p.nombre)}</strong> <span class="nota">${p.ref}</span> ${sello(p)}
+            <p>${lineas(p).join(' + ')}</p>${notaDe(p)}</div>
+          ${boton(p)}</div>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function filaMarcha(p) {
+  const total = H.HORNO.minutosDePedido;
+  const quedan = Math.min(total, Math.max(0, (p.desde == null ? P.ahora : p.desde) + total - P.ahora));
+  return `<div class="ficha${p.web ? ' pedido--web' : ''}">
+    <div class="ficha__cab"><strong>${textoSeguro(p.nombre)}</strong>
+      <span class="nota">${p.ref} · recoge a las ${H.formatoHora(p.franja)}</span>
+      <span class="ficha__num">${quedan} <small>min</small></span></div>
+    <p>${lineas(p).join(' + ')}</p>${notaDe(p)}
+    <div class="avance" aria-hidden="true"><i style="width:${Math.round((1 - quedan / total) * 100)}%"></i></div>
+    <p class="nota">Estará a las ${H.formatoHora(P.ahora + quedan)}</p>
+    ${boton(p)}
+  </div>`;
+}
+
+function filaListo(p) {
+  const espera = P.ahora - p.franja;
+  const hace = Math.max(0, P.ahora - p.avisado);
+  return `<div class="ficha${p.web ? ' pedido--web' : ''}">
+    <div class="ficha__cab"><strong>${textoSeguro(p.nombre)}</strong>
+      <span class="nota">${p.ref} · ${!p.avisado ? 'sin avisar'
+        : hace ? `avisado hace ${minutos(hace)}` : 'avisado ahora'}</span>
+      <span class="ficha__num"><small>A cobrar</small> ${eur(p.total)}</span></div>
+    <p>${lineas(p).join(' + ')}</p>
+    ${espera > H.HORNO.umbralRetrasoMin ? `<p><span class="tarde">Lleva ${minutos(espera)} esperando</span></p>` : ''}
+    ${p.avisado ? `<p class="pedido__aviso" role="status"><strong>WhatsApp · simulado, no se envía</strong><br>
+      Hola ${textoSeguro(p.nombre)}, tu pedido ${p.ref} ya está listo. Te esperamos. — Puti Di Madre</p>` : ''}
+    <div class="ficha__dos">
+      <button type="button" class="bt ${p.avisado ? '' : 'bt--toca'}" data-avisar="${p.ref}"
+        aria-label="${p.avisado ? 'Avisar otra vez' : 'Avisar por WhatsApp'} a ${textoSeguro(p.nombre)}">${
+        p.avisado ? 'Avisar otra vez' : 'Avisar'}</button>
+      ${boton(p)}</div>
+  </div>`;
+}
+
+/* DESHACER LO ÚLTIMO, arriba y siempre en el mismo sitio. Con prisa y
+   los dedos sucios se pulsa el de al lado, y buscar dónde ha ido a parar
+   el pedido es justo lo que no hay tiempo de hacer. */
+function bloqueUltimo() {
+  const u = P.ultimo;
+  const p = u && P.pedidos.find((x) => x.ref === u.ref);
+  if (!p || p.estado !== u.a) return '';   // ya lo ha movido el reloj o el cliente
+  return `<p class="ultimo" role="status">Pedido de ${textoSeguro(p.nombre)}: ${HECHO[u.a]}.
+    <button type="button" data-ultimo="${p.ref}">Deshacer</button></p>`;
+}
+function deshacerUltimo() {
+  const u = P.ultimo;
+  const p = P.pedidos.find((x) => x.ref === u.ref);
+  P.ultimo = null;
+  if (p) {
+    Object.assign(p, { estado: u.de, desde: u.desde, aMano: u.aMano });
+    if (p.web) window.Pedidos.cambiar(p.ref, { estado: A_WEB[u.de], desde: u.desde });
+  }
+  render();
+}
+
+/* EL AVISO SE ENSEÑA, NO SE ENVÍA (2/01/2027). Abría un chat de WhatsApp
+   de verdad con un teléfono inventado, que podía ser el de alguien. En
+   la demo se lee el mensaje que recibiría el cliente y ya está. */
+function avisar(ref) {
+  const p = P.pedidos.find((x) => x.ref === ref);
+  // Se guarda la hora, no un sí: hace falta saber cuánto hace.
+  if (p) { p.avisado = P.ahora; if (p.web) window.Pedidos.cambiar(ref, { avisado: P.ahora }); }
+  render();
+}
+
+/* Lo que el cliente le ha cambiado a la pizza y lo que ha escrito. Es lo
+   que cocina necesita leer, y los simulados no lo llevan. */
+const textoSeguro = (t) => String(t).replace(/[&<>"]/g, (c) =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function cambiosDe(i) {
+  return [...Object.values(i.opciones || {}),
+          ...(i.sin || []).map((x) => 'sin ' + x.toLowerCase()),
+          ...(i.extras || []).map((e) => '+ ' + e.nombre.toLowerCase())].join(' · ');
 }
 
 /* Un solo sitio donde un pedido cambia de estado a mano, porque las dos
@@ -342,9 +511,15 @@ function pintarTablero() {
 function mover(ref, mapa) {
   const p = P.pedidos.find((x) => x.ref === ref);
   if (p) {
-    p.estado = mapa[p.estado] || p.estado;
+    const { estado: de, desde, aMano } = p;
+    p.estado = mapa[de] || de;
+    P.ultimo = { ref, de, a: p.estado, desde, aMano };
     if (p.estado === 'preparando') p.desde = P.ahora;
     p.aMano = true;
+    if (p.web) {
+      window.Pedidos.cambiar(ref, { estado: A_WEB[p.estado],
+        desde: p.estado === 'preparando' ? p.desde : null });
+    }
   }
   render();
 }
@@ -364,8 +539,7 @@ function mover(ref, mapa) {
      «No se la ha llevado»  → un hecho suelto, y encima uno que
                               contradecía el título de la lista.
      «Devolver a listos»    → nombra la acción, sí, pero con MI palabra:
-                              «listos» es el nombre de una columna de
-                              esta pantalla, no algo que exista en la
+                              «listos» no es algo que exista en la
                               tienda.
      «Pedido no recogido»   → el de Mery, y es el que gana.
 
@@ -378,76 +552,623 @@ function bloqueEntregados() {
     .sort((a, b) => b.franja - a.franja);
   if (!hechos.length) return '';
   return `<details class="entregados"${P.entregadosAbierto ? ' open' : ''}>
-    <summary>Entregados esta noche <span class="badge">${hechos.length}</span></summary>
+    <summary>Entregados hoy <span class="badge">${hechos.length}</span></summary>
     <div class="entregados__lista">
     ${hechos.map((p) => `<div class="fila">
       <div><strong>${H.formatoHora(p.franja)}</strong>
-        <span class="nota">${p.ref} · ${p.nombre} · ${eur(p.total)}</span></div>
+        <span class="nota">${p.ref} · ${textoSeguro(p.nombre)} · ${eur(p.total)}</span></div>
       <div class="fila__acc">
-        <button type="button" data-deshacer="${p.ref}">Pedido no recogido</button></div>
+        <button type="button" data-deshacer="${p.ref}"
+          aria-label="Pedido no recogido: ${textoSeguro(p.nombre)}, ${p.ref}">Pedido no recogido</button></div>
     </div>`).join('')}
     </div>
   </details>`;
 }
 
-function tarjetaPedido(p) {
-  const tarde = p.estado === 'listo' && P.ahora > p.franja + H.HORNO.umbralRetrasoMin;
-  // A qué hora estará el que se está preparando, y cuánto le queda.
-  const lista = p.estado === 'preparando' && p.desde != null
-    ? p.desde + H.HORNO.minutosDePedido : null;
-  const quedan = lista === null ? 0 : Math.max(0, lista - P.ahora);
-  const texto = encodeURIComponent(
-    `Hola ${p.nombre}, tu pedido ${p.ref} ya está listo. Te esperamos. — Puti Di Madre`);
-  return `<div class="pedido${tarde ? ' pedido--tarde' : ''}">
-    <div class="pedido__cab">
-      <strong>${H.formatoHora(p.franja)}</strong>
-      <span class="nota">${p.ref} · ${p.nombre}</span>
+/* 3 · HORARIO · «La semana» (propuesta elegida por Mery, 2/01/2027).
+
+   Todo sobre la misma línea de horas: cuándo se abre, cuándo se descuenta
+   y cuánto horno se da. Se toca un día, un descuento o el horno, y se
+   cambia en su ficha: al lado en el ordenador, en la hoja en el móvil.
+
+   Lo que se elige se guarda en Negocio, y `horno.js` lo lee por encima de
+   su tabla de fábrica: arrastra las franjas, la tabla del local, la
+   pregunta frecuente y la ficha de las IA sin que nadie los toque.
+
+   LA LÍNEA EMPIEZA Y ACABA DONDE HAY CUOTA DE HORNO, y las horas que se
+   pueden elegir también. Ofrecer una hora sin cuota es ofrecer un hueco
+   que no existe: pasó al abrir el mediodía. */
+const ANCHO = window.matchMedia('(min-width: 901px)');
+const PASO = H.HORNO.granularidadMin;
+const EJE = { desde: H.HORNO.cuotaWeb[0].desde, hasta: H.HORNO.cuotaWeb[H.HORNO.cuotaWeb.length - 1].hasta };
+const enEje = (t) => ((t - EJE.desde) / (EJE.hasta - EJE.desde)) * 100;
+const tramoEje = (a, b) => `left:${enEje(a)}%;width:${enEje(b) - enEje(a)}%`;
+const deA = (a, b) => `${H.formatoHora(a)} – ${H.formatoHora(b)}`;
+const laHora = (t) => (H.formatoHora(t).startsWith('01') || H.formatoHora(t).startsWith('13') ? 'la ' : 'las ') + H.formatoHora(t);
+const enPlural = (clave) => { const n = H.etiquetaDe(clave).toLowerCase(); return n.endsWith('s') ? n : n + 's'; };
+const descuentos = () => window.Promos.promosVigentes().filter((p) => p.tipo === 'porcentaje');
+const elegido = () => {
+  const s = P.elegido;
+  // El descuento que se acaba de borrar ya no se puede enseñar.
+  return !s || (s.que === 'desc' && !descuentos().some((d) => d.id === s.id)) ? { que: 'dia', id: P.dia } : s;
+};
+
+function estadoDelDia() {
+  const cfg = H.dias()[P.dia];
+  const recibe = cfg && !P.pausado && P.ahora + H.HORNO.antelacionMinimaMin <= cfg.ultimaFranja;
+  const titulo = !cfg ? 'Hoy cerrado'
+    : P.ahora < cfg.abre ? `Hoy se abre a ${laHora(cfg.abre)}`
+      : P.ahora < cfg.ultimaFranja + PASO ? `Abierto hasta ${laHora(cfg.ultimaFranja + PASO)}` : 'Cerrado por hoy';
+  return { titulo, web: P.pausado ? 'La web está en pausa.' : recibe ? 'La web recibe pedidos.' : 'La web ya no recibe pedidos hoy.' };
+}
+
+function filaDia(clave, sel) {
+  const cfg = H.dias()[clave], nombre = H.etiquetaDe(clave), hoy = clave === P.dia;
+  const fin = cfg && cfg.ultimaFranja + PASO, horas = cfg && deA(cfg.abre, fin);
+  // Un tramo corto no da para su texto: la hora se escribe al lado.
+  const corto = cfg && fin - cfg.abre < 240;
+  const ahora = hoy && P.ahora >= EJE.desde && P.ahora <= EJE.hasta;
+  return `<button type="button" class="dia" id="h-dia-${clave}" data-elige="dia" data-id="${clave}"
+      aria-pressed="${sel.que === 'dia' && sel.id === clave}" aria-label="${nombre}${hoy ? ', hoy' : ''}: ${cfg ? 'de ' + horas.replace('–', 'a') : 'cerrado'}">
+    <span class="dia__n"><b>${nombre.slice(0, 3)}</b><i>${nombre.slice(3)}</i></span>
+    <span class="pista">${cfg
+      ? `<span class="tramo" style="${tramoEje(cfg.abre, fin)}">${corto ? '' : horas}</span>
+        ${corto ? `<span class="tramo__fuera" style="${enEje(fin) > 60 ? `right:${100 - enEje(cfg.abre)}%` : `left:${enEje(fin)}%`}">${horas}</span>` : ''}`
+      : '<span class="tramo tramo--no">Cerrado</span>'}
+      ${ahora ? `<span class="ahora" style="left:${enEje(P.ahora)}%"></span>` : ''}</span>
+  </button>`;
+}
+
+function filaDescuentos(sel) {
+  const todos = descuentos().sort((a, b) => a.ventana.desde - b.ventana.desde);
+  const puesto = (d) => `data-elige="desc" data-id="${d.id}" aria-pressed="${sel.que === 'desc' && sel.id === d.id}"`;
+  /* Encendidos no se pisan nunca; apagados sí pueden. Por eso la línea
+     lleva solo los encendidos. En el móvil 30 minutos son 12 px, que no
+     hay dedo que los acierte: se toca la lista de debajo. */
+  const cabe = (d) => ANCHO.matches && d.activa && d.ventana.hasta - d.ventana.desde >= 30;
+  return `<div class="alin"><strong class="alin__n">Descuentos</strong><div>
+      <div class="pista">${todos.filter((d) => d.activa).map((d) => (cabe(d)
+        ? `<button type="button" class="tramo tramo--desc" id="h-desc-${d.id}" ${puesto(d)} style="${tramoEje(d.ventana.desde, d.ventana.hasta)}"
+            aria-label="Descuento del ${d.valor} %, de ${deA(d.ventana.desde, d.ventana.hasta).replace('–', 'a')}">−${d.valor}%</button>`
+        : `<span class="tramo tramo--desc" style="${tramoEje(d.ventana.desde, d.ventana.hasta)}"></span>`)).join('')}</div>
+      <div class="descs">${todos.filter((d) => !cabe(d)).map((d) => `<button type="button" class="desc${d.activa ? '' : ' desc--no'}"
+          id="h-desc-${d.id}" ${puesto(d)}><strong>−${d.valor} %</strong> ${deA(d.ventana.desde, d.ventana.hasta)}${d.activa ? '' : ' · Apagado'}</button>`).join('')}
+        <button type="button" class="enlace" id="promo-add">+ Añadir descuento</button></div>
+    </div></div>`;
+}
+
+function filaHorno(sel) {
+  const total = H.HORNO.capacidadFisicaPorFranja;
+  return `<div class="alin"><strong class="alin__n">Horno para la web</strong><div>
+      <button type="button" class="pista pista--horno" id="h-horno" data-elige="horno" aria-pressed="${sel.que === 'horno'}"
+        aria-label="Horno para la web: cambiar los huecos de cada tramo">${P.cuotas.map((t) => `
+        <span class="tramo" style="${tramoEje(t.desde, t.hasta)}"><span>${t.unidades}<small> de ${total}</small></span>
+          <span class="huecos">${Array.from({ length: total }, (_, i) => `<i style="--l:${i < t.unidades ? 100 : 0}%"></i>`).join('')}</span></span>`).join('')}
+      </button>
+      <p class="nota">Huecos para la web, de ${total}. El resto queda para quien entra por la puerta.</p>
+    </div></div>`;
+}
+
+/* ---------- la ficha: lo que se está cambiando ---------- */
+
+const listaHoras = (sel, desde, hasta) => {
+  let o = '';
+  for (let t = desde; t <= hasta; t += PASO) o += `<option value="${t}"${t === sel ? ' selected' : ''}>${H.formatoHora(t)}</option>`;
+  return o;
+};
+const elMal = () => `<p class="hoja__mal" role="alert">${P.avisoHorario || ''}</p>`;
+
+function fichaDia(clave) {
+  const cfg = H.dias()[clave], nombre = H.etiquetaDe(clave);
+  return [nombre, `${cfg ? `<div class="hoja__dos hoja__dos--igual">
+      <label>Abre <select id="h-abre" data-abre="${clave}">${listaHoras(cfg.abre, EJE.desde, EJE.hasta - PASO)}</select></label>
+      <label>Cierra <select id="h-cierra" data-cierra="${clave}">${listaHoras(cfg.ultimaFranja + PASO, EJE.desde + PASO, EJE.hasta)}</select></label>
+    </div>${elMal()}
+    <p class="nota">La última recogida es a ${laHora(cfg.ultimaFranja)}. Se guarda al momento.</p>`
+    : '<p class="nota">Cerrado. La web no ofrece ninguna hora este día.</p>'}
+    <button type="button" class="bt" id="h-cerrar" data-cerrar-dia="${clave}">${cfg ? 'Cerrar' : 'Abrir'} los ${enPlural(clave)}</button>
+    ${window.Negocio.horario() ? `<button type="button" class="bt" id="h-reset">Volver al horario de siempre</button>
+      <p class="nota">Vuelve la semana entera, no solo este día.</p>` : ''}`];
+}
+
+function fichaDescuento(id) {
+  const d = descuentos().find((x) => x.id === id), ojo = window.Promos.avisoDeCriterio(d);
+  return [`Descuento del ${d.valor} %`, `<div class="hoja__dos hoja__dos--igual">
+      <label>Desde <select id="h-desde" data-desde="${id}">${listaHoras(d.ventana.desde, EJE.desde, EJE.hasta - PASO)}</select></label>
+      <label>Hasta <select id="h-hasta" data-hasta="${id}">${listaHoras(d.ventana.hasta, EJE.desde + PASO, EJE.hasta)}</select></label>
     </div>
-    <ul class="pedido__items">
-      ${p.items.map((i) => `<li>${i.cantidad}× ${i.nombre}</li>`).join('')}
-    </ul>
-    <div class="nota">${uds(p.coste)} ud. de horno · ${eur(p.total)} a cobrar</div>
-    ${lista !== null ? `<div class="pedido__prep">En preparación.
-       Estará <strong>a las ${H.formatoHora(lista)}</strong>${quedan
-         ? ` · le quedan ${quedan} ${quedan === 1 ? 'minuto' : 'minutos'}`
-         : ' · ya mismo'}.</div>` : ''}
-    ${tarde ? '<div class="nota"><strong>Lleva esperando. Avísale otra vez.</strong></div>' : ''}
-    <div class="fila__acc">
-      ${p.estado === 'listo'
-        /* Primero avisar y después entregar, en ese orden: cuando una
-           pizza entra en esta columna lo que toca es llamar al cliente;
-           llevársela pasa cinco minutos después, cuando aparece. El
-           botón de avisar iba el segundo y se leía como alternativa. */
-        ? `<a href="https://wa.me/${TELEFONO_LOCAL}?text=${texto}" target="_blank"
-             rel="noopener"><button type="button">Avisar por WhatsApp</button></a>` : ''}
-      <button type="button" data-avanzar="${p.ref}"${SECUNDARIO.includes(p.estado)
-        ? ' class="pedido__sec"' : ''}>${ETIQUETA[p.estado]}</button>
-    </div>
+    <label>Descuento <select id="h-valor" data-promo-valor="${id}">${window.Promos.VALORES_DESCUENTO
+      .map((v) => `<option value="${v}"${v === d.valor ? ' selected' : ''}>−${v} %</option>`).join('')}</select></label>
+    ${elMal()}
+    ${ojo ? `<p class="aviso-nota">${ojo}</p>` : ''}
+    <p class="nota">${d.activa ? 'Encendido: la web lo enseña en esas horas, todos los días.' : 'Apagado: la web no lo enseña.'}</p>
+    <button type="button" class="bt" id="h-enciende" data-promo="${id}">${d.activa ? 'Apagar' : 'Encender'}</button>
+    ${d.delLocal ? `<button type="button" class="bt" id="h-borra" data-promo-borrar="${id}">Borrar</button>` : ''}`];
+}
+
+function fichaHorno() {
+  const total = H.HORNO.capacidadFisicaPorFranja;
+  return ['Horno para la web', `<p class="nota">Igual todos los días. Huecos cada ${PASO} minutos, de ${total}; el resto, para la puerta. La web lo ofrece al momento.</p>
+    <div>${P.cuotas.map((t, i) => { const h = deA(t.desde, t.hasta); return `<div class="cuota"><span>${h}</span>
+      <span class="paso"><button type="button" id="h-menos-${i}" data-cuota="${i}" data-d="-1" aria-label="Un hueco menos, ${h}">−</button>
+        <b aria-live="polite">${t.unidades}</b>
+        <button type="button" id="h-mas-${i}" data-cuota="${i}" data-d="1" aria-label="Un hueco más, ${h}">+</button></span></div>`; }).join('')}</div>
+    <p class="nota">Bajarlos no borra ningún pedido ya hecho.</p>
+    ${Object.keys(window.Negocio.cuotas()).length ? '<button type="button" class="bt" id="h-horno-reset">Volver a los huecos de siempre</button>' : ''}`];
+}
+
+function ficha(enHoja) {
+  const s = elegido();
+  const [titulo, cuerpo] = s.que === 'desc' ? fichaDescuento(s.id) : s.que === 'horno' ? fichaHorno() : fichaDia(s.id);
+  return `<h2 id="${enHoja ? 'hoja-titulo' : 'h-titulo'}" tabindex="-1">${titulo}</h2>${cuerpo}
+    ${enHoja ? '<button type="button" class="bt" data-cerrar>Listo</button>' : ''}`;
+}
+
+function pintarHorario() {
+  const a = document.activeElement, caja = $('#p-horario'), hoja = $('#p-hoja');
+  const dentro = a && (caja.contains(a) || (P.hojaHorario && hoja.contains(a)));
+  const foco = dentro && a.id;
+  const s = elegido(), e = estadoDelDia();
+  const marcas = [];
+  for (let t = EJE.desde; t <= EJE.hasta; t += 120) marcas.push(`<span style="left:${enEje(t)}%">${H.formatoHora(t)}</span>`);
+
+  caja.innerHTML = `
+    <div class="semana__cab"><h2>${e.titulo}</h2><p>${e.web} Toca un día o un tramo para cambiarlo.</p></div>
+    <div class="semana">
+      <div class="semana__lin">
+        <div class="eje" aria-hidden="true">${marcas.join('')}</div>
+        ${H.SEMANA.map((k) => filaDia(k, s)).join('')}
+        <h2 class="semana__todos">Igual todos los días</h2>
+        ${filaDescuentos(s)}
+        ${filaHorno(s)}
+        <p class="semana__web"><strong>Así lo cuenta la web:</strong> ${H.fraseHorario()}</p>
+      </div>
+      ${ANCHO.matches ? `<aside class="hoja detalle" aria-labelledby="h-titulo"><form>${ficha(false)}</form></aside>` : ''}
+    </div>`;
+  if (P.hojaHorario) hoja.querySelector('form').innerHTML = ficha(true);
+
+  if (!dentro) return;
+  // El botón pulsado puede haber desaparecido («Borrar»): se va al título.
+  const vuelve = (foco && document.getElementById(foco)) || $(P.hojaHorario ? '#hoja-titulo' : '#h-titulo');
+  if (vuelve) vuelve.focus({ preventScroll: true });
+}
+
+function elegirEnHorario(que, id) {
+  P.elegido = { que, id }; P.avisoHorario = null;
+  pintarHorario();
+  if (ANCHO.matches) return;
+  abrirHoja(ficha(true));
+  P.hojaHorario = true;
+  $('#p-hoja').addEventListener('close', () => {
+    P.hojaHorario = false; P.avisoHorario = null;
+    pintarHorario();
+    // Lo que se tocó se ha repintado: el foco vuelve a su sitio nuevo.
+    const s = elegido(), b = document.getElementById(s.que === 'horno' ? 'h-horno' : `h-${s.que}-${s.id}`);
+    if (b) b.focus({ preventScroll: true });
+  }, { once: true });
+}
+
+/* Se escucha en las dos cajas y una sola vez: lo de dentro se repinta. */
+function conectarHorario() {
+  const N = window.Negocio, Pr = window.Promos;
+  const valor = (s) => +document.querySelector(s).value;
+  // Fuera del ciclo del evento: el nodo que lo lanza se repinta.
+  const repintar = () => setTimeout(render, 0);
+
+  const alCambiar = (ev) => {
+    const d = ev.target.dataset;
+    const dia = d.abre || d.cierra, desc = d.desde || d.hasta;
+    /* Se mandan las dos horas aunque solo se toque una: comprobar que
+       cierra después de abrir, o que dos descuentos no se pisan, necesita
+       la ventana entera. */
+    if (dia) {
+      const a = valor(`[data-abre="${dia}"]`), c = valor(`[data-cierra="${dia}"]`);
+      P.avisoHorario = c > a ? null : 'No se ha guardado: la hora de cerrar tiene que ser posterior a la de abrir.';
+      if (c > a) { N.fijarHorario(dia, { abre: a, ultimaFranja: c - PASO }); regenerar(); }
+    } else if (desc) {
+      const r = Pr.fijarVentana(desc, valor(`[data-desde="${desc}"]`), valor(`[data-hasta="${desc}"]`));
+      P.avisoHorario = r.ok ? null : 'No se ha guardado. ' + r.motivo;
+    } else if (d.promoValor) { Pr.fijarValor(d.promoValor, +ev.target.value); P.avisoHorario = null; } else return;
+    repintar();
+  };
+
+  const alPulsar = (ev) => {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    const d = b.dataset;
+    // «Listo» se repinta con la ficha: el aviso que le puso abrirHoja() se pierde.
+    if ('cerrar' in d && P.hojaHorario) { $('#p-hoja').close(); return; }
+    if (d.elige) { elegirEnHorario(d.elige, d.id); return; }
+    if (b.id === 'promo-add') { elegirEnHorario('desc', Pr.anadirDescuento()); return; }
+    if (d.cerrarDia) {
+      const k = d.cerrarDia;
+      /* Un día cerrado abre con su horario de fábrica; si nunca lo tuvo,
+         con el tramo entero que tiene cuota. */
+      const base = H.DIAS[k] || { abre: EJE.desde, ultimaFranja: EJE.hasta - PASO };
+      N.fijarHorario(k, H.dias()[k] ? null : { abre: base.abre, ultimaFranja: base.ultimaFranja });
+      regenerar();
+    } else if (b.id === 'h-reset') { N.restablecerHorario(); regenerar();
+    } else if (d.cuota) {
+      const t = P.cuotas[+d.cuota];
+      N.fijarCuota(t.desde, t.unidades + (+d.d));
+      releerCuotas();
+    } else if (b.id === 'h-horno-reset') { N.restablecerCuotas(); releerCuotas();
+    } else if (d.promo) {
+      const r = Pr.alternar(d.promo);
+      P.avisoHorario = r.error || null;
+      repintar(); return;
+    } else if (d.promoBorrar) {
+      Pr.borrarDescuento(d.promoBorrar);
+      if (P.hojaHorario) $('#p-hoja').close();
+    } else return;
+    P.avisoHorario = null;
+    repintar();
+  };
+
+  [$('#p-horario'), $('#p-hoja')].forEach((caja) => {
+    caja.addEventListener('change', alCambiar);
+    caja.addEventListener('click', alPulsar);
+  });
+  // De móvil a ordenador la ficha cambia de sitio: no puede estar en los dos.
+  ANCHO.addEventListener('change', () => { if (P.hojaHorario) $('#p-hoja').close(); pintarHorario(); });
+}
+
+/* 4 · CARTA · «La lista» (propuesta elegida por Mery, 2/01/2027).
+
+   Una línea por producto, con las dos cosas que cambian durante el turno
+   a la vista: lo que cuesta y si queda. Lo que se toca de uvas a peras
+   —el nombre, quitarlo— está detrás de los tres puntos; en el móvil,
+   al tocar el nombre.
+
+   QUITAR NO ES BORRAR: el producto sale de la carta y vuelve con un
+   toque, con su foto y sus alérgenos. Solo se borra lo que añadió el
+   local. Y AGOTADO NO ES QUITAR: sigue en la web, con su sello. */
+const conComa = (n) => n.toFixed(2).replace('.', ',');
+/* «11,90», «11.90» y «11,9 €» son el mismo precio. Lo que no se entiende
+   no se guarda: devuelve null y la línea lo dice. */
+function leerPrecio(texto) {
+  const t = String(texto).replace(/[€\s]/g, '').replace(',', '.');
+  const n = /^\d+(\.\d+)?$/.test(t) ? Math.round(+t * 100) / 100 : 0;
+  return n > 0 && n < 1000 ? n : null;
+}
+const enFrase = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1]);
+
+/* Dos opciones a la vista en el ordenador; en el móvil, solo la que está
+   puesta. Es UN botón para que con el teclado o el lector sea un gesto. */
+const conmutador = (dato, id, nombre, si, no, estaSi) =>
+  `<button type="button" class="conm" ${dato}="${id}" role="switch" aria-checked="${estaSi}"
+    aria-label="${nombre}: ${si}"><i class="${estaSi ? 'on' : ''}">${si}</i><i class="${estaSi ? '' : 'on'}">${no}</i></button>`;
+/* Con las dos a la vista, pulsar la que ya está puesta no hace nada:
+   quien pulsa «Hay» quiere que haya, no cambiar lo contrario. */
+const yaEstaba = (e) => {
+  const i = e.target.closest('i.on');
+  return !!i && [...i.parentNode.children].every((x) => x.offsetWidth > 0);
+};
+
+function lineaCarta(p) {
+  const nombre = textoSeguro(p.nombre);
+  const clases = ['linea', p.oculto || p.agotado ? 'linea--no' : '', p.agotado ? 'linea--agotado' : '',
+    p.precio !== p.precioOriginal ? 'linea--cambiada' : ''].join(' ');
+  return `<div class="${clases}" id="l-${p.id}">
+    <button type="button" class="linea__n" data-mas="${p.id}" aria-haspopup="dialog">${nombre}</button>
+    <input type="text" inputmode="decimal" class="precio" value="${conComa(p.precio)}"
+      data-precio="${p.id}" aria-label="Precio de ${nombre}, en euros" autocomplete="off">
+    ${p.oculto
+      ? `<button type="button" class="bt linea__dev" data-oculto="${p.id}" aria-label="Devolver ${nombre} a la carta">Devolver</button>`
+      : conmutador('data-agotar', p.id, nombre, 'Hay', 'Agotado', !p.agotado)}
+    <button type="button" class="linea__mas" data-mas="${p.id}" aria-haspopup="dialog" aria-label="Más opciones de ${nombre}">⋯</button>
+    ${P.avisoCarta === p.id ? '<p class="linea__d" role="alert"><strong>No se ha guardado.</strong> Escribe un precio, por ejemplo 12,50.</p>' : ''}
+    ${p.precio !== p.precioOriginal ? `<p class="linea__d">Antes ${eur(p.precioOriginal)} ·
+      <button type="button" class="enlace" data-reset="${p.id}" aria-label="Deshacer el precio de ${nombre}">Deshacer</button></p>` : ''}
+    ${p.nombre !== p.nombreOriginal && !p.anadido ? `<p class="linea__d">Antes «${textoSeguro(p.nombreOriginal)}» ·
+      <button type="button" class="enlace" data-nombre-reset="${p.id}" aria-label="Deshacer el nombre de ${nombre}">Deshacer</button></p>` : ''}
+    ${p.oculto ? '<p class="linea__d">Fuera de la carta</p>' : ''}
+    ${p.anadido ? '<p class="linea__d">Añadido por ti</p>' : ''}
   </div>`;
 }
 
-/* 3 · Controles */
-function pintarControles() {
-  const enCarta = window.Negocio.cartaVigente().categorias.flatMap((c) => c.productos);
-  $('#p-controles').innerHTML = `
-    <div class="bloque">
-      <p><button type="button" id="c-pausa">${P.pausado
-        ? 'Reanudar los pedidos web' : 'Pausar los pedidos web'}</button>
-        <span class="nota">${P.pausado
-          ? 'La web no ofrece franjas nuevas. Los pedidos ya confirmados siguen en pie.'
-          : 'Úsalo si falla un ingrediente, se rompe algo o entra una avalancha por la puerta.'}</span></p>
-    </div>
-    <div class="bloque">
-      <h3>Marcar agotado</h3>
-      <div class="agotados">
-        ${enCarta.map((p) => `<button type="button" data-agotar="${p.id}"
-          class="${p.agotado ? 'is-off' : ''}">${p.nombre}${
-          p.agotado ? ' · agotado' : ''}</button>`).join('')}
-      </div>
-      <p class="nota">No desaparece de la web: se queda en la carta con el sello
-        AGOTADA y sin botón de añadir. Se reactiva volviendo a tocarlo.</p>
-    </div>`;
+/* REGALOS Y OFERTAS: las promos que no van por horas. Las que sí van en
+   Horario. Cada una tiene un número y un sí o no. */
+const TOPES = { regalo: [1, 200], fidelidad: [2, 12], precioFijo: [0.5, 200] };
+function lineaPromo(p) {
+  const prod = p.tipo === 'precioFijo' ? window.Promos.productoDe(p) : null;
+  const [nombre, para, antes, valor] = {
+    regalo: () => ['Aceite picante', 'Gratis con un pedido grande', 'Desde', eur(p.valor).replace(',00', '')],
+    fidelidad: () => ['Bolsa de tela', 'Cartilla de cartón: un sello por pedido', 'Al pedido', p.valor],
+    precioFijo: () => [prod ? prod.nombre : p.nombre, 'A precio especial, para dar salida a un producto', 'A', eur(p.valor)],
+  }[p.tipo]();
+  const n = textoSeguro(nombre);
+  const nada = prod && p.valor >= prod.precio;
+  return `<div class="oferta">
+    <p class="oferta__n"><strong>${n}</strong>${para}</p>
+    <label>${antes} <input type="text" inputmode="decimal" class="precio" value="${valor}" autocomplete="off"
+      data-promo-valor="${p.id}" aria-label="${n}: ${antes.toLowerCase()}"></label>
+    ${conmutador('data-promo', p.id, n, 'Sí', 'No', p.activa)}
+    ${P.avisoCarta === p.id ? `<p class="linea__d" role="alert"><strong>No se ha guardado.</strong> Escribe un número entre ${
+      TOPES[p.tipo].map((x) => String(x).replace('.', ',')).join(' y ')}.</p>` : ''}
+    ${nada ? `<p class="linea__d"><strong>No rebaja nada:</strong> en la carta ya cuesta ${eur(prod.precio)}.</p>` : ''}
+  </div>`;
+}
 
+function pintarCarta(ya) {
+  const caja = $('#p-precios');
+  /* Si alguien está escribiendo un precio y entra un pedido, no se le
+     borra lo que lleva: se repinta cuando termine. */
+  const a = document.activeElement;
+  if (!ya && a && caja.contains(a) && a.tagName === 'INPUT' && a.value !== a.defaultValue) return;
+
+  const carta = window.Negocio.cartaCompleta();
+  const grupos = [...carta.categorias, { id: 'tienda', nombre: 'La tienda', productos: carta.tienda }]
+    .filter((c) => c.productos.length);
+  const todos = grupos.flatMap((c) => c.productos);
+  const agotados = todos.filter((p) => p.agotado && !p.oculto);
+  const fuera = todos.filter((p) => p.oculto).length;
+  const nombres = agotados.map((p) => textoSeguro(p.nombre));
+  if (nombres.length > 4) nombres.splice(3, 99, `${agotados.length - 3} más`);
+  const ofertas = window.Promos.promosVigentes().filter((p) => p.tipo !== 'porcentaje');
+
+  const foco = focoEn(caja);
+  const saltos = caja.querySelector('.saltos');
+  const porDonde = saltos ? saltos.scrollLeft : 0;
+  caja.innerHTML = `
+    <div class="carta__cab">
+      <p role="status">${agotados.length ? `<strong>${agotados.length} ${agotados.length === 1 ? 'agotado' : 'agotados'}:</strong> ${enFrase(nombres)}`
+        : 'Hay de todo'}${fuera ? ` · <strong>${fuera} fuera de la carta</strong>` : ''}</p>
+      <button type="button" class="bt bt--toca" id="c-nuevo" aria-haspopup="dialog">+ Añadir producto</button>
+    </div>
+    <nav class="saltos" aria-label="Ir a una parte de la carta">
+      ${grupos.map((c) => `<button type="button" data-salto="g-${c.id}">${c.nombre.replace(/^Las? /, '')}</button>`).join('')}
+      <button type="button" data-salto="g-ofertas">Regalos y ofertas</button>
+    </nav>
+    <div class="lista">${grupos.map((c) => `<section class="zona" id="g-${c.id}">
+      <h2>${c.nombre} <span>${c.productos.length}</span></h2>${c.productos.map(lineaCarta).join('')}</section>`).join('')}</div>
+    <p class="nota">Lo agotado sigue en la web, con su sello y sin poder pedirse. Todo se guarda al momento.</p>
+    <section class="zona" id="g-ofertas"><h2>Regalos y ofertas <span>${ofertas.length}</span></h2>
+      <div class="ofertas">${ofertas.map(lineaPromo).join('')}</div></section>`;
+  caja.querySelector('.saltos').scrollLeft = porDonde;
+  devolverFoco(caja, foco);
+
+  /* `setTimeout`: el manejador está colgado del nodo que el repintado
+     destruye, y el foco aún no ha llegado a su sitio nuevo.
+     Y SI HAY UN DEDO PULSANDO, SE ESPERA A QUE LEVANTE: al escribir un
+     precio y pulsar «Agotado» en otra línea, el precio se guarda al bajar
+     el dedo; repintar ahí cambiaría el botón por otro y el toque se
+     perdería. */
+  const repintar = () => {
+    const ya = () => setTimeout(() => { pintarCarta(true); render(); }, 0);
+    if (!P.pulsando) { ya(); return; }
+    const suelta = new AbortController();
+    ['pointerup', 'pointercancel'].forEach((x) =>
+      document.addEventListener(x, () => { suelta.abort(); ya(); }, { signal: suelta.signal }));
+  };
+  const cada = (sel, evento, hacer) => caja.querySelectorAll(sel).forEach((x) => x.addEventListener(evento, (e) => hacer(x, e)));
+  const N = window.Negocio;
+
+  cada('input', 'focus', (i) => i.select());
+  cada('input', 'keydown', (i, e) => { if (e.key === 'Enter') i.blur(); });
+  cada('[data-precio]', 'change', (i) => {
+    const id = i.dataset.precio, v = leerPrecio(i.value);
+    P.avisoCarta = v === null ? id : null;
+    if (v !== null) {
+      if (v === todos.find((p) => p.id === id).precioOriginal) N.restablecerPrecio(id);
+      else N.fijarPrecio(id, v);
+    }
+    repintar();
+  });
+  cada('[data-agotar]', 'click', (b, e) => { if (!yaEstaba(e)) { N.alternarAgotado(b.dataset.agotar); repintar(); } });
+  cada('[data-oculto]', 'click', (b) => { N.alternarOculto(b.dataset.oculto); repintar(); });
+  cada('[data-reset]', 'click', (b) => { N.restablecerPrecio(b.dataset.reset); repintar(); });
+  cada('[data-nombre-reset]', 'click', (b) => { N.restablecerNombre(b.dataset.nombreReset); repintar(); });
+  cada('[data-mas]', 'click', (b) => hojaProducto(todos.find((p) => p.id === b.dataset.mas)));
+  cada('[data-salto]', 'click', (b) => document.getElementById(b.dataset.salto).scrollIntoView());
+  cada('[data-promo]', 'click', (b, e) => { if (!yaEstaba(e)) { window.Promos.alternar(b.dataset.promo); repintar(); } });
+  cada('[data-promo-valor]', 'change', (i) => {
+    const p = ofertas.find((x) => x.id === i.dataset.promoValor), [min, max] = TOPES[p.tipo];
+    const v = leerPrecio(i.value);
+    const vale = v !== null && v >= min && v <= max && (p.tipo !== 'fidelidad' || v % 1 === 0);
+    P.avisoCarta = vale ? null : p.id;
+    if (vale) window.Promos.fijarValor(p.id, v);
+    repintar();
+  });
+  $('#c-nuevo').addEventListener('click', () => hojaNuevo(carta.categorias));
+}
+
+/* ---------- la hoja: editar o añadir ---------- */
+
+function abrirHoja(html) {
+  const h = $('#p-hoja');
+  h.innerHTML = `<form method="dialog" novalidate>${html}</form>`;
+  h.querySelector('[data-cerrar]').addEventListener('click', () => h.close());
+  // Pulsar fuera también cierra: el fondo es el propio <dialog>.
+  h.onclick = (e) => { if (e.target === h) h.close(); };
+  h.showModal();
+  return h;
+}
+/* Cierra, repinta y deja el foco en la línea tocada, no al principio. */
+function terminarHoja(id) {
+  $('#p-hoja').close();
+  pintarCarta(true);
+  render();
+  const l = id && document.getElementById('l-' + id);
+  if (!l) return;
+  l.scrollIntoView({ block: 'nearest' });
+  [...l.querySelectorAll('[data-mas]')].find((b) => b.offsetWidth).focus({ preventScroll: true });
+}
+
+function hojaProducto(p) {
+  const N = window.Negocio;
+  const h = abrirHoja(`
+    <h2 id="hoja-titulo">${textoSeguro(p.nombre)}</h2>
+    <label>Nombre <input type="text" id="e-nombre" value="${textoSeguro(p.nombre)}" maxlength="60" autocomplete="off"></label>
+    <p class="hoja__mal" role="alert" id="e-mal"></p>
+    <button type="submit" class="bt bt--toca">Guardar</button>
+    ${p.anadido ? '<button type="button" class="bt" id="e-borrar">Borrar</button>'
+      : `<button type="button" class="bt" id="e-quitar">${p.oculto ? 'Devolver a la carta' : 'Quitar de la carta'}</button>`}
+    <button type="button" class="bt" data-cerrar>Cancelar</button>
+    <p class="nota">${p.anadido ? 'Este producto lo has añadido tú: si lo borras, no se puede recuperar.'
+      : 'Quitar no borra: vuelve con un toque, con su foto y sus alérgenos.'}</p>`);
+  h.querySelector('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nombre = $('#e-nombre').value.trim();
+    if (!nombre) { $('#e-mal').textContent = 'Escribe un nombre.'; $('#e-nombre').focus(); return; }
+    if (!p.anadido && nombre === p.nombreOriginal) N.restablecerNombre(p.id);
+    else if (nombre !== p.nombre) N.fijarNombre(p.id, nombre);
+    terminarHoja(p.id);
+  });
+  if (p.anadido) {
+    /* Es lo único de esta pantalla que no se puede deshacer: dos toques. */
+    $('#e-borrar').addEventListener('click', (e) => {
+      if (e.target.dataset.seguro) { N.borrarProducto(p.id); terminarHoja(); return; }
+      e.target.dataset.seguro = '1';
+      e.target.textContent = 'Sí, borrar para siempre';
+      e.target.classList.add('bt--peligro');
+    });
+  } else {
+    $('#e-quitar').addEventListener('click', () => { N.alternarOculto(p.id); terminarHoja(p.id); });
+  }
+}
+
+function hojaNuevo(categorias) {
+  const h = abrirHoja(`
+    <h2 id="hoja-titulo">Añadir producto</h2>
+    <label>Nombre <input type="text" id="n-nombre" maxlength="60" autocomplete="off"></label>
+    <label>Ingredientes <input type="text" id="n-ingr" maxlength="140" autocomplete="off"></label>
+    <div class="hoja__dos">
+      <label>Va en <select id="n-cat">${categorias.map((c) => `<option value="${c.id}">${c.nombre}</option>`).join('')}</select></label>
+      <label>Precio <input type="text" inputmode="decimal" id="n-precio" placeholder="12,00" autocomplete="off"></label>
+    </div>
+    <p class="nota" id="n-horno"></p>
+    <p class="hoja__mal" role="alert" id="n-mal"></p>
+    <button type="submit" class="bt bt--toca" id="n-add">Añadir a la carta</button>
+    <button type="button" class="bt" data-cerrar>Cancelar</button>`);
+  /* La categoría decide cuánto horno ocupa: se dice, no se pregunta. */
+  const horno = () => {
+    const c = H.COSTE_HORNO[window.Negocio.TIPO_POR_CATEGORIA[$('#n-cat').value]] || 0;
+    $('#n-horno').textContent = 'Sale sin foto. ' + (c ? `Ocupa ${uds(c)} ${c === 1 ? 'hueco' : 'huecos'} de horno.` : 'No ocupa horno.');
+  };
+  $('#n-cat').addEventListener('change', horno);
+  horno();
+  h.querySelector('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nombre = $('#n-nombre').value.trim(), precio = leerPrecio($('#n-precio').value);
+    if (!nombre || precio === null) {
+      $('#n-mal').textContent = !nombre ? 'Falta el nombre.' : 'Falta el precio, por ejemplo 12,50.';
+      $(!nombre ? '#n-nombre' : '#n-precio').focus();
+      return;
+    }
+    const estado = window.Negocio.anadirProducto({ categoria: $('#n-cat').value, nombre, precio,
+      ingredientes: $('#n-ingr').value });
+    terminarHoja(estado.nuevos[estado.nuevos.length - 1].id);
+  });
+}
+
+/* 5 · RESULTADOS · «Lo que te queda» (propuesta elegida por Mery, 2/01/2027).
+
+   Una pregunta y su respuesta: cuánto queda si se vende por la web o por
+   una plataforma. Aquí es donde el proyecto se justifica solo.
+
+   LAS PLATAFORMAS SON ALTERNATIVAS Y NO SE SUMAN: cada línea supone que
+   todo lo de hoy se vende por ahí. Y no hay cifra «al mes»: multiplicaba
+   un viernes por todas las noches.
+
+   La comisión es la estimación del local, una por plataforma: no cobran
+   lo mismo. Que se pueda editar no la convierte en una factura. */
+function pintarCanal() {
+  const caja = $('#p-canal'), a = document.activeElement;
+  const foco = a && caja.contains(a) && a.id;
+  // A medio escribir no se repinta: se perdería el número.
+  if (foco && a.tagName === 'INPUT' && a.value !== a.defaultValue && !P.canalGuardado) return;
+  P.canalGuardado = false;
+
+  const pedidos = P.pedidos.filter((p) => p.estado !== null);
+  const vendido = Math.round(pedidos.reduce((t, p) => t + p.total, 0) * 100) / 100;
+  const n = pedidos.length;
+
+  caja.innerHTML = `
+    <div class="vendido"><strong class="vendido__n">${eur(vendido)}</strong>
+      <div><h2>Vendido hoy por tu web, en ${n} ${n === 1 ? 'pedido' : 'pedidos'}</h2>
+        <p class="nota">${n ? 'Cuenta también lo que falta por recoger y cobrar.' : 'Todavía no ha entrado ninguno.'}</p></div></div>
+    <div class="canal">
+      <section class="zona"><h2>Lo que te queda, según por dónde vendas</h2>
+        <div class="via"><strong>Con tu web</strong><div class="via__barra"><span class="via__queda" style="width:100%">${eur(vendido)}</span></div></div>
+        ${window.Negocio.agregadores().map((x) => lineaVia(x, vendido)).join('')}
+        <p class="nota">Cada línea supone que todo lo de hoy se vende por ahí. Es una estimación, no una factura.</p>
+      </section>
+      ${bloqueSalidas()}
+    </div>`;
+  const vuelve = foco && document.getElementById(foco);
+  if (vuelve) vuelve.focus({ preventScroll: true });
+}
+
+function lineaVia(x, vendido) {
+  const pct = window.Negocio.comision(x.id);
+  const comision = Math.round(vendido * pct) / 100, queda = eur(vendido - comision), menos = '−' + eur(comision);
+  /* Un trozo estrecho no da para su cifra: se escribe debajo, junto a la
+     comisión, en vez de salir cortada. */
+  const cabeQueda = pct <= 70, cabeMenos = pct >= 22;
+  const mal = P.avisoComision === x.id;
+  return `<div class="via"><strong>Con ${x.nombre}</strong>
+    <div class="via__barra"><span class="via__queda" style="width:${100 - pct}%">${cabeQueda ? queda : ''}</span>
+      <span class="via__menos">${cabeMenos ? menos : ''}</span></div>
+    <div class="via__pie"><label for="c-${x.id}">Comisión que calculas</label>
+      <input type="text" inputmode="numeric" class="precio" id="c-${x.id}" data-comision="${x.id}" value="${pct} %" autocomplete="off"
+        aria-label="Comisión que calculas para ${x.nombre}, en por ciento"${mal ? ` aria-invalid="true" aria-describedby="c-mal-${x.id}"` : ''}>
+      ${cabeMenos ? '' : `<span>${menos}</span>`}${cabeQueda ? '' : `<span>Te quedan ${queda}</span>`}</div>
+    ${mal ? `<p class="hoja__mal" role="alert" id="c-mal-${x.id}">No se ha guardado: pon un número del 0 al 100.</p>` : ''}
+  </div>`;
+}
+
+/* Cuántos se han ido a una plataforma desde la web, y por qué. Si la
+   mayoría se va por falta de hueco, no es que prefieran la app: es que
+   les faltó sitio en el horno, y eso se arregla en Horario. */
+const POR_QUE = { 'sin-franjas': 'No quedaban huecos', cerrado: 'Estaba cerrado',
+                  pausado: 'Los pedidos estaban en pausa', barrio: 'Desde «El local»' };
+function bloqueSalidas() {
+  const motivos = {};
+  let total = 0;
+  Object.entries(window.Negocio.salidas()).forEach(([clave, n]) => {
+    const [app, desde] = clave.split('|');
+    const m = motivos[desde] || (motivos[desde] = { n: 0, apps: [] });
+    const x = window.Negocio.agregadores().find((y) => y.id === app);
+    m.n += n; total += n; m.apps.push(`${n} ${x ? x.nombre : textoSeguro(app)}`);
+  });
+  const filas = Object.entries(motivos).sort((x, y) => y[1].n - x[1].n);
+  const faltaHueco = motivos['sin-franjas'] && motivos['sin-franjas'].n * 2 > total;
+  return `<section class="zona"><h2>Se fueron a una plataforma <span>${total}</span></h2>
+    ${total ? filas.map(([d, m]) => `<div class="ida"><b>${m.n}</b><strong>${POR_QUE[d] || textoSeguro(d)}</strong>
+        <span class="nota">${m.apps.join(', ')}</span></div>`).join('')
+      + '<p class="nota">Se cuenta desde el primer día, no solo hoy.</p>'
+      : '<p class="zona__nada">Nadie todavía. Aquí se cuenta quién se va a Just Eat o Uber Eats desde tu web, y por qué.</p>'}
+    ${faltaHueco ? '<p class="semana__web">La mayoría se fue por falta de hueco. <a href="#horario" id="mas-horno">Dar más horno a la web</a></p>' : ''}
+  </section>`;
+}
+
+function conectarCanal() {
+  const caja = $('#p-canal');
+  caja.addEventListener('change', (e) => {
+    const id = e.target.dataset.comision;
+    if (!id) return;
+    const t = e.target.value.replace(/[%\s]/g, '').replace(',', '.');
+    const bien = /^\d+(\.\d+)?$/.test(t) && +t <= 100;
+    // Sin esta comprobación, un campo vacío se guardaba como un 0 %.
+    P.avisoComision = bien ? null : id;
+    if (bien) window.Negocio.fijarComision(id, t);
+    P.canalGuardado = true;
+    setTimeout(render, 0);   // fuera del ciclo del evento: el nodo se repinta
+  });
+  caja.addEventListener('click', (e) => {
+    if (!e.target.closest('#mas-horno')) return;
+    e.preventDefault();
+    location.hash = 'horario';
+    pintarVista();
+    elegirEnHorario('horno');
+    if (ANCHO.matches) $('#h-horno').focus({ preventScroll: true });
+  });
+}
+
+/* ---------- demo ---------- */
+
+function conectar() {
   /* LA PAUSA ES UNA SOLA. Este botón es producto —el local corta los
      pedidos web— y en la web del cliente había otro, de demo, haciendo
      lo mismo por su cuenta: podías tener la cocina en pausa y la web
@@ -455,455 +1176,11 @@ function pintarControles() {
      compartido, y la web obedece. */
   $('#c-pausa').addEventListener('click', () =>
     window.Demo.fijar({ pausado: !P.pausado }));
-  /* Acotado a esta sección. Desde que «La carta» tiene su propio botón
-     de agotar, un selector suelto engancharía los dos y el pedido se
-     agotaría y desagotaría en el mismo clic. Hoy no pasa porque esto se
-     pinta antes; mañana, reordenando `render()`, sí. */
-  document.querySelectorAll('#p-controles [data-agotar]').forEach((b) =>
-    b.addEventListener('click', () => {
-      window.Negocio.alternarAgotado(b.dataset.agotar);   // lo lee la web
-      render();
-    }));
-}
+  const pulsa = (si) => () => { P.pulsando = si; };
+  document.addEventListener('pointerdown', pulsa(true), true);
+  ['pointerup', 'pointercancel'].forEach((x) => document.addEventListener(x, pulsa(false), true));
+  window.addEventListener('hashchange', () => { pintarVista(); window.scrollTo(0, 0); });
 
-/* 3-bis · EL HORARIO.
-   Lo último del negocio que el local no podía tocar: estaba escrito en
-   `horno.js`. Lo que se elija aquí se guarda en Negocio y `horno.js` lo
-   lee por encima de su tabla de fábrica, así que arrastra con él TODO
-   lo que depende del horario —las franjas, la tabla del local, la
-   pregunta frecuente y la ficha de las IA— sin que nadie los toque.
-
-   LAS HORAS QUE SE OFRECEN NO SON TODAS LAS DEL DÍA, y es a propósito:
-   solo las que tienen cuota de horno reservada para la web. Ofrecer una
-   hora sin cuota es ofrecer un hueco que no existe — pasó al abrir el
-   mediodía, cuando el horario decía 13:00 y la pantalla del cliente
-   seguía empezando a las 19:00 sin avisar de nada. La lista sale de la
-   tabla de cuotas de aquí abajo, así que si se reparte más horno,
-   aparecen más horas solas. */
-function pintarHorario() {
-  const cuotas = H.HORNO.cuotaWeb;
-  const primera = cuotas[0].desde;
-  const ultima = cuotas[cuotas.length - 1].hasta;
-  const paso = H.HORNO.granularidadMin;
-  const vigente = H.dias();
-  const tocado = !!window.Negocio.horario();
-
-  const opciones = (sel, desde, hasta) => {
-    let o = '';
-    for (let t = desde; t <= hasta; t += paso) {
-      o += `<option value="${t}"${t === sel ? ' selected' : ''}>${H.formatoHora(t)}</option>`;
-    }
-    return o;
-  };
-
-  const filas = Object.keys(H.DIAS).map((clave) => {
-    const cfg = vigente[clave];
-    const nombre = H.etiquetaDe(clave);
-    const cerrado = !cfg;
-    /* Un día cerrado que se abre tiene que abrir por algún sitio: se le
-       propone su horario de fábrica si lo tuvo, y si no, el tramo
-       entero con cuota. */
-    const base = H.DIAS[clave] || { abre: primera, ultimaFranja: ultima - paso };
-    return `<div class="fila">
-      <div><strong>${nombre}</strong>
-        <div class="nota">${cerrado ? 'Cerrado'
-          : H.formatoHora(cfg.abre) + ' – ' + H.cierreDe(cfg)}</div>
-      </div>
-      <div class="fila__acc">
-        ${cerrado ? '' : `
-          <select data-abre="${clave}" aria-label="Hora de abrir, ${nombre}"
-            >${opciones(cfg.abre, primera, ultima - paso)}</select>
-          <span class="nota">a</span>
-          <select data-cierra="${clave}" aria-label="Hora de cerrar, ${nombre}"
-            >${opciones(cfg.ultimaFranja + paso, primera + paso, ultima)}</select>`}
-        <button type="button" data-cerrar-dia="${clave}"
-          data-abre-base="${base.abre}" data-cierra-base="${base.ultimaFranja}"
-          >${cerrado ? 'Abrir este día' : 'Cerrar este día'}</button>
-      </div>
-    </div>`;
-  }).join('');
-
-  $('#p-horario').innerHTML = `
-    <div class="bloque">${filas}
-      ${P.avisoHorario ? `<p class="nota"><strong>${P.avisoHorario}</strong></p>` : ''}
-    </div>
-    <div class="bloque">
-      <p>${tocado
-        ? '<button type="button" id="h-reset">Volver al horario de siempre</button>'
-        : '<span class="nota">Este es el horario de siempre: no has cambiado nada todavía.</span>'}</p>
-      <p class="nota">Solo se pueden ofrecer horas que tengan horno reservado para la web.
-        Eso se reparte aquí abajo, en «Cuánto horno le damos a la web».</p>
-      <p class="nota">Así se lo cuenta la web a quien pregunte:<br><em>${H.fraseHorario()}</em></p>
-    </div>`;
-
-  const repintar = () => setTimeout(render, 0);
-
-  /* Se mandan las dos horas juntas aunque solo se toque una: comprobar
-     que cierra después de abrir necesita las dos. */
-  const mover = (clave) => {
-    const a = +document.querySelector(`[data-abre="${clave}"]`).value;
-    const c = +document.querySelector(`[data-cierra="${clave}"]`).value;
-    if (c <= a) {
-      P.avisoHorario = 'La hora de cerrar tiene que ser posterior a la de abrir.';
-      repintar(); return;
-    }
-    P.avisoHorario = null;
-    window.Negocio.fijarHorario(clave, { abre: a, ultimaFranja: c - paso });
-    regenerar(); repintar();
-  };
-  document.querySelectorAll('[data-abre], [data-cierra]').forEach((sel) =>
-    sel.addEventListener('change', () => mover(sel.dataset.abre || sel.dataset.cierra)));
-
-  document.querySelectorAll('[data-cerrar-dia]').forEach((b) =>
-    b.addEventListener('click', () => {
-      const clave = b.dataset.cerrarDia;
-      const estaCerrado = !H.dias()[clave];
-      window.Negocio.fijarHorario(clave, estaCerrado
-        ? { abre: +b.dataset.abreBase, ultimaFranja: +b.dataset.cierraBase }
-        : null);
-      P.avisoHorario = null;
-      regenerar(); repintar();
-    }));
-
-  const reset = $('#h-reset');
-  if (reset) reset.addEventListener('click', () => {
-    window.Negocio.restablecerHorario(); P.avisoHorario = null; regenerar(); repintar();
-  });
-}
-
-/* 4 · Cuota web por tramo */
-function pintarCuotas() {
-  $('#p-fisico').textContent = H.HORNO.capacidadFisicaPorFranja;
-  $('#p-cuotas').innerHTML = `<div class="bloque">${P.cuotas.map((t, i) => `
-    <div class="fila">
-      <div><strong>${H.formatoHora(t.desde)} – ${H.formatoHora(t.hasta)}</strong>
-        <div class="nota">${t.unidades} para la web ·
-          ${H.HORNO.capacidadFisicaPorFranja - t.unidades} para la puerta ·
-          ${Math.round((t.unidades / H.HORNO.capacidadFisicaPorFranja) * 100)}% del horno</div></div>
-      <div class="fila__acc">
-        <button type="button" data-cuota="${i}" data-d="-1">−</button>
-        <strong>${t.unidades}</strong>
-        <button type="button" data-cuota="${i}" data-d="1">+</button>
-      </div>
-    </div>`).join('')}
-    <p class="nota">Bajarla protege al que entra por la puerta un viernes.
-      Subirla llena el horno un martes flojo.</p></div>`;
-
-  document.querySelectorAll('[data-cuota]').forEach((b) =>
-    b.addEventListener('click', () => {
-      const t = P.cuotas[+b.dataset.cuota];
-      t.unidades = Math.max(0, Math.min(H.HORNO.capacidadFisicaPorFranja, t.unidades + (+b.dataset.d)));
-      regenerar();
-      render();
-    }));
-}
-
-/* 4-bis · LA CARTA.
-   Lo que hasta ahora era una promesa del brief —«Nino cambia la carta
-   desde el móvil y la web se entera»— escrito de forma que se puede
-   comprobar abriendo las dos pestañas a la vez.
-
-   Se puede cambiar el NOMBRE y el PRECIO de cualquier producto, QUITARLO
-   de la carta (que es esconderlo, no borrarlo: ver negocio.js) y AÑADIR
-   uno nuevo a una de las categorías que ya existen.
-
-   No se puede cambiar la foto, los alérgenos ni lo que se le puede
-   poner y quitar. No es un olvido: eso es trabajo de carta, no de
-   turno, y meterlo aquí convertiría la herramienta del horno en un
-   gestor de contenidos. */
-function pintarCarta() {
-  const carta = window.Negocio.cartaCompleta();
-
-  const fila = (p) => {
-    const otroNombre = p.nombre !== p.nombreOriginal;
-    const otroPrecio = p.precio !== p.precioOriginal;
-    return `<div class="fila${p.oculto ? ' fila--fuera' : ''}">
-      <div>
-        <input type="text" value="${p.nombre.replace(/"/g, '&quot;')}"
-               data-nombre="${p.id}" aria-label="Nombre del producto" style="width:16em">
-        ${p.anadido ? ' <span class="badge">Añadido</span>' : ''}
-        ${p.oculto ? ' <span class="badge">Fuera de la carta</span>' : ''}
-        ${p.agotado ? ' <span class="badge">Agotado</span>' : ''}
-        ${otroNombre ? `<div class="nota">Antes «${p.nombreOriginal}» ·
-          <button type="button" class="enlace" data-nombre-reset="${p.id}">volver al original</button></div>` : ''}
-        ${otroPrecio ? `<div class="nota">Antes ${eur(p.precioOriginal)} ·
-          <button type="button" class="enlace" data-reset="${p.id}">volver al original</button></div>` : ''}
-      </div>
-      <div class="fila__acc">
-        <input type="number" step="0.10" min="0" value="${p.precio.toFixed(2)}"
-               data-precio="${p.id}" aria-label="Precio" style="width:5.5em">
-        <span class="nota">€</span>
-        <button type="button" data-agotar="${p.id}"
-          >${p.agotado ? 'Ya hay' : 'Se acabó'}</button>
-        ${p.anadido
-          ? `<button type="button" data-borrar="${p.id}">Borrar</button>`
-          : `<button type="button" data-oculto="${p.id}">${p.oculto ? 'Devolver' : 'Quitar'}</button>`}
-      </div>
-    </div>`;
-  };
-
-  /* CADA CATEGORÍA, UN DESPLEGABLE CERRADO, y esto se hizo el
-     12/10/2026. Con las veinticinco filas abiertas, «La carta» medía
-     2.226 px —un tercio del panel entero— y en una pantalla estrecha
-     3.427, con cada fila partida en dos líneas. Para cambiar un precio
-     había que pasar por delante de toda la carta.
-
-     Cerradas, la sección cabe en una pantalla y se abre solo la que se
-     va a tocar. El resumen de cada una dice cuántos productos tiene y
-     cuántos están agotados, que es lo que se quiere saber sin abrir. */
-  const resumen = (productos) => {
-    const n = productos.length;
-    const fuera = productos.filter((p) => p.agotado).length;
-    return `${n} ${n === 1 ? 'producto' : 'productos'}` +
-           (fuera ? ` · ${fuera} agotado${fuera === 1 ? '' : 's'}` : '');
-  };
-
-  /* LA CATEGORÍA ABIERTA SE QUEDA ABIERTA. Cada toque —un precio, un
-     agotado— repinta la sección entera, y sin recordarlo el desplegable
-     se cerraba en la cara justo después de tocarlo: para cambiar tres
-     precios de la misma categoría había que abrirla tres veces. */
-  const grupo = (id, nombre, productos) => `
-    <details class="grupo" data-grupo="${id}"${P.cartaAbierta[id] ? ' open' : ''}>
-      <summary><strong>${nombre}</strong>
-        <span class="nota">${resumen(productos)}</span></summary>
-      ${productos.map(fila).join('')}
-    </details>`;
-
-  const porCategoria = carta.categorias
-    .map((c) => grupo(c.id, c.nombre, c.productos)).join('');
-
-  const opciones = carta.categorias
-    .map((c) => `<option value="${c.id}">${c.nombre}</option>`).join('');
-
-  $('#p-precios').innerHTML = porCategoria + `
-    <div class="bloque">
-      <h3>Añadir un producto</h3>
-      <div class="fila">
-        <div class="campos">
-          <input type="text" id="n-nombre" placeholder="Nombre">
-          <input type="text" id="n-ingr" placeholder="Ingredientes" class="campo--largo">
-        </div>
-        <div class="fila__acc">
-          <select id="n-cat" aria-label="En qué parte de la carta va">${opciones}</select>
-          <input type="number" id="n-precio" step="0.10" min="0" value="0.00"
-                 aria-label="Precio" class="campo--precio">
-          <span class="nota">€</span>
-          <button type="button" id="n-add">Añadir a la carta</button>
-        </div>
-      </div>
-      <p class="nota">Sale sin foto, con el hueco gris. La categoría decide cuánto horno
-        ocupa, así que no hay que elegirlo aparte.</p>
-    </div>
-    ${grupo('tienda', 'La tienda', carta.tienda)}`;
-
-  /* `setTimeout(render, 0)`: el manejador está colgado del nodo que el
-     repintado destruye. Sin él se arranca el suelo bajo los pies. */
-  const repintar = () => setTimeout(render, 0);
-
-  document.querySelectorAll('#p-precios .grupo').forEach((d) =>
-    d.addEventListener('toggle', () => { P.cartaAbierta[d.dataset.grupo] = d.open; }));
-
-  document.querySelectorAll('[data-precio]').forEach((i) =>
-    i.addEventListener('change', () => {
-      const v = parseFloat(i.value);
-      if (!isNaN(v) && v >= 0) window.Negocio.fijarPrecio(i.dataset.precio, Math.round(v * 100) / 100);
-      repintar();
-    }));
-  document.querySelectorAll('[data-nombre]').forEach((i) =>
-    i.addEventListener('change', () => { window.Negocio.fijarNombre(i.dataset.nombre, i.value); repintar(); }));
-  document.querySelectorAll('[data-reset]').forEach((b) =>
-    b.addEventListener('click', () => { window.Negocio.restablecerPrecio(b.dataset.reset); repintar(); }));
-  document.querySelectorAll('[data-nombre-reset]').forEach((b) =>
-    b.addEventListener('click', () => { window.Negocio.restablecerNombre(b.dataset.nombreReset); repintar(); }));
-  document.querySelectorAll('[data-oculto]').forEach((b) =>
-    b.addEventListener('click', () => { window.Negocio.alternarOculto(b.dataset.oculto); repintar(); }));
-  document.querySelectorAll('[data-borrar]').forEach((b) =>
-    b.addEventListener('click', () => { window.Negocio.borrarProducto(b.dataset.borrar); repintar(); }));
-  /* El mismo gesto que la rejilla de arriba, y a propósito: durante el
-     turno se agota de un toque en «Marcar agotado», sin buscar; cuando
-     se está editando la carta se agota aquí, sin salir. Dos sitios para
-     la MISMA decisión, no dos decisiones. */
-  document.querySelectorAll('#p-precios [data-agotar]').forEach((b) =>
-    b.addEventListener('click', () => { window.Negocio.alternarAgotado(b.dataset.agotar); repintar(); }));
-
-  $('#n-add').addEventListener('click', () => {
-    window.Negocio.anadirProducto({
-      categoria: $('#n-cat').value,
-      nombre: $('#n-nombre').value,
-      precio: $('#n-precio').value,
-      ingredientes: $('#n-ingr').value,
-    });
-    repintar();
-  });
-}
-
-/* 4-ter · Promos.
-   Cada una lleva su "para qué sirve" y, si toca, el aviso de que
-   estás descontando donde no hace falta. */
-function pintarPromos() {
-  const promos = window.Promos.promosVigentes();
-
-  /* Las horas se ofrecen en una lista, no en un campo libre: las franjas
-     del horno van de cuarto en cuarto, así que un descuento que empiece
-     a las 19:07 no puede empezar en ninguna parte. */
-  const horas = (sel, attr, id) => {
-    let o = '';
-    for (let t = 13 * 60; t <= 25 * 60; t += 15) {
-      o += `<option value="${t}"${t === sel ? ' selected' : ''}>${H.formatoHora(t)}</option>`;
-    }
-    return `<select data-${attr}="${id}" aria-label="Hora">${o}</select>`;
-  };
-
-  const valores = (p) => window.Promos.VALORES_DESCUENTO
-    .map((v) => `<option value="${v}"${v === p.valor ? ' selected' : ''}>${v} %</option>`).join('');
-
-  $('#p-promos').innerHTML = promos.map((p) => {
-    const aviso = window.Promos.avisoDeCriterio(p);
-    const porHoras = p.tipo === 'porcentaje' && p.ventana;
-    return `<div class="bloque${p.activa ? ' bloque--alerta' : ''}">
-      <div class="fila">
-        <div>
-          <strong>${p.nombre}</strong> ${p.activa ? '<span class="tag">ACTIVA</span>' : ''}
-          ${p.delLocal ? '<span class="badge">Tuya</span>' : ''}
-          <div class="nota">${p.explicacion}</div>
-          <div class="nota"><em>Para qué sirve:</em> ${p.porque}</div>
-          ${aviso ? `<div class="nota"><strong>${aviso}</strong></div>` : ''}
-          ${porHoras ? `<div class="nota">De ${H.formatoHora(p.ventana.desde)} a
-            ${H.formatoHora(p.ventana.hasta)} · ${p.valor} % de descuento</div>` : ''}
-          ${P.avisoPromo && P.avisoPromo.id === p.id
-            ? `<div class="nota"><strong>${P.avisoPromo.motivo}</strong></div>` : ''}
-        </div>
-        <div class="fila__acc">
-          ${porHoras
-            ? `${horas(p.ventana.desde, 'desde', p.id)}
-               <span class="nota">a</span>
-               ${horas(p.ventana.hasta, 'hasta', p.id)}
-               <select data-promo-valor="${p.id}" aria-label="Descuento">${valores(p)}</select>`
-            : `<input type="number" step="${p.tipo === 'precioFijo' ? '0.10' : '1'}" min="0"
-                 value="${p.tipo === 'precioFijo' ? p.valor.toFixed(2) : p.valor}"
-                 data-promo-valor="${p.id}" style="width:5em">
-               <span class="nota">${p.tipo === 'porcentaje' ? '%' : '€'}</span>`}
-          <button type="button" data-promo="${p.id}">${p.activa ? 'Apagar' : 'Encender'}</button>
-          ${p.delLocal ? `<button type="button" data-promo-borrar="${p.id}">Borrar</button>` : ''}
-        </div>
-      </div>
-    </div>`;
-  }).join('') + `
-    <p><button type="button" id="promo-add">Añadir un descuento por horas</button></p>
-    <p class="nota">Las promos de porcentaje solo se anuncian en las franjas
-      a las que afectan: aparecen dentro del selector de horas del cliente, no como un banner.
-      Dos descuentos no pueden cubrir la misma hora: se sumarían.</p>`;
-
-  const repintar = () => setTimeout(render, 0);
-  const avisar = (id, r) => { P.avisoPromo = r && r.ok === false ? { id, motivo: r.motivo } : null; };
-
-  document.querySelectorAll('[data-promo]').forEach((b) =>
-    b.addEventListener('click', () => {
-      const r = window.Promos.alternar(b.dataset.promo);
-      P.avisoPromo = r && r.error ? { id: b.dataset.promo, motivo: r.error } : null;
-      render();
-    }));
-  document.querySelectorAll('[data-promo-valor]').forEach((i) =>
-    i.addEventListener('change', () => {
-      const v = parseFloat(i.value);
-      if (!isNaN(v) && v >= 0) window.Promos.fijarValor(i.dataset.promoValor, v);
-      repintar();
-    }));
-
-  /* Mover una hora manda las DOS, porque la regla de que no se pisen
-     mira la ventana entera: enviar solo la que has tocado haría que la
-     comprobación se hiciera contra media ventana. */
-  const mover = (id) => {
-    const d = +document.querySelector(`[data-desde="${id}"]`).value;
-    const h = +document.querySelector(`[data-hasta="${id}"]`).value;
-    avisar(id, window.Promos.fijarVentana(id, d, h));
-    render();
-  };
-  document.querySelectorAll('[data-desde], [data-hasta]').forEach((sel) =>
-    sel.addEventListener('change', () => mover(sel.dataset.desde || sel.dataset.hasta)));
-
-  document.querySelectorAll('[data-promo-borrar]').forEach((b) =>
-    b.addEventListener('click', () => { window.Promos.borrarDescuento(b.dataset.promoBorrar); repintar(); }));
-  $('#promo-add').addEventListener('click', () => { window.Promos.anadirDescuento(); repintar(); });
-}
-
-
-/* 5 · El contador de canal.
-   Aquí es donde el proyecto se justifica solo. */
-function pintarCanal() {
-  const delTurno = P.pedidos.filter((p) => p.estado !== null);
-  const facturado = delTurno.reduce((t, p) => t + p.total, 0);
-  const noches = 6;   // martes a domingo
-
-  /* UNA LÍNEA POR PLATAFORMA, no una comisión única. Antes había un
-     solo porcentaje y un párrafo largo explicando de dónde salía.
-     Mery: «pon los dos agregadores que tiene y que el dueño meta su
-     estimación de cada uno». Mejor: el dato deja de ser un supuesto
-     nuestro con disculpa y pasa a ser su número, y el texto cabe en
-     una línea porque la tabla ya se explica sola. */
-  const filas = window.Negocio.agregadores().map((a) => {
-    const pct = window.Negocio.comision(a.id);
-    const noche = facturado * (pct / 100);
-    return `<div class="fila">
-      <div><strong>${a.nombre}</strong>
-        <div class="nota">${eur(noche * noches * 4.3)} al mes, a este ritmo</div></div>
-      <div class="fila__acc">
-        <input type="number" data-comision="${a.id}" min="0" max="100" step="1" value="${pct}"
-               aria-label="Comisión estimada de ${a.nombre}, en por ciento" style="width:4.5em">
-        <span class="nota">%</span>
-        <span class="precio">${eur(noche)}</span></div>
-    </div>`;
-  }).join('');
-
-  $('#p-canal').innerHTML = `<div class="bloque">
-    <div class="fila"><div><strong>Pedidos directos esta noche</strong></div>
-      <div class="fila__acc"><span class="precio">${delTurno.length}</span></div></div>
-    <div class="fila"><div><strong>Facturado por canal propio</strong></div>
-      <div class="fila__acc"><span class="precio">${eur(facturado)}</span></div></div>
-  </div>
-  <div class="bloque">
-    <h3>Lo que se habrían llevado</h3>
-    ${filas}
-    <p class="nota">Comisión estimada, no facturada: pon la tuya.</p>
-  </div>` + bloqueSalidas();
-
-  document.querySelectorAll('[data-comision]').forEach((i) =>
-    i.addEventListener('change', () => {
-      window.Negocio.fijarComision(i.dataset.comision, i.value);
-      setTimeout(render, 0);   // fuera del ciclo del evento: el nodo se repinta
-    }));
-}
-
-/* Salidas al agregador: cuántos clientes se han ido desde la web
-   y desde qué punto. Si el argumento del barrio andable funciona,
-   este número baja con el tiempo. Y si un punto concreto sangra
-   —por ejemplo "sin franjas"— es que hay que subir la cuota web
-   en ese tramo, no que la gente prefiera el agregador. */
-function bloqueSalidas() {
-  const s = window.Negocio.salidas();
-  const claves = Object.keys(s);
-  const total = claves.reduce((t, k) => t + s[k], 0);
-  const nombres = { cerrado: 'con el local cerrado', pausado: 'con los pedidos en pausa',
-                    'sin-franjas': 'sin franjas que admitieran su pedido', barrio: 'desde el bloque del local' };
-
-  return `<div class="bloque">
-    <h3>Se han ido al agregador</h3>
-    ${total === 0
-      ? '<p class="nota">Nadie todavía. Se cuenta cada clic a Just Eat o Uber Eats desde nuestra web.</p>'
-      : claves.map((k) => {
-          const [app, desde] = k.split('|');
-          const a = window.Negocio.agregadores().find((x) => x.id === app);
-          return `<div class="fila"><div>${a ? a.nombre : app}
-            <div class="nota">${nombres[desde] || desde}</div></div>
-            <div class="fila__acc"><span class="precio">${s[k]}</span></div></div>`;
-        }).join('') + `<p class="nota">Total ${total}. Si el punto que más sangra es
-          "sin franjas", el problema no es que prefieran la app: es que les faltó hueco.</p>`}
-  </div>`;
-}
-
-/* ---------- demo ---------- */
-
-function conectar() {
   /* EL PANEL DE DEMO ES EL MISMO QUE EL DE LA WEB (13/10/2026, lo vio
      Mery saltando de una pantalla a otra). Antes había dos: dos trozos
      de HTML, dos juegos de estilos y —lo peor— dos mundos simulados.
@@ -926,9 +1203,14 @@ function conectar() {
 }
 
 regenerar();
+pintarVista();
 conectar();
+conectarHorario();
+conectarCanal();
+// Alguien acaba de pedir en la otra pestaña: entra sin recargar.
+window.addEventListener('storage', (e) => { if (e.key === window.Pedidos.LLAVE) render(); });
 render();
 
-window.Panel = { P, regenerar, estadoPorDefecto, recolocar, madurar, cuotaDe };
+window.Panel = { P, regenerar, estadoPorDefecto, recolocar, madurar };
 
 })();

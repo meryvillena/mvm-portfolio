@@ -227,13 +227,34 @@ function borrarDescuento(id) {
   window.Negocio.actualizar({ descuentos: (e.descuentos || []).filter((d) => d.id !== id) });
 }
 
-/* La etiqueta de las de porcentaje se CALCULA del valor, no se escribe.
-   Estaba a mano —'−15 % a esta hora'— y el panel deja al local cambiar el
-   número: bajarlo a 12 dejaba el cartel del chip anunciando un 15 % que ya
-   no existía, en la propia interfaz donde se elige la hora. Un cartel que
-   promete más de lo que la caja va a descontar no es un fallo de copy, es
-   una promesa incumplida en el paso anterior a pagar. */
+/* LAS ETIQUETAS SE CALCULAN DEL VALOR, NO SE ESCRIBEN. El panel deja al
+   local cambiar el número, y un cartel escrito a mano sigue anunciando
+   el de antes. Un cartel que promete otra cosa que la caja no es un fallo
+   de copy, es una promesa incumplida en el paso anterior a pagar.
+
+   Al principio solo lo hacían las de porcentaje. Las otras tres se
+   sumaron el 2/01/2027, cuando sus números pasaron a editarse en la
+   carta: subir el aceite a 30 € dejaba la web diciendo «desde 25 €». */
+const ORDINAL = ['', '', 'segundo', 'tercero', 'cuarto', 'quinto', 'sexto', 'séptimo',
+                 'octavo', 'noveno', 'décimo', 'undécimo', 'duodécimo'];
+const euros = (n) => (n % 1 ? n.toFixed(2).replace('.', ',') : n) + ' €';
+
 function conEtiqueta(promo) {
+  const v = promo.valor;
+  if (promo.tipo === 'regalo') {
+    return { ...promo, etiqueta: 'Aceite picante gratis desde ' + euros(v),
+      explicacion: 'A partir de ' + euros(v) + ' te va nuestro aceite picante de la casa.' };
+  }
+  if (promo.tipo === 'fidelidad') {
+    const al = ORDINAL[v];
+    return { ...promo,
+      etiqueta: 'Al ' + (v === 3 ? 'tercer' : al) + ' pedido, la bolsa de tela de la casa',
+      explicacion: promo.explicacion.replace(/Al séptimo/, 'Al ' + al) };
+  }
+  if (promo.tipo === 'precioFijo') {
+    const p = productoDe(promo);
+    return { ...promo, etiqueta: (p ? p.nombre : promo.nombre) + ' a ' + euros(v) };
+  }
   if (promo.tipo !== 'porcentaje') return promo;
   /* Partida en dos, y el número se escribe UNA VEZ. El chip de la hora
      necesita poder quedarse solo con la primera mitad: en un móvil la
@@ -244,6 +265,13 @@ function conEtiqueta(promo) {
   const corta = '−' + promo.valor + ' %';
   const cola = ' a esta hora';
   return { ...promo, etiqueta: corta + cola, etiquetaCorta: corta, etiquetaCola: cola };
+}
+
+/* El producto de una oferta, como está hoy: con el nombre y el precio que
+   le haya puesto el local. */
+function productoDe(promo) {
+  return window.Negocio.cartaCompleta().categorias
+    .flatMap((c) => c.productos).find((p) => p.id === promo.producto) || null;
 }
 
 /* Se guarda también la VENTANA, que antes no se guardaba: el local podía
@@ -385,7 +413,7 @@ window.Promos = {
   TIPOS, PROMOS_BASE, VALORES_DESCUENTO,
   promosVigentes, alternar, fijarValor, activas,
   fijarVentana, anadirDescuento, borrarDescuento, choqueDeVentanas,
-  promosDeFranja, aplicaEnFranja, calcular, avisoDeCriterio, tramoDe,
+  promosDeFranja, aplicaEnFranja, calcular, avisoDeCriterio, tramoDe, productoDe,
 };
 
 })();

@@ -86,6 +86,12 @@ let limpiezaExtra = null;
 function reiniciar() {
   estado = porDefecto();
   guardar();
+  /* También los pedidos: es lo que promete el formulario. */
+  window.Pedidos.vaciar();
+  /* Y lo que cambió el local: carta, horario, huecos de horno, promos.
+     Con el horno a cero, quien reiniciaba seguía sin poder pedir. */
+  window.Negocio.reiniciar();
+  try { localStorage.removeItem('pdm'); sessionStorage.removeItem('pdm-vista'); } catch (e) { /* nada */ }
   if (limpiezaExtra) limpiezaExtra();
   location.reload();
 }
@@ -178,6 +184,22 @@ function montar(caja, opciones) {
    el local en pausa, la web pintaba el mando «Reanudar» y seguía
    ofreciendo catorce franjas. */
 leer();
+
+/* LA SALIDA, EN LA BARRA. `volver-portfolio.js` es común a todas las
+   demos y pone un botón flotante abajo; aquí tapaba botones y textos del
+   pedido. Se recoge dentro de la barra, con el mismo destino. */
+function recogerVolver() {
+  const a = document.getElementById('volver-portfolio');
+  const barra = document.querySelector('.demo-barra');
+  if (!a || !barra) return;
+  const texto = a.textContent.replace(/^←\s*/, '');
+  a.setAttribute('aria-label', texto);
+  a.innerHTML = '←<span class="demo-barra__largo"> ' + texto + '</span>';
+  a.className = 'demo-barra__volver';
+  barra.prepend(a);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', recogerVolver);
+else recogerVolver();
 
 window.Demo = { montar, refrescar, decirEstado, fijar, reiniciar, alCambiar,
                 estado: () => estado, LLAVE };

@@ -76,7 +76,6 @@ main, .cab, .pie { max-width: var(--ancho); margin: 0 auto; padding: 0 var(--e5)
    lo pone demo.css: metido en la regla de arriba, el atajo `padding`
    le borraba el vertical y la caja salía pegada a su propio borde.
    Mismo cuento que el recorte de la cartilla. */
-.demo { max-width: var(--ancho); margin-left: auto; margin-right: auto; }
 
 h1 { font-size: var(--t3); margin: 16px 0 4px; }
 h2 { font-size: var(--t4); margin: 0 0 6px; }
@@ -213,7 +212,15 @@ fieldset { border: 1px solid var(--tinta); margin: 10px 0; }
   font-variation-settings: var(--voz-rotulo);
   font-size: var(--t9); text-transform: uppercase; letter-spacing: .08em;
   border-top: var(--linea); padding-top: var(--e1);
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 var(--e2);
 }
+/* El camino de vuelta al ticket, solo cuando hay un pedido en marcha. */
+.cab__pedido { font: inherit; font-variation-settings: inherit; letter-spacing: inherit;
+  text-transform: inherit; color: var(--tinta); background: none; border: 0; cursor: pointer;
+  min-height: 32px; padding: 0 var(--e1); text-decoration: underline; text-underline-offset: 3px; }
+.cab__pedido:hover { background: var(--marca); }
+.cab__pedido:focus-visible { outline: 3px solid var(--tinta); }
+.cab__pedido[hidden] { display: none; }
 
 /* secciones del scroll de home */
 .seccion { border-bottom: 1px solid var(--tinta); padding: 28px 0; scroll-margin-top: 12px; }
@@ -1903,11 +1910,8 @@ button.pz__foto:focus-visible { outline: 3px solid var(--tinta); outline-offset:
    franja que ya cuenta el chip de hora (`componentes/chipHora.css`), sin
    pintar un solo píxel. Retiradas el 25/08/2026.
 
-   OJO SI ALGUIEN «ORDENA» ESTO: el `.badge` del panel NO se toca y NO se
-   unifica con la web. Que las dos hojas sean independientes es el
-   argumento del case study —saber cuándo NO aplicar la identidad— y
-   juntarlas se lo carga. Que existieran los dos era el accidente; el que
-   sobraba era este.
+   El `.badge` del panel no se toca desde aquí: las dos hojas comparten
+   los tokens y nada más (ver la cabecera de `panel.css`).
 
 /* AQUÍ HABÍA UN CHIP MUERTO. `.fr`, `.fr__btn`, `.fr__svg`, `.fr__fuego`,
    `.fr__hora` y `.fr__dice` eran la versión anterior de esta pieza, de

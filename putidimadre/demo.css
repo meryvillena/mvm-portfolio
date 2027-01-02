@@ -16,9 +16,7 @@
    una supiera la altura de la otra. Vive en lo más alto de la
    página y se va con el scroll, como el panel de demo.
 
-   Usa los tokens de verdad, así que `panel.html` carga `tokens.css`
-   aunque el panel no lleve marca: son variables, no estilos. Lo
-   único que pinta son estas cuatro reglas.
+   Usa los tokens de verdad, como la web y el panel.
    ############################################################ */
 .demo-barra {
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--e2);
@@ -52,8 +50,24 @@
   opacity: .75; flex: 1 1 14em; min-width: 12em;
 }
 
-@media (max-width: 560px) {
-  .demo-barra__nota { flex-basis: 100%; }
+/* La salida, recogida de `volver-portfolio.js`. Lleva !important porque
+   aquel script pone sus estilos propios, con id, para todas las demos. */
+#volver-portfolio.demo-barra__volver {
+  position: static !important; display: inline-flex; align-items: center; min-height: 44px;
+  padding: 0 var(--e2) !important; border: 0 !important; box-shadow: none !important;
+  background: none !important; color: var(--papel) !important; font: inherit !important;
+  letter-spacing: inherit !important; text-transform: uppercase !important;
+}
+#volver-portfolio.demo-barra__volver:hover { text-decoration: underline !important; }
+#volver-portfolio.demo-barra__volver:focus-visible { outline: 3px solid var(--marca) !important; }
+.demo-barra__largo { white-space: pre; }
+
+/* En el móvil caben los cuatro en una fila: se queda la palabra que manda. */
+@media (max-width: 900px) { .demo-barra__nota { display: none; } }
+@media (max-width: 760px) {
+  .demo-barra { padding: var(--e1) var(--e2); gap: var(--e1); }
+  .demo-barra__largo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .demo-barra__ir { padding: 0 var(--e2); }
 }
 
 
@@ -73,18 +87,21 @@
    respaldos dejan el panel legible en blanco y negro.
    ############################################################ */
 .demo {
-  border: 3px double var(--tinta, #000);
-  background: var(--papel-2, #f4f4f4);
-  color: var(--tinta, #000);
-  font-family: var(--fuente, Helvetica, Arial, sans-serif);
-  font-size: var(--t8, 14px); line-height: 1.5;
-  padding: var(--e2, 8px) var(--e3, 12px);
-  margin: 0 auto var(--e2, 8px);
+  color: var(--papel, #fff); margin-left: auto; min-width: 0;
+  font-size: var(--t9, 12px); line-height: 1.5;
 }
-.demo summary {
-  cursor: pointer; font-weight: bold; text-transform: uppercase;
-  font-size: var(--t8, 12px); letter-spacing: .06em;
-}
+.demo summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 44px;
+                padding: 0 var(--e1, 6px); list-style: none; }
+.demo summary::-webkit-details-marker { display: none; }
+.demo summary::after { content: '▾'; margin-left: .4em; }
+.demo[open] summary::after { content: '▴'; }
+.demo summary:focus-visible { outline: 3px solid var(--marca); outline-offset: 2px; }
+/* Abierto ocupa su propia fila, debajo de los botones. */
+.demo[open] { flex: 1 1 100%; }
+.demo__nota { margin: 0 0 var(--e2, 8px); max-width: 60ch; text-transform: none; letter-spacing: 0;
+              font-size: var(--t8, 14px); font-variation-settings: var(--voz-texto); }
+#demo-caja { background: var(--papel-2, #f4f4f4); color: var(--tinta, #000);
+             padding: var(--e2, 8px) var(--e3, 12px); min-width: 0; }
 /* `min-width: 0` en la rejilla y en cada fila: una celda de rejilla no
    se encoge por debajo de su contenido salvo que se le diga, y el
    deslizador y el `<output>` traen un ancho mínimo propio. Por debajo

@@ -1,15 +1,15 @@
 /* ============================================================
    PANEL DEL TURNO — hoja propia, a propósito.
 
-   Este archivo NO comparte nada con web.css y NO importa los
-   tokens de la marca. No es un descuido: el panel lo lee alguien
-   con harina en las manos, de reojo, a metro y medio, un viernes
-   a las nueve y media. Densidad, contraste y botones grandes.
-   La serif monumental y el coral aquí estorban.
+   Comparte con la web los TOKENS (color, letra, medidas) y nada más:
+   ni componentes ni maquetación. El panel lo lee alguien con harina en
+   las manos, de reojo, a metro y medio, un viernes a las nueve y media.
+   Densidad, contraste y botones grandes; sin fotos ni adornos.
 
-   Si algún día alguien "unifica" las dos hojas, se carga el
-   argumento entero. La duplicación de estas 30 líneas de base
-   es el precio de que las dos interfaces puedan divergir.
+   EL COLOR TRABAJA (decisión de Mery, 2/01/2027): el coral es del botón
+   que toca y de la sección abierta; el rojo avisa, y siempre con texto.
+
+   Las muestras de cada pantalla están en ../panel-propuestas.
    ============================================================ */
 
 * { box-sizing: border-box; }
@@ -17,12 +17,11 @@
 body {
   margin: 0;
   padding: 0 0 60px;
-  font: 15px/1.5 Helvetica, Arial, sans-serif;
-  color: #000;
-  background: #fff;
+  font: 15px/1.45 var(--fuente);
+  color: var(--tinta);
+  background: var(--fondo);
 }
 
-main, .cab, .pie, .demo { max-width: 720px; margin: 0 auto; padding: 12px; }
 
 h1 { font-size: 20px; margin: 16px 0 4px; }
 h2 { font-size: 16px; margin: 0 0 6px; }
@@ -31,73 +30,63 @@ p  { margin: 6px 0; }
 button {
   font: inherit;
   padding: 6px 10px;
-  border: 1px solid #000;
+  border: 1px solid var(--tinta);
   background: #fff;
   cursor: pointer;
 }
 button:disabled { color: #999; border-color: #999; cursor: not-allowed; }
 
-input, select, textarea { font: inherit; padding: 5px; border: 1px solid #000; background: #fff; }
+input, select, textarea { font: inherit; padding: 5px; border: 1px solid var(--tinta); background: #fff; }
 label { display: block; margin: 8px 0; }
 label.chk { display: flex; gap: 6px; align-items: center; }
-fieldset { border: 1px solid #000; margin: 10px 0; }
+fieldset { border: 1px solid var(--tinta); margin: 10px 0; }
 
-/* cabecera, secciones y pie del panel */
-.cab { border-bottom: 2px solid #000; display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
-.cab__marca { font-weight: bold; line-height: 1.05; letter-spacing: .04em; }
-a.cab__marca { color: inherit; text-decoration: none; }
-.cab__nav { display: flex; gap: 6px; }
-.cab__estado { width: 100%; margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
-.seccion { border-bottom: 1px solid #000; padding: 28px 0; scroll-margin-top: 12px; }
-.pie { border-top: 2px solid #000; margin-top: 24px; font-size: 12px; }
+/* ---------- cabecera ---------- */
+.cab { display: flex; align-items: center; gap: var(--e5); min-height: 72px;
+       padding: 0 max(var(--margen), calc((100% - var(--ancho-panel)) / 2));
+       background: var(--tinta); color: var(--papel); border-top: 1px solid rgba(244, 233, 215, .35); }
+.cab, .pausa, .bt, .zona h2, .toca h2, .tarde, .sello {
+  font-variation-settings: var(--voz-rotulo); text-transform: uppercase; letter-spacing: .04em; }
+.cab__marca { font-size: var(--t5); line-height: 1; }
+.cab__nav { display: flex; align-self: stretch; }
+.cab__nav a { display: flex; align-items: center; padding: 0 var(--e4); color: inherit;
+              text-decoration: none; font-size: var(--t6);
+              border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.cab__nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.cab__nav a[aria-current] { border-bottom-color: var(--marca); }
+.cab__hora { margin-left: auto; font-size: 38px; line-height: 1; letter-spacing: 0;
+             font-variation-settings: var(--voz-comanda); }
+.cab__pausa { min-height: 48px; padding: 0 18px; border: 2px solid var(--papel);
+              background: none; color: inherit; font-size: var(--t7);
+              text-transform: inherit; letter-spacing: inherit; }
+.cab__pausa:hover { background: var(--papel); color: var(--tinta); }
+.pausa { margin: 0; padding: var(--e3) max(var(--margen), calc((100% - var(--ancho-panel)) / 2));
+         background: var(--horno-3); color: #fff; font-size: var(--t6); }
+.pausa:empty { display: none; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+
+:is(.panel, .cab) :is(a, button, summary, input, select):focus-visible {
+  outline: 3px solid var(--marca); outline-offset: 2px; }
+.toca h2:focus { outline: none; }
+
+/* ---------- secciones y pie ---------- */
+.seccion { border-bottom: 1px solid var(--tinta); padding: 28px 0; scroll-margin-top: 12px; }
+.pie { border-top: 2px solid var(--tinta); margin-top: 24px; font-size: 12px; }
 .nota { font-size: 12px; color: #555; margin: 2px 0; }
-.bloque { border: 1px solid #000; padding: 10px; margin: 10px 0; }
 /* `.fila` se venía usando en precios, promos y cuotas como si fuera
    una fila de dos lados, pero nunca tuvo regla: se apilaba. */
 .fila { display: flex; justify-content: space-between; align-items: flex-start;
         gap: 10px; flex-wrap: wrap; padding: 6px 0; }
 .fila + .fila { border-top: 1px dotted #999; }
-/* Tachado solo el nombre: la etiqueta «fuera de la carta» tiene que
-   leerse, y heredaba el tachón del contenedor. */
-.fila--fuera > div:first-child { opacity: .55; }
-.fila--fuera input[type="text"] { text-decoration: line-through; }
-/* LA TIRA DE CONTROLES SE PARTE CUANDO NO CABE (12/10/2026).
-
-   Sin el `flex-wrap`, la fila de «Añadir un producto» —selector de
-   categoría + precio + € + botón— no podía partirse, y su ancho mínimo
-   le ponía al PANEL ENTERO un suelo de 451 px: por debajo de eso la
-   página se iba de lado, y cuanto más estrecha, más. A 320 px se
-   desplazaba 131 px, con el tablero y los entregados saliéndose por el
-   lado aunque ellos cupieran de sobra.
-
-   El `nowrap` se queda: está para que no se parta una etiqueta por
-   dentro —«Cerrar este día» en dos líneas queda fatal—, no para
-   obligar a la fila a salirse de la pantalla. Son dos cosas distintas
-   y estaban diciéndose con la misma propiedad. */
+/* La tira se parte cuando no cabe; el `nowrap` es solo para que no se
+   parta una etiqueta por dentro. */
 .fila__acc { display: flex; flex-wrap: wrap; gap: 6px;
              align-items: center; white-space: nowrap; }
 
-/* Y ningún campo es más ancho que su sitio. Los de «Añadir un
-   producto» llevan su ancho a mano (14em el nombre, 20em los
-   ingredientes) porque en una pantalla de barra conviene verlos de una
-   pieza; en un móvil ese ancho fijo era lo segundo que se salía.
-
-   El `min-width: 0` hace falta además del `max-width`: un campo trae
-   de fábrica un ancho mínimo propio —unos veinte caracteres— que su
-   caja flex respeta, así que la caja no podía encogerse aunque el
-   campo sí. Tres píxeles de nada a 320 px, pero tres píxeles que
-   obligaban a la página a desplazarse de lado. */
+/* Y ningún campo es más ancho que su sitio. El `min-width` hace falta:
+   de fábrica un campo no baja de unos veinte caracteres. */
 .panel input, .panel select, .panel textarea { max-width: 100%; min-width: 0; }
 
-/* Los campos de «Añadir un producto». Estaban escritos a mano en el
-   JS —`style="width:14em"`— y eran la última cosa que se salía por el
-   lado: un ancho en `em` no sabe nada del hueco que tiene. Aquí son
-   un reparto, no una medida: el de ingredientes pide el doble que el
-   del nombre y los dos ceden cuando no hay sitio. */
-.campos { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 14em; }
-.campos input { flex: 1 1 10em; }
-.campos .campo--largo { flex: 2 1 14em; }
-.campo--precio { width: 5.5em; }
 .enlace { border: 0; background: none; padding: 0; font: inherit; font-size: 12px;
           color: #555; text-decoration: underline; cursor: pointer; }
 
@@ -115,58 +104,89 @@ a.cab__marca { color: inherit; text-decoration: none; }
    con el título empezando casi dos centímetros por dentro del tablero.
 
    La medida vive una vez, en la variable, y la usan los cuatro. */
-.panel-body { --ancho-panel: 1100px; }
+.panel-body { --ancho-panel: 1216px; --margen: 32px; --fondo: #FBF6EC; --gris: #4B4E66; --aviso: #FBE9A9; }
 .panel-body main.panel,
-.panel-body .cab,
-.panel-body .pie { max-width: var(--ancho-panel); margin: 0 auto; padding: 12px; }
-.panel-body .demo { max-width: var(--ancho-panel); }
+.panel-body .pie { max-width: calc(var(--ancho-panel) + 2 * var(--margen)); margin: 0 auto;
+                   padding: 20px var(--margen); }
+#s-tablero .nota { color: var(--gris); }
 
-.tablero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.columna { border: 1px solid #000; padding: 8px; }
-.columna h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 8px; }
+/* ---------- PEDIDOS · «Lo que toca» ---------- */
+.turno { display: grid; grid-template-columns: 1.62fr 1fr; gap: 20px 28px; align-items: start;
+         grid-template-areas: "toca lado" "cola lado"; grid-template-rows: auto 1fr; }
+.turno__toca { grid-area: toca; } .turno__lado { grid-area: lado; display: grid; gap: 24px; }
+.turno__cola { grid-area: cola; }
+.resumen { display: none; }
 
-.pedido { border: 2px solid #000; padding: 8px; margin-bottom: 8px; }
-.pedido--tarde { border-style: double; border-width: 4px; }
-.pedido__cab { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.pedido__items { margin: 6px 0; padding-left: 16px; font-size: 14px; }
-.pedido .fila__acc { margin-top: 6px; }
-.pedido button { padding: 8px 10px; font-weight: bold; }
+.bt { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px;
+      padding: 6px 14px; border: 2px solid var(--tinta); background: #fff; color: var(--tinta);
+      font-size: var(--t6); line-height: 1.1; }
+/* Solo con ratón: en táctil el «encima» se queda pegado tras pulsar. */
+@media (hover: hover) { .bt:not(.bt--toca):hover { background: var(--papel-2); } .bt--toca:hover { text-decoration: underline; text-underline-offset: 4px; } }
+.bt:active { background: var(--tinta); color: var(--papel); }
+.bt--toca { background: var(--marca); }
+.tarde { display: inline-block; padding: 5px 9px; background: var(--horno-3); color: #fff; font-size: var(--t7); }
+.sello { display: inline-block; padding: 3px 7px; border: 2px solid currentColor; font-size: var(--t9); }
+.cambio { font-weight: 800; }
+.cambio::before { content: '· '; }
+.aviso-nota { margin: 8px 0 0; padding: 7px 10px; background: var(--aviso); color: var(--tinta);
+              border-left: 5px solid var(--tinta); overflow-wrap: anywhere; }
 
-/* El que se está preparando. El fondo negro no es decoración: es la
-   única tarjeta del tablero en la que NO hay nada que hacer, y a metro
-   y medio tiene que distinguirse sin leerla. */
-.pedido__prep { margin: 6px 0 0; padding: 6px 8px; background: #000; color: #fff;
-                font-size: 13px; line-height: 1.4; }
+.toca { display: grid; grid-template-columns: auto 1fr minmax(180px, 250px); gap: 8px 28px; align-items: center;
+        padding: 22px 26px 26px; background: var(--tinta); color: var(--papel); }
+.toca__cab { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.toca h2 { margin: 0; font-size: var(--t4); }
+.toca__hora { font-size: 82px; line-height: 1; font-variation-settings: var(--voz-comanda); }
+.toca ul { margin: 0; padding: 0; list-style: none; font-size: 25px; font-weight: 800; line-height: 1.15; }
+.toca__que { min-width: 0; overflow-wrap: anywhere; }
+.toca .cambio { color: var(--promo); }
+.toca .bt { min-height: 84px; font-size: 22px; border-color: var(--papel); }
+.toca .bt--toca { border-color: var(--marca); }
+.toca--nada { display: block; }
 
-/* Y su botón es la excepción —decir que ya está antes de hora—, no lo
-   que toca. Pesa menos que los otros dos a propósito. */
-.pedido button.pedido__sec { font-weight: normal; border-style: dashed; padding: 6px 10px; }
+.ultimo { margin: 0; padding: 4px 0 4px 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px;
+          background: var(--papel-2); }
+.ultimo button { min-height: 44px; border: 0; background: none; font-weight: 800;
+                 text-decoration: underline; text-underline-offset: 3px; }
 
-.barra { display: inline-block; width: 90px; height: 12px; border: 1px solid #000; position: relative; }
-.barra::after { content: ""; position: absolute; inset: 0; width: var(--pct); background: #000; }
+.zona { scroll-margin-top: 64px; }
+.zona h2 { display: flex; justify-content: space-between; margin: 0; padding-bottom: 8px;
+           border-bottom: 4px solid var(--tinta); font-size: 17px; }
+.zona__nada { margin: 0; padding: 14px 0; color: var(--gris); }
+.zona__mas { margin: 14px 0 0; padding: 13px 16px; border: 1px dashed var(--tinta); }
 
-.agotados { display: flex; flex-wrap: wrap; gap: 5px; }
-.agotados button.is-off { background: #000; color: #fff; }
+.tanda { display: grid; grid-template-columns: 104px 1fr; gap: 14px; border-bottom: 1px solid var(--tinta); }
+.tanda__hora { display: grid; gap: 7px; align-content: start; padding: 13px 0; font-size: var(--t7);
+               line-height: 1.2; color: var(--gris); }
+.tanda__hora strong { font-size: 30px; line-height: 1; color: var(--tinta); font-variation-settings: var(--voz-comanda); }
+.huecos { display: flex; gap: 3px; }
+.huecos i { width: 11px; height: 16px; border: 1.5px solid var(--tinta);
+            background: linear-gradient(90deg, var(--tinta) var(--l), #fff var(--l)); }
+.espera { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 11px 0; }
+.espera + .espera { border-top: 1px solid #C9C2B4; }
+.espera > div { min-width: 0; overflow-wrap: anywhere; }
+.espera p { margin: 2px 0 0; font-size: 17px; font-weight: 600; }
+.espera .aviso-nota { margin-top: 6px; font-size: 15px; }
+.espera .bt { min-height: 48px; font-size: var(--t7); }
 
-/* Las categorías de la carta: cerradas, para que la sección quepa en
-   una pantalla y se abra solo la que se va a tocar. */
-.grupo { border: 1px solid #000; margin: 8px 0; padding: 0 10px; }
-.grupo summary { cursor: pointer; padding: 10px 0; display: flex;
-                 gap: 10px; align-items: baseline; flex-wrap: wrap; }
-.grupo[open] summary { border-bottom: 1px solid #000; margin-bottom: 4px; }
-.grupo .fila:last-child { padding-bottom: 10px; }
+.ficha { display: grid; gap: 9px; padding: 13px 0; border-bottom: 1px solid var(--tinta); min-width: 0; }
+.ficha p { margin: 0; overflow-wrap: anywhere; }
+.ficha__cab { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; }
+.ficha__cab > strong { font-size: 17px; }
+.ficha__num { margin-left: auto; font-size: 28px; line-height: 1; font-variation-settings: var(--voz-comanda); }
+.ficha__num small { font-size: var(--t6); }
+.ficha__dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.avance { height: 10px; border: 1.5px solid var(--tinta); background: #fff; }
+.avance i { display: block; height: 100%; background: var(--tinta); }
+.pedido__aviso { padding: 8px 10px; border: 1px solid var(--tinta); background: #fff; font-size: var(--t6); }
+
+/* El que acabas de pedir tú: el marco lo separa de los simulados. */
+.pedido--web:not(.toca) { outline: 3px solid var(--tinta); outline-offset: 0; padding-left: 10px; padding-right: 10px; }
 
 /* Los entregados: cerrado por defecto, y separado del tablero por una
    línea doble para que se lea como «esto ya no es el turno».
 
-   CRUZA EL TABLERO ENTERO (12/10/2026). Este bloque vive dentro de la
-   rejilla de tres columnas —se añade detrás de ellas en el mismo
-   contenedor—, así que la rejilla lo trataba como una cuarta celda y
-   lo metía debajo de «Nuevos»: en escritorio, dieciséis filas
-   apretadas en un tercio del ancho, setecientos píxeles vacíos al lado
-   y la línea doble cortada a un tercio, como una regla rota. */
-.entregados { grid-column: 1 / -1;
-              border-top: 3px double #000; margin-top: 14px; padding-top: 10px; }
+   Cruza la pantalla entera, debajo de las dos columnas. */
+.entregados { border-top: 3px double var(--tinta); margin-top: 24px; padding-top: 10px; }
 .entregados summary { cursor: pointer; font-weight: bold; padding: 8px 0; }
 
 /* Y ya a lo ancho, las filas se reparten en columnas en vez de hacer
@@ -192,9 +212,241 @@ a.cab__marca { color: inherit; text-decoration: none; }
 .entregados .fila { padding: 6px 0; border-top: 1px dotted #999; }
 /* El botón es una corrección que se usa de uvas a peras, y hay uno por
    fila: a tamaño de los demás, dieciséis seguidos son un muro. */
-.entregados .fila button { font-size: 13px; padding: 4px 8px; }
+.entregados .fila button { font-size: 13px; min-height: 44px; padding: 4px 8px; }
 
-.badge { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 2px 5px; border: 1px solid #000; }
-.badge--promo { background: #000; color: #fff; border-style: double; border-width: 3px; }
+.badge { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 2px 5px; border: 1px solid var(--tinta); }
+.badge--promo { background: var(--tinta); color: #fff; border-style: double; border-width: 3px; }
 
-@media (max-width: 780px) { .tablero { grid-template-columns: 1fr; } }
+/* ---------- CARTA · «La lista» ---------- */
+.panel .precio { width: 100%; min-height: 44px; padding: 0 9px; border: 1.5px solid var(--tinta); background: #fff;
+          color: inherit; text-align: right; font-size: 19px; font-variation-settings: var(--voz-comanda); }
+.conm, .saltos button, .hoja h2, .hoja label { font-variation-settings: var(--voz-rotulo);
+  text-transform: uppercase; letter-spacing: .04em; }
+.conm { display: grid; grid-template-columns: 1fr 1fr; min-height: 44px; padding: 0; border: 2px solid var(--tinta);
+        background: #fff; color: inherit; font-size: 11.5px; }
+.conm i { display: grid; place-items: center; font-style: normal; }
+.conm i.on { background: var(--tinta); color: var(--papel); }
+@media (hover: hover) { .conm i:not(.on):hover { background: var(--papel-2); } }
+
+.carta__cab { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
+.carta__cab p { margin: 0 auto 0 0; font-size: 16px; }
+.carta__cab .bt { width: auto; flex: none; }
+.saltos { display: none; }
+.lista { columns: 2; column-gap: 32px; }
+.lista .zona { break-inside: avoid; margin-bottom: 20px; }
+.lista .zona h2, #g-ofertas h2 { font-size: 15px; }
+#s-precios .nota { font-size: 14px; color: var(--gris); margin: 12px 0 20px; }
+
+.linea { display: grid; grid-template-columns: minmax(0, 1fr) 86px 166px 44px; gap: 0 10px; align-items: center;
+         min-height: 56px; padding: 5px 0 5px 8px; border-bottom: 1px solid var(--tinta); scroll-margin: 80px; }
+.linea--no { background-image: var(--trama); }
+.linea__n { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; text-align: left;
+            font-size: 17px; font-weight: 650; line-height: 1.2; overflow-wrap: anywhere; }
+.linea__n:hover { text-decoration: underline; text-underline-offset: 3px; }
+.linea--agotado .linea__n { text-decoration: line-through; text-decoration-thickness: 2px; }
+.linea--cambiada .precio { border-width: 3px; }
+.linea__mas { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font-size: 24px; font-weight: 900; }
+.linea__d { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--gris); }
+.linea__d .enlace { min-height: 44px; padding: 0 6px; font-size: 14px; color: var(--tinta); }
+.linea__dev { min-height: 44px; font-size: var(--t8); }
+
+.ofertas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+.oferta { display: grid; grid-template-columns: 1fr 130px; gap: 6px 14px; align-content: start; align-items: center;
+          padding: 10px 0 10px 8px; border-bottom: 1px solid var(--tinta); }
+.oferta__n { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--gris); }
+.oferta__n strong { display: block; font-size: 17px; color: var(--tinta); }
+.oferta label { display: flex; align-items: center; gap: 8px; margin: 0; white-space: nowrap; }
+.oferta .precio { width: 5em; text-align: center; }
+
+/* La hoja: al centro en el ordenador, desde abajo en el móvil. */
+.hoja { width: min(440px, 100%); padding: 0; border: 3px solid var(--tinta); background: #fff; color: inherit; }
+.hoja::backdrop { background: rgba(20, 24, 56, .72); }
+.hoja form { display: grid; gap: 14px; padding: 22px; }
+.hoja h2 { margin: 0; font-size: 24px; text-transform: none; letter-spacing: 0; line-height: 1.1; overflow-wrap: anywhere; }
+.hoja label { display: grid; gap: 5px; margin: 0; font-size: 13px; min-width: 0; }
+.hoja input, .hoja select { width: 100%; min-height: 50px; padding: 0 12px; border: 2px solid var(--tinta);
+  border-radius: 0; background: #fff; color: inherit; font: 600 17px var(--fuente); text-transform: none; letter-spacing: 0; }
+.hoja__dos { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+.hoja .nota { margin: 0; font-size: 14px; color: var(--gris); }
+.hoja__mal { margin: 0; padding: 8px 10px; background: var(--horno-3); color: #fff; font-weight: 700; }
+.hoja__mal:empty { display: none; }
+.bt--peligro { background: var(--horno-3); color: #fff; }
+
+/* ---------- HORARIO · «La semana» ---------- */
+#s-horario { padding-top: 8px; }
+.semana__cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-bottom: 18px; }
+.semana__cab h2 { margin: 0; font-size: 22px; font-variation-settings: var(--voz-rotulo); }
+.semana__cab p { margin: 0; font-size: 16px; }
+.semana { --col: 112px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start; }
+.eje { position: relative; height: 24px; margin-left: var(--col); font-size: 13px; }
+.eje span { position: absolute; transform: translateX(-50%); }
+.eje span:first-child { transform: none; }
+
+.pista { position: relative; display: block; height: 44px; /* una raya por hora */
+         background: repeating-linear-gradient(90deg, rgba(20, 24, 56, .15) 0 1px, transparent 1px 8%); }
+.tramo { position: absolute; top: 4px; bottom: 4px; display: flex; align-items: center; padding: 0 12px;
+         background: var(--tinta); color: var(--papel); font-size: 17px; line-height: 1; white-space: nowrap;
+         font-variation-settings: var(--voz-comanda); }
+.tramo--no { inset: 4px 0; background: var(--trama); color: inherit; font: 600 14px/1 var(--fuente); }
+.tramo__fuera { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 8px;
+                font-size: 17px; white-space: nowrap; font-variation-settings: var(--voz-comanda); }
+.ahora { position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; background: var(--marca); }
+
+.dia { display: grid; grid-template-columns: var(--col) minmax(0, 1fr); align-items: center;
+       width: calc(100% + 16px); margin: 0 -8px; padding: 3px 8px; border: 0; border-bottom: 1px solid #C9C2B4; background: none; color: inherit; text-align: left; }
+.dia__n { font-size: 16px; font-weight: 700; }
+.dia__n b, .dia__n i { font: inherit; }
+@media (hover: hover) { .dia:not([aria-pressed="true"]):hover { background: var(--papel-2); } }
+
+.semana__todos { margin: 26px 0 10px; padding-bottom: 7px; border-bottom: 4px solid var(--tinta); font-size: 15px;
+                 font-variation-settings: var(--voz-rotulo); text-transform: uppercase; letter-spacing: .04em; }
+.alin { display: grid; grid-template-columns: var(--col) minmax(0, 1fr); margin-bottom: 10px; }
+.alin__n { align-self: start; padding: 11px 12px 0 0; font-size: 16px; line-height: 1.25; }
+.tramo--desc { justify-content: center; padding: 0; border: 2px solid var(--tinta); background: var(--promo);
+               color: var(--tinta); font-size: 13px; }
+.descs { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.desc { min-height: 44px; padding: 0 12px; border: 2px solid var(--tinta); background: var(--promo); color: inherit; font-size: 14px; }
+.desc--no { background: #fff; border-style: dashed; }
+.descs .enlace { min-height: 44px; font-size: 14px; color: var(--tinta); text-underline-offset: 3px; }
+.pista--horno { width: 100%; height: 62px; padding: 0; border: 0; color: inherit; }
+.pista--horno .tramo { top: 0; bottom: 0; flex-direction: column; justify-content: center; gap: 6px; padding: 0;
+                       border: 2px solid var(--tinta); background: #fff; color: inherit; font-size: 15px; }
+.pista--horno .tramo + .tramo { border-left: 0; }
+.pista--horno small { font-size: inherit; }
+.pista--horno .huecos { gap: 2px; }
+.pista--horno .huecos i { width: 7px; height: 13px; }
+@media (hover: hover) { .pista--horno:hover .tramo { background: var(--papel-2); } }
+#s-horario .nota { font-size: 14px; color: var(--gris); }
+.semana__web { margin: 20px 0 0; padding: 4px 0 4px 14px; border-left: 5px solid var(--tinta); }
+
+/* Lo que se está cambiando en la ficha de al lado. */
+:is(.dia, .pista--horno, .tramo--desc, .desc)[aria-pressed="true"] { outline: 4px solid var(--marca); }
+.dia[aria-pressed="true"] { background: #fff; }
+/* Y el foco por dentro, que por fuera ya hay un marco del mismo color. */
+.panel .semana__lin button[aria-pressed="true"]:focus-visible { outline: 4px solid var(--marca); outline-offset: 0;
+  box-shadow: inset 0 0 0 3px var(--tinta); }
+
+.detalle { width: auto; position: sticky; top: 20px; }
+.hoja h2:focus { outline: none; }
+.hoja__dos--igual { grid-template-columns: 1fr 1fr; }
+.hoja__dos--igual select { font-size: 22px; font-variation-settings: var(--voz-comanda); }
+.cuota { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px;
+         border-bottom: 1px solid var(--tinta); font-weight: 700; }
+.paso { display: grid; grid-template-columns: 44px 40px 44px; border: 2px solid var(--tinta); text-align: center; }
+.paso button { min-height: 44px; padding: 0; border: 0; color: inherit; font-size: 20px; font-weight: 800; }
+.paso b { display: grid; place-items: center; border: solid var(--tinta); border-width: 0 2px; font-size: 19px;
+          font-variation-settings: var(--voz-comanda); }
+
+/* ---------- RESULTADOS · «Lo que te queda» ---------- */
+#s-canal { padding-top: 8px; }
+#s-canal .nota { font-size: 14px; color: var(--gris); }
+.vendido { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 34px; margin-bottom: 26px; }
+.vendido__n { font-size: 92px; line-height: 1; white-space: nowrap; font-variation-settings: var(--voz-comanda); }
+.vendido h2 { margin: 0; font-size: 20px; line-height: 1.25; }
+.canal { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 28px 40px; align-items: start; }
+.canal .zona h2 { font-size: 15px; gap: 12px; }
+.canal .zona > .nota { margin-top: 12px; }
+.via { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 6px 18px; align-items: center;
+       padding: 17px 0; border-bottom: 1px solid var(--tinta); }
+.via > strong { font-size: 18px; }
+.via__barra { display: flex; height: 62px; border: 2px solid var(--tinta); background: #fff; font-size: 25px; line-height: 1;
+              white-space: nowrap; font-variation-settings: var(--voz-comanda); }
+.via__barra span { display: flex; align-items: center; }
+.via__queda { flex: none; text-indent: 14px; background: var(--tinta); color: var(--papel); }
+.via__menos { flex: 1; justify-content: center; background: var(--trama); font-size: 19px; }
+.via__pie, .via .hoja__mal { grid-column: 2; }
+.via__pie { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.via__pie label { margin: 0; }
+.panel .via__pie .precio { width: 4.2em; border-width: 2px; text-align: center; }
+.via__pie span { font-weight: 700; }
+.ida { display: grid; grid-template-columns: 34px minmax(0, 1fr) minmax(0, auto); gap: 14px; align-items: center;
+       min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--tinta); font-size: 17px; line-height: 1.2; }
+.ida b { font-size: 30px; line-height: 1; font-variation-settings: var(--voz-comanda); }
+.ida .nota { text-align: right; }
+.canal a { display: inline-block; padding: 11px 0; margin: -11px 0; color: inherit; font-weight: 800; text-underline-offset: 3px; }
+
+@media (max-width: 900px) { .canal { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) { .semana { grid-template-columns: minmax(0, 1fr); } .pista--horno .huecos { display: none; } }
+@media (max-width: 360px) { .panel .dia .tramo { padding: 0 5px; font-size: 13px; } }
+@media (max-width: 1100px) { .lista { columns: 1; } .ofertas { grid-template-columns: minmax(0, 1fr); } }
+
+@media (max-width: 1000px) {
+  .toca { grid-template-columns: auto 1fr; }
+  .toca .bt { grid-column: 1 / -1; min-height: 66px; font-size: 20px; }
+}
+
+/* EN EL MÓVIL el menú baja al pie, y arriba se queda pegado un resumen
+   que lleva a cada parte: la cola cae por debajo de lo que está en marcha
+   y del mostrador, y sin él habría que bajar a buscarla. */
+@media (max-width: 760px) {
+  .panel-body { --margen: 16px; padding-bottom: 84px; }
+  .cab { min-height: 60px; gap: 12px; }
+  .cab__marca { font-size: var(--t7); }
+  .cab__hora { font-size: 30px; }
+  .cab__pausa { min-height: 44px; padding: 0 12px; font-size: var(--t8); }
+  .cab__nav { position: fixed; inset: auto 0 0; z-index: 5; min-height: 64px; background: var(--tinta);
+              padding-bottom: env(safe-area-inset-bottom); }
+  .cab__nav a { flex: 1; justify-content: center; padding: 0 2px; font-size: var(--t9); border-bottom: 0; }
+  .cab__nav a[aria-current] { border-top-color: var(--marca); }
+  .panel-body main.panel { padding-top: 0; }
+
+  .resumen { display: grid; grid-template-columns: repeat(3, 1fr); position: sticky; top: 0; z-index: 4;
+             margin: 0 calc(-1 * var(--margen)); background: var(--papel-2); border-bottom: 2px solid var(--tinta); }
+  .resumen button { min-height: 48px; padding: 0 2px; border: 0; background: none; font-size: var(--t7); }
+  .resumen button + button { border-left: 1px solid var(--tinta); }
+  .resumen b { font-size: 20px; font-variation-settings: var(--voz-comanda); }
+
+  .turno { grid-template-columns: minmax(0, 1fr); grid-template-areas: "toca" "lado" "cola"; grid-template-rows: none; }
+  .turno__toca { margin: 0 calc(-1 * var(--margen)); }
+  .toca { padding: 16px var(--margen); gap: 10px 16px; }
+  .toca__hora { font-size: 56px; }
+  .toca ul { font-size: 21px; }
+  .ultimo { padding-left: var(--margen); }
+  .tanda { grid-template-columns: 78px minmax(0, 1fr); gap: 10px; }
+  .tanda__hora strong { font-size: 25px; }
+  .espera p { font-size: 16px; }
+
+  .carta__cab { flex-wrap: wrap; gap: 10px; margin: 14px 0 12px; }
+  .carta__cab .bt { width: 100%; }
+  .saltos { display: flex; gap: 8px; overflow-x: auto; position: sticky; top: 0; z-index: 4; scrollbar-width: none;
+            margin: 0 calc(-1 * var(--margen)) 14px; padding: 8px var(--margen);
+            background: var(--fondo); border-bottom: 2px solid var(--tinta); }
+  .saltos button { flex: none; min-height: 44px; padding: 0 12px; border: 2px solid var(--tinta); background: #fff;
+                   color: inherit; font-size: var(--t8); }
+  .linea { grid-template-columns: minmax(0, 1fr) 78px 92px; gap: 2px 8px; padding: 6px 0 6px 6px; }
+  .linea__mas { display: none; }
+  .linea__n::after { content: ' ›'; font-weight: 900; }
+  /* Solo se ve cómo está: «Hay» en blanco y «Agotado» en oscuro, para que
+     destaque lo que falta. */
+  .linea .conm { grid-template-columns: 1fr; }
+  .linea .conm i:not(.on) { display: none; }
+  .linea .conm[aria-checked="true"] i.on { background: #fff; color: var(--tinta); }
+  .linea__dev { padding: 6px 4px; }
+  .oferta { grid-template-columns: minmax(0, 1fr) 112px; }
+  .oferta .precio { width: 4.2em; }
+  .vendido { margin: 8px 0 18px; }
+  .vendido__n { font-size: clamp(54px, 17.5vw, 68px); }
+  .vendido h2 { font-size: 17px; }
+  .via { grid-template-columns: minmax(0, 1fr); padding: 12px 0; }
+  .via__barra { height: 50px; font-size: 21px; }
+  .via__queda { text-indent: 10px; }
+  .via__menos { font-size: 15px; }
+  .via__pie, .via .hoja__mal { grid-column: 1; }
+  .ida { font-size: 16px; }
+  .semana { --col: 42px; }
+  .semana__cab { margin: 8px 0 12px; }
+  .semana__cab h2 { font-size: 19px; }
+  .eje { font-size: 11.5px; }
+  .eje span:nth-child(even) { display: none; }
+  .dia { min-height: 44px; }
+  .dia__n { font-size: 14px; }
+  .dia__n i, .pista--horno small, .semana .semana__web { display: none; }
+  .pista { height: 36px; }
+  .tramo, .tramo__fuera { padding: 0 8px; font-size: 15px; }
+  .semana__todos { margin: 18px 0 10px; }
+  .alin { display: block; margin: 0 0 14px var(--col); }
+  .alin__n { display: block; padding: 0 0 4px; font-size: 14px; }
+  .pista--horno { height: 44px; }
+  .hoja { width: 100%; max-width: 100%; margin: auto 0 0; border-width: 4px 0 0; }
+  .hoja form { padding: 20px 16px calc(24px + env(safe-area-inset-bottom)); }
+}

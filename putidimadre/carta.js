@@ -12,13 +12,16 @@
 
 const CARTA = {
   categorias: [
+    /* «Vegetariana» no la llevan las que tienen parmesano o gorgonzola: se
+       hacen con cuajo animal (2/01/2027). El pesto de la casa se da por
+       hecho sin queso curado; si algún día lo lleva, se quita también. */
     {
       id: 'siempre',
       nombre: 'Las de siempre',
       productos: [
         { id: 'margarita', nombre: 'La Margarita', tipo: 'pizza', precio: 10.50,
           ingredientes: 'Tomate, mozzarella, parmesano y albahaca',
-          alergenos: 'Gluten, lácteos', etiquetas: ['Favorita del barrio', 'Vegetariana'], imagen: 'imagenes/pizzas/01-la-margarita.jpg',
+          alergenos: 'Gluten, lácteos', etiquetas: ['Favorita del barrio'], imagen: 'imagenes/pizzas/01-la-margarita.jpg',
           quitables: [
             { id: 'albahaca', nombre: 'Albahaca' },
             { id: 'parmesano', nombre: 'Parmesano' },   // hay mozzarella: los lácteos siguen
@@ -32,7 +35,7 @@ const CARTA = {
           ] },
         { id: 'cuatroquesos', nombre: 'Cuatro Quesos', tipo: 'pizza', precio: 12.90,
           ingredientes: 'Mozzarella, gorgonzola, provolone y parmesano',
-          alergenos: 'Gluten, lácteos', etiquetas: ['Vegetariana'], imagen: 'imagenes/pizzas/03-cuatro-quesos.jpg',
+          alergenos: 'Gluten, lácteos', etiquetas: [], imagen: 'imagenes/pizzas/03-cuatro-quesos.jpg',
           quitables: [
             { id: 'gorgonzola', nombre: 'Gorgonzola' },
             { id: 'parmesano', nombre: 'Parmesano' },
@@ -105,7 +108,7 @@ const CARTA = {
           ] },
         { id: 'calzone-gorgonzola', nombre: 'Calzone de Gorgonzola', tipo: 'calzone', precio: 14.90,
           ingredientes: 'Gorgonzola, mozzarella, nuez y miel',
-          alergenos: 'Gluten, lácteos, frutos secos', etiquetas: ['Vegetariana'], imagen: 'imagenes/pizzas/12-calzone-de-gorgonzola.jpg',
+          alergenos: 'Gluten, lácteos, frutos secos', etiquetas: [], imagen: 'imagenes/pizzas/12-calzone-de-gorgonzola.jpg',
           quitables: [
             { id: 'nuez', nombre: 'Nuez', alergeno: 'Frutos secos' },
             { id: 'miel-int', nombre: 'Miel' },
@@ -157,8 +160,8 @@ const CARTA = {
       productos: [
         { id: 'agua', nombre: 'Agua', tipo: 'bebida', precio: 1.80, ingredientes: '', alergenos: '', etiquetas: [], imagen: 'imagenes/carta/03-agua.jpg' },
         { id: 'refresco', nombre: 'Refresco', tipo: 'bebida', precio: 2.50, ingredientes: '', alergenos: '', etiquetas: [], imagen: 'imagenes/carta/04-refresco.jpg' },
-        { id: 'cerveza', nombre: 'Cerveza', tipo: 'bebida', precio: 2.80, ingredientes: '', alergenos: '', etiquetas: [], imagen: 'imagenes/carta/05-cerveza.jpg' },
-        { id: 'vino', nombre: 'Vino de la casa', tipo: 'bebida', precio: 3.50, ingredientes: 'Botella individual', alergenos: '', etiquetas: [], imagen: 'imagenes/carta/06-copa-de-tinto.jpg' },
+        { id: 'cerveza', nombre: 'Cerveza', tipo: 'bebida', precio: 2.80, ingredientes: '', alergenos: 'Gluten', etiquetas: [], imagen: 'imagenes/carta/05-cerveza.jpg' },
+        { id: 'vino', nombre: 'Vino de la casa', tipo: 'bebida', precio: 3.50, ingredientes: 'Botella individual', alergenos: 'Sulfitos', etiquetas: [], imagen: 'imagenes/carta/06-copa-de-tinto.jpg' },
       ],
     },
   ],

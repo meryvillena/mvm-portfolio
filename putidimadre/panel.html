@@ -10,7 +10,12 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Fuera de buscadores, como la web: el local es ficticio. -->
+<meta name="robots" content="noindex, nofollow">
 <title>Puti Di Madre — Panel del turno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
   <!-- La hoja va con versión y va AQUÍ, en la cabeza. Cargarla al final
        hace que la página aparezca un instante sin estilo. -->
   <script>
@@ -18,6 +23,7 @@
       ["tokens.css","demo.css","panel.css"].forEach(function (f) { document.write('<link rel="stylesheet" href="./' + f + v + '">'); });
     }());
   </script>
+<script src="/volver-portfolio.js" defer></script>
 </head>
 <body class="panel-body">
 
@@ -27,111 +33,78 @@
      El porqué está en demo.css.
      ============================================================ -->
 <nav class="demo-barra" aria-label="Demo de Puti Di Madre">
-  <a class="demo-barra__ir" href="./index.html">La web del cliente</a>
-  <a class="demo-barra__ir" href="./panel.html" aria-current="page">El panel del local</a>
-  <span class="demo-barra__nota">Dos pantallas del mismo sitio. Cambia un precio,
-    quita un producto o mueve un descuento en el panel, recarga la web y lo verás.</span>
+  <a class="demo-barra__ir" href="./index.html"><span class="demo-barra__largo">La web del </span>cliente</a>
+  <a class="demo-barra__ir" href="./panel.html" aria-current="page"><span class="demo-barra__largo">El panel del </span>local</a>
+  <span class="demo-barra__nota">Haz un pedido en la web y míralo entrar en el panel.</span>
+  <!-- UNA BARRA, NO DOS (2/01/2027). Los mandos iban en una segunda franja
+       y entre las dos se comían el arranque de cada paso en el móvil.
+       Los pinta `demo.js` y son los mismos en las dos pantallas. -->
+  <details class="demo">
+    <summary>Ajustes<span class="demo-barra__largo"> de la demo</span></summary>
+    <p class="demo__nota">No forma parte del producto: son dos pantallas del mismo sitio.
+      Haz un pedido en la web y entra en el panel. Cambia un precio o quita un producto en el
+      panel, recarga la web y lo verás.</p>
+    <div id="demo-caja"></div>
+  </details>
 </nav>
 
-<details class="demo">
-  <summary>Panel de demo — no forma parte del producto</summary>
-  <!-- Mismo panel que el de la web del cliente, pintado por `demo.js`.
-       Aquí no hay extras: lo que la cocina simula es el mundo, no el
-       carrito de nadie. -->
-  <div id="demo-caja"></div>
-</details>
-
+<!-- LA CABECERA DEL PANEL (2/01/2027). Cuatro secciones, la hora y la
+     pausa, que tiene que estar a mano desde cualquiera de ellas. En el
+     móvil el menú baja al pie, donde llega el pulgar. Cada sección tiene
+     su dirección (#carta, #horario…): recargar te deja donde estabas. -->
 <header class="cab">
-  <div class="cab__marca">PANEL<br>DEL<br>TURNO</div>
-  <p class="cab__estado" id="p-estado"></p>
+  <div class="cab__marca">Puti Di<br>Madre</div>
+  <nav class="cab__nav" aria-label="Secciones del panel">
+    <a href="#pedidos" data-ir="pedidos">Pedidos</a>
+    <a href="#carta" data-ir="carta">Carta</a>
+    <a href="#horario" data-ir="horario">Horario</a>
+    <a href="#resultados" data-ir="resultados">Resultados</a>
+  </nav>
+  <span class="cab__hora" id="p-hora"></span>
+  <button type="button" class="cab__pausa" id="c-pausa"></button>
 </header>
+<p class="pausa" id="p-estado" role="status"></p>
 
 <main class="panel">
 
-  <!-- 1 · EL HORNO AHORA
-       Lo primero, porque es lo que se mira de reojo desde el horno. -->
-  <section class="seccion" id="s-horno">
-    <h2>El horno ahora</h2>
-    <div id="p-carga"></div>
+  <!-- PEDIDOS · «Lo que toca». Lo pinta entero `pintarTablero()`. -->
+  <section id="s-tablero" data-vista="pedidos">
+    <h1 class="oculto">Pedidos</h1>
+    <div id="p-tablero"></div>
+    <p class="nota">Un pedido tarda <strong id="p-prep"></strong>. Con eso se calcula a qué hora empezarlo.</p>
   </section>
 
-  <!-- 2 · TABLERO DEL TURNO -->
-  <section class="seccion" id="s-tablero">
-    <h2>Pedidos</h2>
-    <p class="nota">Tú dices cuándo empiezas; <strong>lo demás lo dice el reloj</strong>.
-      Un pedido tarda <strong id="p-prep"></strong>. El aviso de WhatsApp se abre relleno.</p>
-    <div class="tablero" id="p-tablero"></div>
-  </section>
-
-  <!-- 3 · CONTROLES DE SERVICIO
-       La pausa y los agotados que el sistema del cliente da por hechos
-       tienen que vivir en algún sitio. Este es ese sitio. -->
-  <section class="seccion" id="s-controles">
-    <h2>Controles del servicio</h2>
-    <div id="p-controles"></div>
-  </section>
-
-  <!-- 3-bis · EL HORARIO
-       Lo último del negocio que el local no podía tocar. Lo que se
-       cambia aquí manda sobre el horario de fábrica de horno.js, y
-       arrastra con él las franjas, la tabla del local, la pregunta
-       frecuente y la ficha que leen las IA. -->
-  <section class="seccion" id="s-horario">
-    <h2>Horario</h2>
-    <p class="nota">Cambia la hora de abrir y la de cerrar. Se guarda al momento, y con ello
-      cambian los huecos que ofrece la web, la tabla del local y lo que contestan los
-      buscadores cuando les preguntan a qué hora abres.</p>
-    <div id="p-horario"></div>
-  </section>
-
-  <!-- 4 · CUÁNTO HORNO LE DAMOS A LA WEB
-       La palanca estratégica del caso, convertida en algo que toca una
-       persona. Subirla llena la web; bajarla protege al que entra por
-       la puerta. -->
-  <section class="seccion" id="s-cuota">
-    <h2>Cuánto horno le damos a la web</h2>
-    <p class="nota">De <span id="p-fisico"></span> bandejas por franja, esto es lo que puede reservar
-      la web. El resto queda para quien entra por la puerta.</p>
-    <div id="p-cuotas"></div>
-  </section>
-
-  <!-- 4-bis · PRECIOS
-       Lo que hasta ahora era una promesa ("Nino cambia un precio
-       desde el móvil"). Escribe en localStorage; la web lo lee. -->
-  <section class="seccion" id="s-precios">
-    <h2>La carta</h2>
-    <p class="nota">Cambia nombres y precios, quita lo que hoy no hay y añade lo que falte.
-      Se guarda al momento: abre la web en otra pestaña y recárgala para verlo.</p>
-    <p class="nota"><strong>Quitar no borra.</strong> El producto sale de la carta y vuelve
-      con un clic, con su foto y sus alérgenos intactos. Solo se borra de verdad lo que
-      hayas añadido tú.</p>
+  <!-- CARTA · «La lista». La pinta entera `pintarCarta()`. Escribe en
+       localStorage y la web lo lee. -->
+  <section id="s-precios" data-vista="carta">
+    <h1 class="oculto">Carta</h1>
     <div id="p-precios"></div>
   </section>
 
-  <!-- 4-ter · PROMOS
-       Con condición siempre: una promo sin condición es vender
-       más barato. Ver el aviso de criterio en promos.js. -->
-  <section class="seccion" id="s-promos">
-    <h2>Promos</h2>
-    <p class="nota">El horno es el límite, no la demanda. Estas promos mueven demanda de hora
-      o suben el ticket; no sirven para vender más barato sin más.</p>
-    <div id="p-promos"></div>
+  <!-- 3 · HORARIO · «La semana»
+       Cuándo se abre, cuándo se descuenta y cuánto horno se da a la web,
+       sobre la misma línea de horas. Lo que se cambia aquí manda sobre
+       el horario de fábrica de horno.js. Lo pinta pintarHorario(). -->
+  <section class="seccion" id="s-horario" data-vista="horario" aria-label="Horario">
+    <div id="p-horario"></div>
   </section>
 
-  <!-- 5 · EL CONTADOR
+  <!-- 5 · RESULTADOS · «Lo que te queda»
        Donde Nino ve en euros que la web sirve para algo. Cierra el
        bucle del brief: el proyecto se justificaba en margen, no en
        volumen, y aquí es donde eso se mira. -->
-  <section class="seccion" id="s-canal">
-    <h2>Lo que te has ahorrado</h2>
+  <section class="seccion" id="s-canal" data-vista="resultados" aria-label="Resultados">
     <div id="p-canal"></div>
   </section>
 
+  <!-- La hoja de la carta: editar un producto o añadir uno. Vive fuera de
+       lo que se repinta, para no cerrarse mientras se escribe. -->
+  <dialog class="hoja" id="p-hoja" aria-labelledby="hoja-titulo"></dialog>
 </main>
 
 <footer class="pie">
   <p><strong>Panel del turno · Puti Di Madre</strong><br>
-     Esqueleto funcional sin diseño. Caso conceptual de portfolio.</p>
+     Demo de una marca ficticia. Los pedidos del turno son simulados.</p>
 </footer>
 
 <!-- LOS SCRIPTS, TAMBIÉN CON VERSIÓN, y esto no es adorno de prototipo.
@@ -145,7 +118,7 @@
      importa: app.js necesita a los demás ya definidos. -->
 <script>
   (function () { var v = '?v=' + Date.now();
-    ["horno.js", "carta.js", "negocio.js", "promos.js", "contenido.js", "demo.js", "panel.js"].forEach(function (f) { document.write('<scr' + 'ipt src="./' + f + v + '"></scr' + 'ipt>'); });
+    ["horno.js", "pedidos.js", "carta.js", "negocio.js", "promos.js", "contenido.js", "demo.js", "panel.js"].forEach(function (f) { document.write('<scr' + 'ipt src="./' + f + v + '"></scr' + 'ipt>'); });
   }());
 </script>
 </body>

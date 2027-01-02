@@ -30,6 +30,7 @@ const POR_DEFECTO = {
   promos: null,    // se rellena con las de promos.js la primera vez
   descuentos: [],  // los que el local crea por su cuenta: { id, valor, ventana, activa }
   horario: null,   // null = el de fábrica. { día: {abre, ultimaFranja} | null }
+  cuotas: {},      // { 840: 2 } — huecos de horno del tramo que empieza a las 14:00, si se han cambiado
   comisiones: {},  // { justeat: 25 } — solo lo que el local haya cambiado
   salidas: {},     // { 'justeat|cerrado': 3 } — clics al agregador y desde dónde
 };
@@ -250,6 +251,28 @@ function restablecerHorario() {
 }
 
 /* ------------------------------------------------------------
+   CUÁNTO HORNO SE LE DA A LA WEB
+   ------------------------------------------------------------
+   Otra capa sobre la tabla de fábrica, como el horario: aquí solo está
+   lo que el local ha cambiado, por la hora a la que empieza cada tramo.
+   Quien quiera saber los huecos que mandan pregunta a `Horno.cuotas()`.
+   ------------------------------------------------------------ */
+const cuotas = () => leer().cuotas || {};
+
+function fijarCuota(desde, unidades) {
+  const { capacidadFisicaPorFranja: tope, cuotaWeb } = window.Horno.HORNO;
+  const fabrica = cuotaWeb.find((t) => t.desde === desde);
+  if (!fabrica || !Number.isFinite(unidades)) return leer();
+  const n = Math.max(0, Math.min(tope, Math.round(unidades)));
+  const puestas = { ...cuotas() };
+  // Volver al número de fábrica es quitar la capa, no escribirlo encima.
+  if (n === fabrica.unidades) delete puestas[desde]; else puestas[desde] = n;
+  return actualizar({ cuotas: puestas });
+}
+
+const restablecerCuotas = () => actualizar({ cuotas: {} });
+
+/* ------------------------------------------------------------
    LA COMISIÓN DE CADA AGREGADOR
    ------------------------------------------------------------
    UNA POR PLATAFORMA, no una sola: Just Eat y Uber Eats no cobran lo
@@ -303,6 +326,7 @@ window.Negocio = {
   estaOculto, alternarOculto,
   anadirProducto, borrarProducto,
   horario, fijarHorario, restablecerHorario,
+  cuotas, fijarCuota, restablecerCuotas, LLAVE: CLAVE,
   comision, fijarComision, agregadores,
   cartaVigente, cartaCompleta, todosLosProductos, reiniciar,
   contarSalida, salidas,

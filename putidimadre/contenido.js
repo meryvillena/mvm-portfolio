@@ -189,7 +189,7 @@ const CONTENIDO = {
     { q: '¿Cuánto cuesta una pizza en Puti Di Madre?',
       a: 'Las pizzas de Puti Di Madre cuestan entre 10,50 € y 14,50 €. Los calzones están a 14,50 € y 14,90 €, y hay panes de pizza, postres y bebidas desde 1,80 €.' },
     { q: '¿Puti Di Madre tiene opciones vegetarianas?',
-      a: 'Sí. Puti Di Madre tiene una sección de pizzas sin carne y varias vegetarianas repartidas por la carta, como La Margarita, Cuatro Quesos, La Jefa, La Huerta y Verde que te quiero. En cada producto se indican los alérgenos.' },
+      a: 'Sí. Puti Di Madre tiene una sección de pizzas sin carne y varias vegetarianas repartidas por la carta, como La Jefa, La Huerta y Verde que te quiero. Las que llevan parmesano o gorgonzola no las marcamos como vegetarianas, porque esos quesos se hacen con cuajo animal. En cada producto se indican los alérgenos.' },
     { q: '¿Dónde está Puti Di Madre?',
       a: 'Puti Di Madre está en el barrio de Lavapiés, distrito Centro de Madrid. Es un local pequeño de recogida, sin terraza ni servicio de mesas.' },
     { q: '¿Cómo se recalienta una pizza para que vuelva a quedar crujiente?',
