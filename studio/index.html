@@ -537,6 +537,8 @@ T.forEach((t,i)=>{t.onclick=()=>va(i);t.onkeydown=e=>{const k={ArrowRight:(i+1)%
 // el paquete elegido queda escrito en el formulario; si la persona ya ha escrito algo suyo, no se toca
 document.querySelectorAll('.pr-boton').forEach(b=>b.onclick=e=>{e.preventDefault();const m=$('#cn-mensaje');if(!m.value.trim()||m.value==m.dataset.auto){m.value='Me interesa '+(b.dataset.pide||b.textContent.replace('Consultar ',''))+'. ';m.dataset.auto=m.value;m.dispatchEvent(new Event('input',{bubbles:true}))}ir(b)});
 if(still)cifra();else new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){cifra();o.disconnect()}},{threshold:.4}).observe(G);new ResizeObserver(med).observe(G)}
+// mensaje que deja escrito la página para productores (sistema/productores)
+ addEventListener('load',()=>{let t;try{t=sessionStorage.getItem('studio-mensaje');sessionStorage.removeItem('studio-mensaje')}catch(e){}const m=$('#cn-mensaje');if(t&&m&&location.hash=='#contacto'&&!m.value.trim()){m.value=t;m.dataset.auto=t;m.dispatchEvent(new Event('input',{bubbles:true}))}});
 // precios, debajo: palabras que se rellenan, precios que giran sobre el verde y condiciones que crecen con sus píxeles reales
 {const S=$('#precios'),W=[...S.querySelectorAll('.pg-in h4')],O=[...S.querySelectorAll('.pg-ot li')],C=[...S.querySelectorAll('.pg-cn li>div')];let pe=0;
 const av=(x,a,b)=>{const v=LV();return cl((a*v-x.getBoundingClientRect().top)/((a-b)*v))};
@@ -571,8 +573,35 @@ F.onsubmit=async e=>{e.preventDefault();if(B.hasAttribute('aria-disabled'))retur
  X.textContent='';W.hidden=true;B.setAttribute('aria-disabled','true');B.textContent='Enviando…';let ok=false;
  try{const q=await fetch(URL_ENVIO,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(F))),signal:AbortSignal.timeout(15000)});ok=q.ok&&(await q.json()).ok===true}catch{}
  B.removeAttribute('aria-disabled');B.textContent='Enviar consulta';
+ window.cuenta?.(ok?'contacto/enviado':'contacto/fallo');
  if(!ok){X.textContent='No se ha podido enviar. Tu mensaje sigue aquí: inténtalo otra vez o escríbeme por WhatsApp o email.';wasap();W.hidden=false;return}
  const r=O.getBoundingClientRect();O.style.paddingTop=Math.max(40,40-r.top)+'px';O.style.paddingBottom=Math.max(40,r.bottom-innerHeight+40)+'px';
  O.innerHTML='<strong>Consulta enviada</strong><span>Te respondo en 1–2 días laborables.</span>';R.classList.add('hecho');F.inert=R.querySelector('.cn-v').inert=R.querySelector('.cn-wa').inert=true;O.focus({preventScroll:true})};
 new ResizeObserver(pinta).observe(F.parentElement);document.fonts.load('700 100px "Space Grotesk"').then(pinta)}
+</script><script>
+/* Medición (GoatCounter: sin cookies). Mismo sitio que el portfolio; ver portfolio-web/MEDICION.md.
+   Cuenta la visita y apunta clics y envíos, nunca lo que escribe la gente. Solo mide en meryvillena.com y respeta «no rastrear». Para quitarlo: vaciar GC_CODIGO. */
+(function(){
+  var GC_CODIGO='meryvillenaportfolio',real=location.hostname==='meryvillena.com',listo=false,cola=[];
+  if(!real)window.__medidas=[];
+  function cuenta(n){
+    n='studio/'+n;if(!real){window.__medidas.push(n);return}
+    try{if(listo&&window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'ev/'+n,title:n,event:true});else if(cola.length<20)cola.push(n)}catch(e){}
+  }
+  if(!GC_CODIGO||navigator.doNotTrack==='1')return;
+  window.cuenta=cuenta;
+  if(real){var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
+    s.setAttribute('data-goatcounter','https://'+GC_CODIGO+'.goatcounter.com/count');
+    s.onload=function(){listo=true;var c=cola;cola=[];c.forEach(cuentaYa)};document.head.appendChild(s)}
+  function cuentaYa(n){cuenta(n.slice(7))}
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');
+    if(/^mailto:/i.test(h))cuenta('correo');
+    else if(/^https:\/\/wa\.me\//.test(h))cuenta('whatsapp');
+    else if(/linkedin\.com/.test(h))cuenta('linkedin');
+    else if(a.classList.contains('tj-ve'))cuenta('trabajo/'+a.pathname.replace(/^\/|\/$/g,''));
+  },true);
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){io.unobserve(x.target);cuenta('llega/'+x.target.id)}})},{rootMargin:'0px 0px -40% 0px'});
+    ['trabajos','precios','contacto'].forEach(function(i){var x=document.getElementById(i);if(x)io.observe(x)})}
+})();
 </script></body></html>
